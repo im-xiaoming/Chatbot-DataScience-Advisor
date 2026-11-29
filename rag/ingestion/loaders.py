@@ -169,7 +169,7 @@ class Splitter:
         text = self._load(path)
         return self._split_text(text)
 
-    def _split_text(self, text: str | None) -> list[Document]:
+    def _split_text(self, text: str | None) -> tuple[list[Document], list[Document]]:
         if text:
             docs = self._markdown_text_splitter(text)
             docs = self._rebuild_docs(docs)
@@ -201,7 +201,7 @@ class Splitter:
     
     def split_documents(
         self, glob_path: str, *, review_only: bool = False, checked_only: bool = False
-    ) -> list[Document]:
+    ) -> tuple[list[Document], list[Document]]:
         logging.info("Starting to split documents.")
         sources: list[tuple[Path, str, str | None, str | None]] = []
         targets: dict[str, list[str | None]] = {}
@@ -255,8 +255,9 @@ class Splitter:
             print("Tổng hợp")
             for status, count in sorted(counts.items()):
                 print(f"  {status} = {count}")
-            return []
+            return [], []
 
+        chunks: list[Document] = []
         docs: list[Document] = []
         for file, text, doc_id, _ in sources:
             if file in skipped:
@@ -271,13 +272,15 @@ class Splitter:
                 if status != "passed_checks":
                     logger.info("Skipping %s [%s]: %s", file, status, " / ".join(reasons))
                     continue
-            docs.extend(self._split_text(text))
+            file_docs, file_chunks = self._split_text(text)
+            docs.extend(file_docs)
+            chunks.extend(file_chunks)
         logger.info(
             "Processed %d documents, skipped %d duplicates.",
             len(sources) - len(skipped),
             len(skipped),
         )
-        return docs
+        return docs, chunks
 
 
 
