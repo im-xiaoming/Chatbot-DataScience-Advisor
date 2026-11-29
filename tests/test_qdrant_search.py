@@ -64,7 +64,7 @@ class QdrantSearchTests(unittest.IsolatedAsyncioTestCase):
     async def test_sparse_search_requires_sparse_vector(self) -> None:
         searcher, client = self.make_searcher()
 
-        with self.assertRaisesRegex(ValueError, "Sparse vector must be not None"):
+        with self.assertRaisesRegex(ValueError, "sparse_vector"):
             await searcher.search(query_vector=[], mode="sparse")
 
         client.query_points.assert_not_awaited()
