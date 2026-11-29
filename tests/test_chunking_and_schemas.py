@@ -101,6 +101,15 @@ class RecordSchemaTests(unittest.TestCase):
         self.assertEqual(record.doc_id, "doc-1")
         self.assertFalse(hasattr(record, "chunk_id"))
 
+    def test_source_metadata_can_be_absent(self) -> None:
+        fields = record_fields()
+        optional = ("license", "normalized_at", "pipeline_version")
+        for key in optional:
+            del fields[key]
+        for schema in (DocRecord, ChunkRecord):
+            record = schema(**fields)
+            self.assertTrue(all(getattr(record, key) is None for key in optional))
+
     def test_required_fields_are_validated(self) -> None:
         fields = record_fields()
         fields.pop("title")

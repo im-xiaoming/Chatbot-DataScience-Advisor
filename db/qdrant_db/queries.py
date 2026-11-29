@@ -37,6 +37,7 @@ class DocumentQuery:
         except Exception as e:
             logger.exception(str(e))
             await self.session.rollback()
+            raise
             
     
     async def insert(self, doc: DocRecord) -> ModelDoc:

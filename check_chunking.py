@@ -4,8 +4,8 @@ from config import RecursiveCharacterTextSplitterConfig
 from rag.ingestion.loaders import Splitter
 
 
-splitter = Splitter(recursive_config=RecursiveCharacterTextSplitterConfig())
-chunks = splitter.split_documents("data/normalized", checked_only=True)
+splitter = Splitter(recursive_config=RecursiveCharacterTextSplitterConfig(chunk_size=1024, chunk_overlap=200))
+_, chunks = splitter.split_documents("data/normalized", checked_only=True)
 
 document_ids = {chunk.metadata["doc_id"] for chunk in chunks}
 chunk_ids = {chunk.metadata["chunk_id"] for chunk in chunks}
@@ -19,7 +19,7 @@ book_count = sum(
     line.startswith("## ")
     for line in catalog.read_text(encoding="utf-8").splitlines()
 )
-catalog_chunks = splitter.split_document(str(catalog))
+_, catalog_chunks = splitter.split_document(str(catalog))
 
 assert book_count == 7, f"Mong đợi 7 đầu sách, nhận {book_count}"
 assert catalog_chunks and all(

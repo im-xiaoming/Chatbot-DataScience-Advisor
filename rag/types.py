@@ -23,10 +23,10 @@ class DocRecord(Base):
     region: str
     published_date: Optional[datetime] = None
     valid_until: Optional[datetime] = None
-    license: str
+    license: str | None = None
     fetched_at: Optional[datetime] = None
-    normalized_at: datetime
-    pipeline_version: str
+    normalized_at: datetime | None = None
+    pipeline_version: str | None = None
     
     
 class ChunkRecord(Base):
@@ -44,10 +44,10 @@ class ChunkRecord(Base):
     region: str
     published_date: Optional[datetime] = None
     valid_until: Optional[datetime] = None
-    license: str
+    license: str | None = None
     fetched_at: Optional[datetime] = None
-    normalized_at: datetime
-    pipeline_version: str
+    normalized_at: datetime | None = None
+    pipeline_version: str | None = None
     
     
 class QueryPoint(Base):
@@ -70,7 +70,7 @@ class QueryPoint(Base):
     region: str
     published_date: Optional[datetime] = None
     valid_until: Optional[datetime] = None
-    license: str
+    license: str | None = None
     fetched_at: Optional[datetime] = None
-    normalized_at: datetime
-    pipeline_version: str
+    normalized_at: datetime | None = None
+    pipeline_version: str | None = None
