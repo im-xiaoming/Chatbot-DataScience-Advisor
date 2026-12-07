@@ -4,6 +4,35 @@ API FastAPI (`api/main.py`) stream câu trả lời từng token bằng SSE, kè
 (mở `http://localhost:8000`). Có đăng ký/đăng nhập và lưu lịch sử trò chuyện (`api/auth.py`, SQLite `data/app.db`).
 Mọi lệnh chạy từ thư mục gốc repo.
 
+## API gợi ý lộ trình
+
+`POST /api/v1/recommendations/study-plan` nhận `program_id` (trường `doc_id` của
+bảng chương trình gốc trong `data/structured/`) và hồ sơ gồm mã môn đã hoàn thành,
+học kỳ hiện tại, mục tiêu nghề nghiệp, giới hạn tín chỉ. Response gồm môn gợi ý,
+mã/tên/học kỳ/tín chỉ/loại môn, lý do, điều kiện chưa đạt, cảnh báo và nguồn.
+
+Endpoint dùng `CurriculumRecommendationEngine` và đọc môn từ
+`data/structured/*.json`. Backend kiểm tra môn đã hoàn thành, tiên quyết/học trước,
+song hành, nhóm tự chọn và giới hạn tín chỉ. Sau đó Ollama xếp hạng các môn tự
+chọn hợp lệ theo mục tiêu nghề nghiệp và ưu tiên sinh viên, rồi tạo phần tóm tắt.
+Backend giữ nguyên môn bắt buộc và xác nhận mọi mã môn, tín chỉ, học kỳ cùng ràng
+buộc; AI không được phép thêm môn ngoài chương trình. Response có `ai_used` để
+giao diện phân biệt kết quả AI với phương án dự phòng theo quy tắc.
+
+Nguồn nghề nghiệp nằm trong `data/normalized/career_role/`. Engine dùng bảng liên
+hệ môn–kỹ năng nghề khi cả mã và tên môn khớp; các liên hệ này có thể áp dụng cho
+học kỳ ở khóa khác nếu môn vẫn trùng. Nếu kỳ đang xét chưa có môn tự chọn được ánh
+xạ cho nghề, engine không gắn nhãn phù hợp chỉ dựa trên suy đoán từ tên môn. Nếu
+sinh viên nhập ưu tiên khớp tên một môn, AI có thể xếp hạng theo ưu tiên đó. Khi
+mô hình không trả kết quả hợp lệ hoặc chưa được kết nối, API trả danh sách hợp lệ
+theo quy tắc chương trình và ghi cảnh báo.
+
+Dataset đánh giá recommendation nằm ở `eval/recommendation_api.jsonl`. Tạo lại bằng
+`uv run python -m eval.build_recommendation_dataset`; các mã môn và kỳ học được
+đọc trực tiếp từ `data/structured/*.json`. Mỗi ca dùng các môn bắt buộc ở những
+học kỳ trước làm hồ sơ đã hoàn thành, rồi đối chiếu môn bắt buộc của học kỳ đang
+xét; môn tự chọn không bị ép thành một đáp án duy nhất.
+
 ## 1. Chạy thử ngay (không cần Ollama, Qdrant, Postgres)
 
 Tìm kiếm giả theo từ khoá trên chính các chunk của nhóm (`data/normalized/`) và câu trả lời mẫu, đủ để xem giao diện.
@@ -42,6 +71,7 @@ Có thể chạy `uv run --locked python -m api.doctor` để kiểm tra Python,
 | `RERANK` | `0` | `1`: lấy 2 × TOP_K chunk rồi sắp xếp lại bằng cross-encoder `BAAI/bge-reranker-v2-m3` (lần đầu tải model khoảng 2 GB). |
 | `TOP_K` | `8` | Số chunk đưa vào ngữ cảnh. Đo trên eval: k=8 đủ ý hơn k=6 nhưng chậm hơn (xem chú thích trong `api/main.py`). |
 | `NUM_CTX` | `8192` | Cửa sổ ngữ cảnh gửi Ollama. Mặc định 32.768 của loader làm Ollama hết RAM trên máy 16 GB. |
+| `CHAT_MAX_OUTPUT_TOKENS` | `512` | Giới hạn độ dài câu trả lời RAG do Ollama sinh để giảm thời gian tạo nội dung dài. |
 | `EMBED_CPU` | `1` | `1`: nhúng câu hỏi trên CPU để Ollama giữ được cả 2 model trong GPU 4 GB (tránh dỡ/nạp model mỗi câu). `0`: theo config của nhóm. Chỉ có tác dụng khi `RETRIEVER=qdrant`. |
 | `AUTH_REQUIRED` | `1` | `0`: người chưa đăng nhập vẫn chat được; hội thoại của họ không được lưu (trình duyệt tự gửi lịch sử). Người đã đăng nhập vẫn được lưu như thường. |
 | `APP_DB` | `data/app.db` | File SQLite lưu người dùng và hội thoại (không đưa lên git). |

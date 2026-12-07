@@ -133,13 +133,19 @@ class Generator:
 
     # ---------- trước khi tìm kiếm ----------
     async def condense(self, question: str, history: Sequence[Message]) -> str:
-        """Viết lại câu hỏi nối tiếp ('còn học phí thì sao?') thành câu hỏi đầy đủ để tìm kiếm.
+        """Chỉ viết lại câu nối tiếp có từ chỉ trỏ/ngữ cảnh trước; câu hỏi đầy đủ dùng nguyên văn.
 
-        Không có lịch sử thì trả nguyên câu hỏi, không gọi LLM. LLM lỗi, trả rỗng hoặc trả quá dài
-        (> 400 ký tự, thường là nó trả lời luôn thay vì viết lại) thì cũng dùng câu hỏi gốc, để một lỗi
-        ở bước phụ này không làm hỏng cả lượt chat.
+        LLM lỗi, trả rỗng hoặc trả quá dài (> 400 ký tự) thì dùng câu gốc để lỗi ở bước phụ
+        không làm hỏng cả lượt chat.
         """
         if not history:
+            return question
+        lowered = question.casefold().strip()
+        needs_context = bool(re.search(
+            r"^(?:vậy|thế|còn)\b|\b(?:nó|cái đó|điều đó|môn đó|nghề đó|chứng chỉ đó|kỳ đó)\b",
+            lowered,
+        ))
+        if not needs_context:
             return question
         convo = "\n".join(f"{'Sinh viên' if r == 'human' else 'Cố vấn'}: {c[:500]}"
                           for r, c in history[-self.max_history_turns:])
@@ -156,7 +162,7 @@ class Generator:
         """Thêm mục tiêu nghề nghiệp vào câu tìm kiếm khi câu hỏi liên quan tới nghề/môn học
         mà chưa nhắc tới mục tiêu. Câu hỏi chung (quy chế, học phí...) giữ nguyên, vì thêm tên nghề
         vào đó chỉ kéo về tài liệu nghề nghiệp không liên quan."""
-        if goal and detect_intent(question) != "general" and goal.lower() not in question.lower():
+        if goal and detect_intent(question) in {"career", "course_plan"} and goal.lower() not in question.lower():
             return f"{question} ({goal})"
         return question
 
@@ -202,14 +208,19 @@ class Generator:
         intent = detect_intent(question)
         system = SYSTEM_PROMPT + "\n\nHƯỚNG DẪN CHO CÂU HỎI NÀY:\n" + INTENT_RULES[intent]
         context = "\n\n".join(format_point(i, p) for i, p in enumerate(points, 1))
-        profile = f"Mục tiêu nghề nghiệp của sinh viên: {goal}.\n\n" if goal else ""
+        profile = (
+            f"Mục tiêu nghề nghiệp của sinh viên: {goal}.\n\n"
+            if goal and intent in {"career", "course_plan"} else ""
+        )
         msgs: list[Message] = [("system", system)]
         msgs += list(history[-self.max_history_turns:])
         msgs.append(("human", f"{profile}NGỮ CẢNH:\n{context}\n\nCÂU HỎI: {question}"))
         return msgs
 
     # ---------- sinh câu trả lời ----------
-    async def stream(self, messages: list[Message], n_sources: int) -> AsyncIterator[str]:
+    async def stream(
+        self, messages: list[Message], n_sources: int, *, max_tokens: int | None = None
+    ) -> AsyncIterator[str]:
         """Stream câu trả lời đã lọc phần suy nghĩ. Không có nguồn thì trả lời cố định, không gọi LLM.
 
         Trả lời cố định khi không có nguồn là để chặn LLM tự trả lời bằng kiến thức ngoài tài liệu
@@ -222,7 +233,8 @@ class Generator:
             yield NO_CONTEXT_ANSWER
             return
         flt = ThinkFilter()
-        async for chunk in self.llm.astream(messages):
+        model = self.llm.bind(num_predict=max_tokens) if max_tokens and hasattr(self.llm, "bind") else self.llm
+        async for chunk in model.astream(messages):
             text = flt.feed(str(getattr(chunk, "content", "") or ""))
             if text:
                 yield text

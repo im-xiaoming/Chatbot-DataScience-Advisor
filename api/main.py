@@ -19,7 +19,11 @@ Người đã đăng nhập: câu hỏi và câu trả lời được lưu theo 
 eval/run_answers.py import generator, llm, retrieve từ file này để chấm đúng cấu hình như API thật.
 """
 import json
+import logging
+import os
 import re
+import time
+import unicodedata
 import uuid
 from collections.abc import AsyncIterator
 from typing import TYPE_CHECKING, Any
@@ -29,15 +33,16 @@ from fastapi.responses import StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from agent.agent import Agent
-from agent.models import load_llm_model
 from api.auth import auth_required, chat_user, get_store
 from api.auth import router as auth_router
-from api.rag_service import retrieve
 from api.types import MessageMeta
+from api.recommendation import router as recommendation_router, set_recommendation_engine
+from api.recommendation_engine import CurriculumRecommendationEngine
 from config import APIConfig, LLMConfig
-from rag.generation import Generator
+from rag.generation import Generator, default_catalog, detect_intent, extract_citations
 from rag.retrieval import MetadataFilter
+
+logger = logging.getLogger(__name__)
 
 if TYPE_CHECKING:
     from api.auth import Store
@@ -45,18 +50,41 @@ if TYPE_CHECKING:
 
 _api = APIConfig()
 RERANK, NUM_CTX, TOP_K = _api.rerank, _api.num_ctx, _api.top_k
+CHAT_MAX_OUTPUT_TOKENS = int(os.getenv("CHAT_MAX_OUTPUT_TOKENS", "512"))
+RETRIEVER = os.getenv("RETRIEVER", "qdrant")
+LLM = os.getenv("LLM", "ollama")
+DEMO_MODE = LLM == "fake" and not RERANK
+DIRECT_CHAT = os.getenv("DIRECT_CHAT", "0") == "1"
 # Đo lại trên Qdrant (10 câu đầu, 23/11): k=6 recall ý 0,80 / tổng 39 s; k=8 recall 0,89 / tổng 51 s -> giữ 8.
 
-_cfg = LLMConfig()
-# Prompt dài nhất của bộ eval ~3.800 token; mặc định 32.768 của loader làm Ollama hết RAM trên máy 16 GB
-llm = load_llm_model(model_name=_cfg.model_name, model_provider=_cfg.model_provider, num_ctx=NUM_CTX)
+if RETRIEVER == "fake":
+    from api.fake import fake_retrieve as retrieve
+else:
+    from api.rag_service import retrieve
+
+if LLM == "fake":
+    from api.fake import FakeLLM
+    llm = FakeLLM()
+else:
+    from agent.models import load_llm_model
+    _cfg = LLMConfig()
+    # Prompt dài nhất của bộ eval ~3.800 token; mặc định 32.768 của loader làm Ollama hết RAM trên máy 16 GB
+    llm = load_llm_model(model_name=_cfg.model_name, model_provider=_cfg.model_provider, num_ctx=NUM_CTX)
 
 generator = Generator(llm)
 reranker = None
 if RERANK:
     from rag.rerank import Reranker
     reranker = Reranker()
-agent = Agent(generator, retrieve, top_k=TOP_K, reranker=reranker)
+AGENT_ENABLED = False
+if not DEMO_MODE and not DIRECT_CHAT:
+    try:
+        from agent.agent import Agent
+        agent = Agent(generator, retrieve, top_k=TOP_K, reranker=reranker)
+        AGENT_ENABLED = True
+    except (ImportError, OSError):
+        logger.exception("LangGraph agent could not load; using direct small-talk routing and RAG fallback.")
+        DIRECT_CHAT = True
 
 ANON_THREAD = re.compile(r"anon-[0-9a-f]{32}")  # thread_id hợp lệ của người chưa đăng nhập
 
@@ -101,7 +129,126 @@ app = FastAPI(title="Cố vấn lộ trình KHDL")
 @app.get("/health")
 async def health():
     """Cấu hình đang chạy; giao diện đọc khi tải trang để hiện chế độ và biết có cần đăng nhập không."""
-    return {"retriever": "qdrant", "llm": "ollama", "rerank": RERANK, "auth": auth_required()}
+    mode = "agent" if AGENT_ENABLED else "direct_rag"
+    return {"retriever": RETRIEVER, "llm": LLM, "rerank": RERANK, "auth": auth_required(), "chat_mode": mode}
+
+
+def direct_smalltalk_kind(question: str) -> str | None:
+    """Recognize greetings and topic-free help requests before the direct RAG path."""
+    normalized = unicodedata.normalize("NFD", question.casefold())
+    normalized = "".join(ch for ch in normalized if unicodedata.category(ch) != "Mn")
+    normalized = normalized.replace("đ", "d")
+    normalized = re.sub(r"[^a-z0-9]+", " ", normalized).strip()
+    normalized = normalized.replace("igups", "giup").replace("giups", "giup")
+    normalized = re.sub(r"\bdc\b", "duoc", normalized)
+    normalized = re.sub(r"\bko\b", "khong", normalized)
+    greetings = {
+        "xin chao", "xin chao ban", "chao", "chao ban", "hello", "hello ban", "hi", "hi ban",
+        "hey", "he lo", "helo",
+    }
+    if normalized in greetings:
+        return "greeting"
+    if normalized in {
+        "co hieu tao noi gi khong", "ban co hieu minh noi gi khong", "ban hieu y toi khong",
+        "co hieu y toi khong", "ban co hieu toi noi gi khong",
+    }:
+        return "conversation"
+    if normalized in {
+        "toi co vai cau hoi cho ban", "minh co vai cau hoi cho ban", "toi co vai cau hoi",
+        "minh co vai cau hoi", "toi muon hoi ban vai cau", "cho toi hoi vai cau",
+        "cho minh hoi vai cau", "toi co dieu muon hoi ban",
+    }:
+        return "open_questions"
+    help_requests = {
+        "ban co the giup toi duoc khong", "ban co the giup minh duoc khong",
+        "ban giup toi duoc khong", "ban giup minh duoc khong",
+        "ban co the ho tro toi duoc khong", "ban co the ho tro minh duoc khong",
+        "giup toi voi", "giup minh voi", "ban giup gi duoc", "ban lam duoc gi",
+        "ban co the giup gi", "ban co the giup toi khong",
+    }
+    if normalized in help_requests:
+        return "help"
+    words = set(normalized.split())
+    help_words = {
+        "ban", "co", "the", "giup", "giups", "igups", "ho", "tro", "toi", "minh", "duoc",
+        "khong", "ko", "dc", "voi", "nhe", "nha", "a", "gi", "help", "me", "please",
+    }
+    if words and words.issubset(help_words) and words.intersection({"giup", "giups", "igups", "ho", "help"}) and words.intersection({"toi", "minh", "me"}):
+        return "help"
+    return None
+
+
+async def direct_smalltalk_tokens(kind: str) -> AsyncIterator[str]:
+    """Answer social openers immediately without loading the retrieval/model path."""
+    if kind == "greeting":
+        fallback = "Chào bạn! Bạn cần mình giúp gì về ngành Khoa học Dữ liệu?"
+    elif kind == "help":
+        fallback = "Được chứ. Bạn đang cần hỗ trợ về môn học/lộ trình, nghề nghiệp hay quy chế IUH?"
+    elif kind == "open_questions":
+        fallback = "Được chứ, bạn cứ hỏi nhé. Mình sẽ trả lời từng câu."
+    else:
+        fallback = "Mình đang theo dõi ý bạn. Bạn muốn mình giải thích lại hay sửa phần nào?"
+    yield fallback
+
+
+async def demo_events(req: ChatRequest, history: list[tuple[str, str]]) -> AsyncIterator[tuple[str, dict[str, Any]]]:
+    """Run direct small talk or a direct RAG turn when the LangGraph agent is disabled."""
+    started = time.perf_counter()
+    question = req.question.strip()
+    smalltalk = direct_smalltalk_kind(question)
+    logger.info("Direct chat route: %s", smalltalk or "rag")
+    if smalltalk:
+        yield "route", {"route": "small_talk"}
+        first_token = None
+        async for token in direct_smalltalk_tokens(smalltalk):
+            first_token = first_token or time.perf_counter()
+            yield "token", {"token": token}
+        yield "done", {
+            "cited": [], "invalid_citations": [], "course_check": None,
+            "first_token_ms": round(((first_token or time.perf_counter()) - started) * 1000),
+            "total_ms": round((time.perf_counter() - started) * 1000),
+        }
+        return
+
+    question = await generator.condense(question, history)
+    if question != req.question:
+        yield "query", {"query": question}
+    search_query = generator.search_query(question, req.goal)
+    intent = detect_intent(question)
+    filters = req.filters
+    if filters is None and intent == "graduation":
+        filters = MetadataFilter(category=["regulation", "academic_notice", "curriculum"])
+
+    yield "route", {"route": "rag"}
+    if RETRIEVER == "fake":
+        category = req.filters.category if req.filters else None
+        found = await retrieve(search_query, category, k=TOP_K)
+    else:
+        found = await retrieve(search_query, filters, k=TOP_K)
+    points = generator.select_points(found)
+    sources = [{
+        "title": point["title"], "url": point["url"], "category": point["category"],
+        "section_path": point.get("section_path") or [], "score": point.get("score"),
+        "snippet": point["page_content"][:280],
+    } for point in points]
+    yield "sources", {"intent": intent, "sources": sources}
+    messages = generator.build_messages(question, points, goal=req.goal, history=history)
+    answer = ""
+    first_token = None
+    async for chunk in generator.stream(
+        messages, n_sources=len(points), max_tokens=CHAT_MAX_OUTPUT_TOKENS
+    ):
+        first_token = first_token or time.perf_counter()
+        answer += chunk
+        yield "token", {"token": chunk}
+    cited, invalid = extract_citations(answer, len(points))
+    catalog = default_catalog()
+    course_check = catalog.check(answer).as_dict() if catalog else None
+    yield "done", {
+        "cited": cited, "invalid_citations": invalid, "course_check": course_check,
+        "first_token_ms": round(((first_token or time.perf_counter()) - started) * 1000),
+        "total_ms": round((time.perf_counter() - started) * 1000),
+    }
 
 
 @app.post("/chat")
@@ -141,8 +288,10 @@ async def chat(req: ChatRequest, user: dict | None = Depends(chat_user)):
         if conv:
             yield sse({"id": conv["id"], "title": conv["title"]}, "conversation")
         try:
-            async for event, data in agent.run(req.question, history, filters=req.filters, goal=req.goal,
-                                               thread_id=thread_id):
+            events = demo_events(req, history) if DEMO_MODE or DIRECT_CHAT else agent.run(
+                req.question, history, filters=req.filters, goal=req.goal, thread_id=thread_id
+            )
+            async for event, data in events:
                 if event == "token":  # token gửi không kèm dòng "event:" cho gọn
                     answer += data["token"]
                     yield sse(data)
@@ -175,5 +324,7 @@ from api.feedback import router as feedback_router  # noqa: E402
 
 app.include_router(feedback_router)
 app.include_router(auth_router)
+set_recommendation_engine(CurriculumRecommendationEngine(llm=llm if LLM != "fake" else None))
+app.include_router(recommendation_router)
 
 app.mount("/", StaticFiles(directory="frontend", html=True), name="frontend")

@@ -203,7 +203,85 @@ $('features').onclick = (e) => {
   const b = e.target.closest('.feature'); if (!b) return;
   const f = FEATURES[b.dataset.i];
   if (f.cat !== undefined) $('category').value = f.cat;
+  if (f.title === 'Chọn môn theo học kỳ') {
+    openRecommendationDialog();
+    return;
+  }
   send(f.q(state.goal));
+};
+
+function openRecommendationDialog() {
+  $('recommendRole').value = state.goal || '';
+  $('recommendDialog').showModal();
+}
+$('recommendOpen').onclick = openRecommendationDialog;
+
+// ---------- gợi ý môn học từ API recommendation ----------
+function recommendationMessage(text, data) {
+  $('welcome').hidden = true;
+  thread.append(userEl(text));
+  const el = document.createElement('div');
+  el.className = 'msg bot';
+  const courses = data.recommendations || [];
+  const rows = courses.map((c) => `<tr><td><b>${esc(c.course_code)}</b></td><td>${esc(c.name)}</td><td>${c.credits}</td><td>${esc(c.course_type === 'required' ? 'Bắt buộc' : c.course_type === 'elective' ? 'Tự chọn' : c.course_type)}</td><td>${esc(c.rationale)}</td></tr>`).join('');
+  const warnings = (data.warnings || []).map((w) => `<li>${esc(w)}</li>`).join('');
+  const source = data.source || {};
+  const sourceLink = source.url ? `<a href="${esc(source.url)}" target="_blank" rel="noopener">${esc(source.publisher || 'Nguồn chương trình đào tạo')}</a>` : esc(source.publisher || 'Chương trình đào tạo gốc');
+  const careerSource = data.career_source || {};
+  const careerLink = careerSource.url ? `<a href="${esc(careerSource.url)}" target="_blank" rel="noopener">${esc(careerSource.title || careerSource.publisher || 'Dữ liệu nghề nghiệp')}</a>` : '';
+  el.innerHTML = `<div class="avatar">${ICON.bot}</div><div class="body"><div class="card recommendation-card">
+    <h2>Gợi ý môn học · ${esc(data.cohort || data.program_id)}</h2>
+    <span class="recommend-mode ${data.ai_used ? 'ai' : ''}">${data.ai_used ? 'AI đã phân tích và xếp hạng môn tự chọn' : 'Gợi ý theo quy tắc chương trình'}</span>
+    <p>${esc(data.rationale || '')}</p>
+    ${courses.length ? `<div class="recommendation-table-wrap"><table><thead><tr><th>Mã môn</th><th>Tên môn</th><th>TC</th><th>Loại</th><th>Lý do</th></tr></thead><tbody>${rows}</tbody></table></div>` : '<p>Không có môn nào được đề xuất cho thông tin đã nhập.</p>'}
+    ${warnings ? `<div class="warn-box"><b>Lưu ý</b><ul>${warnings}</ul></div>` : ''}
+    <p class="recommendation-source"><b>Nguồn chương trình:</b> ${sourceLink}${source.evidence ? ` · ${esc(source.evidence)}` : ''}${careerLink ? `<br><b>Nguồn nghề nghiệp:</b> ${careerLink}` : ''}</p>
+  </div></div>`;
+  thread.append(el); toBottom(true);
+}
+
+$('recommendCancel').onclick = () => $('recommendDialog').close();
+$('recommendCancel2').onclick = () => $('recommendDialog').close();
+$('recommendForm').onsubmit = async (e) => {
+  e.preventDefault();
+  const form = e.currentTarget;
+  const submit = $('recommendSubmit');
+  const values = new FormData(form);
+  const completed = String(values.get('completed_course_codes') || '').split(/[\s,;]+/).map((code) => code.trim()).filter(Boolean);
+  const semester = String(values.get('current_semester') || '').trim();
+  const maxCredits = String(values.get('max_credits') || '').trim();
+  const targetRole = String(values.get('target_role') || '').trim();
+  const preference = String(values.get('preference') || '').trim();
+  const request = {
+    program_id: values.get('program_id'),
+    question: preference || null,
+    profile: {
+      completed_course_codes: [...new Set(completed)],
+      current_semester: semester ? Number(semester) : null,
+      target_role: targetRole || null,
+      max_credits: maxCredits ? Number(maxCredits) : null,
+    },
+  };
+  const question = `Gợi ý môn học kỳ ${semester || 'tiếp theo'}${targetRole ? ` theo hướng ${targetRole}` : ''}${preference ? `. Ưu tiên: ${preference}` : ''}`;
+  submit.disabled = true; submit.textContent = 'Đang lấy gợi ý…';
+  $('recommendDialog').close();
+  $('welcome').hidden = true;
+  thread.append(userEl(question));
+  const loading = document.createElement('div'); loading.className = 'msg bot';
+  loading.innerHTML = `<div class="avatar">${ICON.bot}</div><div class="body"><div class="card"><span class="status">Đang kiểm tra chương trình và điều kiện môn học…</span><div class="typing"><i></i><i></i><i></i></div></div></div>`;
+  thread.append(loading); toBottom(true);
+  try {
+    const response = await api('/api/v1/recommendations/study-plan', { method: 'POST', body: JSON.stringify(request) });
+    if (!response.ok) throw new Error(await errorText(response));
+    const data = await response.json();
+    loading.remove(); recommendationMessage(question, data);
+  } catch (err) {
+    loading.remove();
+    const message = err.message === 'unauthorized' ? 'Phiên đăng nhập hết hạn. Hãy đăng nhập lại rồi thử tiếp.' : err.message || 'Không kết nối được API gợi ý.';
+    const fail = document.createElement('div'); fail.className = 'msg bot';
+    fail.innerHTML = `<div class="avatar">${ICON.bot}</div><div class="body"><div class="card"><div class="error-box">${esc(message)}</div></div></div>`;
+    thread.append(fail); toBottom(true);
+  } finally { submit.disabled = false; submit.textContent = 'Tạo gợi ý'; }
 };
 
 // ---------- tin nhắn ----------
@@ -379,6 +457,9 @@ async function send(text) {
           current = chat.id; store.set('khdl-current', chat.id);
           convs = [{ id: chat.id, title: chat.title, updated_at: Date.now() / 1000 }, ...convs.filter((c) => c.id !== chat.id)];
           renderRecent();
+        } else if (event === 'route') {
+          const status = el.querySelector('.status');
+          if (status) status.textContent = data.route === 'small_talk' ? 'Đang trả lời trực tiếp…' : 'Đang tìm tài liệu trong kho…';
         } else if (event === 'query') {
           msg.query = data.query;
           el.querySelector('.status').textContent = `Đang tìm: “${data.query}”`;

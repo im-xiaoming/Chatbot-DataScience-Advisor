@@ -236,11 +236,14 @@ class Agent:
             write(("query", {"query": query}))
 
         search_q = gen.search_query(query, state.get("goal"))
+        filters = state.get("filters")
+        if filters is None and detect_intent(query) == "graduation":
+            filters = MetadataFilter(category=["regulation", "academic_notice", "curriculum"])
         if self.reranker:  # lấy nhiều hơn rồi để cross-encoder chọn lại (chạy trong thread vì nặng CPU/GPU)
-            found = await self.retrieve(search_q, state.get("filters"), k=self.top_k * 2)
+            found = await self.retrieve(search_q, filters, k=self.top_k * 2)
             found = await asyncio.to_thread(self.reranker.rerank, query, found, self.top_k)
         else:
-            found = await self.retrieve(search_q, state.get("filters"), k=self.top_k)
+            found = await self.retrieve(search_q, filters, k=self.top_k)
         points = gen.select_points(found)
         write(("sources", {"intent": detect_intent(query), "sources": [{
             "title": p["title"], "url": p["url"], "category": p["category"],

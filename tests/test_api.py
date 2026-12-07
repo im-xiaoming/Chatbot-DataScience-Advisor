@@ -1,6 +1,8 @@
 import json
 import os
 
+import pytest
+
 os.environ.update(AUTH_REQUIRED="0", APP_DB=":memory:")  # đặt trước khi app_client (tests/conftest.py) import app
 
 
@@ -35,7 +37,10 @@ def test_unknown_filter_field_is_rejected(app_client):
 
 
 def test_health_reports_modes(app_client):
-    assert app_client.get("/health").json() == {"retriever": "qdrant", "llm": "ollama", "rerank": False, "auth": False}
+    import api.main as m
+    assert app_client.get("/health").json() == {
+        "retriever": m.RETRIEVER, "llm": m.LLM, "rerank": m.RERANK, "auth": False
+    }
 
 
 def test_done_event_reports_citations(app_client):
@@ -52,6 +57,8 @@ def test_small_talk_answers_without_search(app_client):
 
 def test_chat_with_reranker(app_client, monkeypatch):
     import api.main as m
+    if m.DEMO_MODE:
+        pytest.skip("reranker is not loaded in demo mode")
     from rag.rerank import Reranker
     monkeypatch.setattr(m.agent, "reranker", Reranker(scorer=lambda pairs: [len(d) for _, d in pairs]))
     evs = list(events(app_client.post("/chat", json={"question": "học bổng khuyến khích"}).text))

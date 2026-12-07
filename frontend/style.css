@@ -110,6 +110,37 @@ select {
 .feature b { font-size: 15px; }
 .feature span { font-size: 13px; color: var(--muted); line-height: 1.5; }
 
+/* ---------- form gợi ý môn học ---------- */
+.recommend-dialog { width: min(560px, calc(100vw - 28px)); max-height: min(90vh, 760px); padding: 0; border: 1px solid var(--line); border-radius: 18px; color: var(--ink); box-shadow: 0 20px 70px rgba(10, 25, 55, .25); }
+.recommend-dialog::backdrop { background: rgba(10, 20, 40, .48); }
+.recommend-form { display: grid; gap: 14px; padding: 22px; }
+.recommend-head { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; }
+.recommend-head h2 { margin: 0; font-size: 19px; color: var(--navy-700); }
+.recommend-head p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+.recommend-close { border: 0; background: transparent; color: var(--muted); font-size: 27px; line-height: 1; padding: 0 4px; }
+.recommend-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.recommend-form .field { display: grid; gap: 5px; font-size: 13.5px; font-weight: 600; }
+.recommend-form input, .recommend-form textarea { width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; font: inherit; font-size: 14px; background: #fff; }
+.recommend-form textarea { resize: vertical; }
+.recommend-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.recommend-actions button { border-radius: 9px; padding: 8px 15px; font-size: 14px; font-weight: 600; }
+.recommend-secondary { border: 1px solid var(--line); background: #fff; color: var(--ink); }
+.recommend-primary { border: 0; background: var(--navy); color: #fff; }
+.recommend-primary:disabled { opacity: .6; cursor: progress; }
+.recommend-note { color: var(--muted); font-size: 11.5px; }
+.recommend-error { background: #fdecec; color: #8a1c1c; border: 1px solid #f5c2c2; border-radius: 9px; padding: 8px 10px; font-size: 13px; }
+.recommend-card h2 { margin: 0 0 5px; color: var(--navy-700); font-size: 17px; }
+.recommend-mode { display: inline-block; margin: 0 0 8px; padding: 2px 9px; border-radius: 999px; background: var(--bg); color: var(--muted); font-size: 11.5px; }
+.recommend-mode.ai { background: #e6f4ec; color: var(--ok); }
+.recommend-table-wrap { overflow-x: auto; }
+.recommend-card table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+.recommend-card th, .recommend-card td { border: 1px solid var(--line); text-align: left; vertical-align: top; padding: 7px 9px; }
+.recommend-card th { background: var(--navy-50); color: var(--navy-700); }
+.recommend-card .recommend-source { margin-bottom: 0; font-size: 12.5px; color: var(--muted); }
+.recommend-source a { color: var(--navy); }
+.recommend-card .warn-box ul { margin: 4px 0 0; padding-left: 19px; }
+@media (max-width: 560px) { .recommend-fields { grid-template-columns: 1fr; } .recommend-form { padding: 18px; } }
+
 /* ---------- messages ---------- */
 .msg { display: flex; gap: 12px; }
 .msg.user { justify-content: flex-end; }

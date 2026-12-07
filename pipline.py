@@ -5,21 +5,7 @@ import argparse
 
 
 from rag.ingestion.loaders import Splitter, Record
-from rag.ingestion.indexer import QdrantIndexer
-from rag.embeddings import ModelEmbeddings, SparseEmbedding
-from rag.ingestion import Injection
-
-from rag.retrieval import QdrantSearch
-
-from db import create_qdrant_client
-from db.qdrant_db.session import create
-from utils import save_to_db
-
-from config import RecursiveCharacterTextSplitterConfig, EmbeddingsConfig, QdrantConfig, \
-LLMConfig
-from rag.rerank import Reranker, format_query
-
-from agent.prompt import CONTEXT_SYSTEM_PROMPT, CONTEXT_USER_PROMPT
+from config import RecursiveCharacterTextSplitterConfig
 
 
 DOCUMENTS_GLOB_PATH = r'./data/normalized/'
@@ -30,18 +16,25 @@ async def main():
     parser.add_argument("--collection_name", type=str ,default='ying')
     parser.add_argument("--review-only", action="store_true")
     args = parser.parse_args()
-    
-    
+    splitter = Splitter(recursive_config=RecursiveCharacterTextSplitterConfig())
+
     if args.review_only:
         splitter.split_documents(DOCUMENTS_GLOB_PATH, review_only=True)
-        raise SystemExit(0)
+        return
 
+    from agent.prompt import CONTEXT_SYSTEM_PROMPT, CONTEXT_USER_PROMPT
+    from config import EmbeddingsConfig, QdrantConfig, LLMConfig
+    from db import create_qdrant_client
+    from db.qdrant_db.session import create
+    from rag.ingestion import Injection
     from rag.ingestion.indexer import QdrantIndexer
     from rag.embeddings import ModelEmbeddings, SparseEmbedding
-    from db import create_qdrant_client
+    from rag.rerank import Reranker, format_query
+    from rag.retrieval import QdrantSearch
+    from utils import save_to_db
 
-    documents = splitter.split_documents(glob_path=DOCUMENTS_GLOB_PATH)[:10]
-    chunk_records = Record.build_chunk_records(docs=documents)
+    _, chunks = splitter.split_documents(glob_path=DOCUMENTS_GLOB_PATH)
+    chunk_records = Record.build_chunk_records(docs=chunks[:10])
     
     # await save_to_db(docs=doc_records, chunks=chunk_records.model_dump())
     

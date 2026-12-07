@@ -8,12 +8,10 @@ from __future__ import annotations
 
 import os
 
-from langchain_ollama import OllamaEmbeddings
-
 from config import EmbeddingsConfig
 from db import create_qdrant_client
-from rag.embeddings import ModelEmbeddings, SparseEmbedding
 from rag.generation.types import Point
+from rag.sparse import sparse_query
 from rag.retrieval import MetadataFilter, QdrantSearch
 
 COLLECTION = "QQ"  # trùng với --collection_name khi chạy pipline.py
@@ -21,11 +19,17 @@ COLLECTION = "QQ"  # trùng với --collection_name khi chạy pipline.py
 # EMBED_CPU=1 (mặc định): model embedding câu hỏi chạy trên CPU với ngữ cảnh nhỏ để Ollama giữ được cả
 # model embedding lẫn model chat trong bộ nhớ. Không có cờ này, GPU 4 GB không chứa nổi cả hai nên mỗi câu hỏi
 # Ollama phải dỡ/nạp lại 2 model (~16 s). Vector gần như trùng bản GPU (cosine 0,998). Đặt EMBED_CPU=0 để tắt.
+STRATEGY = os.getenv("RETRIEVAL_STRATEGY", "hybrid")
 _cfg = EmbeddingsConfig()
-if os.getenv("EMBED_CPU", "1") == "1" and _cfg.model_provider == "ollama":
-    embedder = ModelEmbeddings(embedding_model=OllamaEmbeddings(model=_cfg.model_name, num_gpu=0, num_ctx=512))
-else:
-    embedder = ModelEmbeddings(config=_cfg)
+embedder = None
+if STRATEGY != "sparse":
+    from langchain_ollama import OllamaEmbeddings
+    from rag.embeddings.embedding import ModelEmbeddings
+
+    if os.getenv("EMBED_CPU", "1") == "1" and _cfg.model_provider == "ollama":
+        embedder = ModelEmbeddings(embedding_model=OllamaEmbeddings(model=_cfg.model_name, num_gpu=0, num_ctx=512))
+    else:
+        embedder = ModelEmbeddings(config=_cfg)
 # Truyền hàm tạo client (không phải client): lớp QdrantModel của nhóm tự gọi hàm này khi tìm kiếm lần đầu.
 # mypy báo sai kiểu ở dòng này vì QdrantSearch khai báo collection_name: int và client chỉ nhận AsyncQdrantClient
 # (lỗi khai báo kiểu trong rag/retrieval, đã ghi ở eval/BUGS_FOR_TEAM.md).
@@ -33,7 +37,7 @@ searcher = QdrantSearch(collection_name=COLLECTION, client=create_qdrant_client)
 
 
 async def retrieve(question: str, filters: MetadataFilter | None = None, k: int = 5,
-                   strategy: str = "hybrid") -> list[Point]:
+    strategy: str = STRATEGY) -> list[Point]:
     """Tìm k chunk liên quan nhất tới câu hỏi.
 
     Args:
@@ -50,13 +54,17 @@ async def retrieve(question: str, filters: MetadataFilter | None = None, k: int 
         RuntimeError: QdrantSearch trả None (nó nuốt lỗi kết nối và chỉ ghi log).
     """
     flt = filters.to_qdrant() if filters else None
-    sparse = SparseEmbedding.sparse_query(question)
+    sparse = sparse_query(question)
     if strategy == "hybrid":
+        if embedder is None:
+            raise RuntimeError("Hybrid retrieval cần model embedding")
         res = await searcher.hybrid_search(
             query_vector=await embedder.aembedding_query(question), sparse_vector=sparse,
             limit=k, dense_filter=flt, sparse_filter=flt,
         )
     elif strategy == "dense":
+        if embedder is None:
+            raise RuntimeError("Dense retrieval cần model embedding")
         res = await searcher.search(query_vector=await embedder.aembedding_query(question),
                                     query_filter=flt, limit=k, mode="dense")
     elif strategy == "sparse":

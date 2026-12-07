@@ -10,6 +10,9 @@ region: VN
 cohort: '2023'
 doc_id: iuh-khdl-goi-y-lien-he-mon-hoc-ky-nang-nghe-2023
 chunk_mode: section
+license: Not documented in the source metadata
+normalized_at: '2026-11-26T06:34:10+00:00'
+pipeline_version: 1.0.0
 ---
 
 # Gợi ý liên hệ học phần IUH khóa 2023 với kỹ năng nghề dữ liệu

@@ -74,13 +74,17 @@ Nội dung đủ dài để tạo một chunk trong bài kiểm thử này.
             nested = root / "nested"
             nested.mkdir()
             (nested / "sample.md").write_text(markdown, encoding="utf-8")
+            second = markdown.replace("title: Nested sample", "title: Second sample")
+            (root / "second.md").write_text(second, encoding="utf-8")
             (nested / "ignored.txt").write_text(markdown, encoding="utf-8")
 
             documents, chunks = splitter.split_documents(str(root))
 
-        self.assertEqual(len(documents), 1)
-        self.assertGreaterEqual(len(chunks), 1)
-        self.assertEqual(documents[0].metadata["title"], "Nested sample")
+        self.assertEqual(len(documents), 2)
+        self.assertEqual(len(chunks), 2)
+        titles = {"Nested sample", "Second sample"}
+        self.assertEqual({doc.metadata["title"] for doc in documents}, titles)
+        self.assertEqual({chunk.metadata["title"] for chunk in chunks}, titles)
 
 
 class RecordConversionTests(unittest.TestCase):

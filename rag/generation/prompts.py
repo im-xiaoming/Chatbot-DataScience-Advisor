@@ -48,7 +48,7 @@ luôn ghi năm và tên báo cáo của số liệu. Không dự đoán ngoài N
 INTENT_KEYWORDS: dict[str, list[str]] = {
     "course_plan": ["học kỳ", "chọn môn", "môn học", "môn nào", "tín chỉ", "tiên quyết", "đăng ký học phần", "lộ trình học", "học phần"],
     "career": ["vị trí", "công việc", "kỹ năng", "công cụ", "thăng tiến", "lương", "làm gì", "nghề"],
-    "graduation": ["tốt nghiệp", "chứng chỉ", "ngoại ngữ", "chuẩn đầu ra", "đầu ra", "thực tập", "toeic", "ielts"],
+    "graduation": ["tốt nghiệp", "xét tốt nghiệp", "khi nào tốt nghiệp", "điều kiện tốt nghiệp", "chứng chỉ", "ngoại ngữ", "chuẩn đầu ra", "đầu ra", "thực tập", "toeic", "ielts"],
     "market": ["thị trường", "tuyển dụng", "xu hướng", "săn đón", "nhu cầu", "doanh nghiệp cần"],
 }
 

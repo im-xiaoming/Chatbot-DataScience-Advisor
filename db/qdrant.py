@@ -5,7 +5,6 @@ import types
 from typing import Callable, Literal
 from qdrant_client import AsyncQdrantClient, models
 
-from rag.embeddings import EMBEDDING_DIMENSIONS
 from config import QdrantConfig
 from .schemas import _PAYLOAD
 from common import logs
@@ -19,9 +18,10 @@ DENSE, SPARSE = 'dense', 'sparse'
 
 def create_qdrant_client(config: QdrantConfig) -> AsyncQdrantClient:
     try:
-        client = AsyncQdrantClient(
-            location=config.host
-        )
+        if config.host.startswith(("http://", "https://")):
+            client = AsyncQdrantClient(url=config.host)
+        else:
+            client = AsyncQdrantClient(host=config.host)
         return client
     except Exception as e:
         logger.exception("Error when init Qdrant Client." + str(e))
@@ -33,6 +33,7 @@ async def _create_collection(
     client: AsyncQdrantClient,
     collection_name: str,
     ):
+    from rag.embeddings import EMBEDDING_DIMENSIONS
     global EMBEDDING_DIMENSIONS
     if not EMBEDDING_DIMENSIONS:
         from agent.models import load_embedding_model
