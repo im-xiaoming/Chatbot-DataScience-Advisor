@@ -1,5 +1,17 @@
 # Đánh giá (Evaluation) — Lê Quang Đỉnh
 
+## Đầu vào và đầu ra khi xử lý truy vấn
+
+Mỗi lượt dùng câu hỏi mới và các tin nhắn gần nhất. Mục tiêu nghề nghiệp và bộ lọc do sinh viên chọn là tùy chọn. Agent chọn một `route` trước khi truy xuất.
+
+| Câu hỏi và lịch sử | `route` | Kết quả dùng ở bước sau |
+|---|---|---|
+| “Môn đó cần học trước môn gì?” sau khi nhắc môn Máy học | `rag` | `query` độc lập là “Môn Máy học cần học trước môn gì?”, `topic` là `course_plan`. |
+| “Môn đó cần học trước môn gì?” ở đầu hội thoại | `clarify` | Một câu hỏi làm rõ tên môn. Lượt tiếp theo dùng cùng thread để tiếp tục. |
+| “Cảm ơn bạn” | `small_talk` | Câu đáp trực tiếp. |
+
+Trong nhánh RAG, phân loại chủ đề trên câu hỏi độc lập trước khi thêm mục tiêu nghề nghiệp vào câu tìm kiếm. Bộ lọc từ giao diện tiếp tục đi cùng yêu cầu truy xuất. Trường `intent` trong sự kiện SSE `sources` biểu diễn chủ đề này.
+
 ## Bộ câu hỏi `qa.jsonl`
 
 148 câu: 138 câu có đáp án trong `data/normalized/`, 10 câu ngoài phạm vi (bot phải nói "chưa có thông tin"; có câu cố tình hỏi số liệu mà tài liệu không có, như lương theo TopDev).
