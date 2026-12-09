@@ -7,7 +7,13 @@
  *   sources      {intent, sources[]}  các nguồn [1..n]: title, url, category, section_path, score, snippet
  *   (mặc định)   {token}              từng mẩu câu trả lời (không có dòng "event:")
  *   clarify      {question, thread_id} câu hỏi chưa rõ, agent hỏi lại: gửi thread_id ở tin nhắn sau để agent chạy tiếp
- *   done         {cited, invalid_citations, course_check, first_token_ms, total_ms}
+ *   done         {cited, invalid_citations, course_check, verification, first_token_ms, total_ms}
+ *                verification (rag/verification): claims[] {text, citations, status, reason, evidence{n: câu nguồn}}
+ *                (status meta = câu từ chối / hướng dẫn liên hệ: không gạch chân, không cảnh báo),
+ *                numbers_not_in_context[], courses {unknown, name_mismatch_extra, ...},
+ *                facts[] {text, kind, sentence, cited, found_in, status: supported|supported_nearby|role_mismatch|
+ *                derived|wrong_citation|unsupported, formula?, role?}, counts
+ *                (rag/generation/verify.py: số liệu có trong đoạn được trích không); null ở câu trả lời thẳng
  *   error        {message}            lỗi phía máy chủ; luồng kết thúc
  *
  * Đăng nhập: POST /auth/register hoặc /auth/login trả {token, user}; token (JWT) lưu ở localStorage
@@ -228,7 +234,137 @@ function sourcesHtml(sources, cited) {
     ${sources.map((s, i) => `<div class="src${cited && !used.has(i + 1) ? ' unused' : ''}" data-n="${i + 1}"><span class="n">${i + 1}</span><div>
       <a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a>
       <div class="meta"><span class="tag">${esc(CAT_LABEL[s.category] || s.category)}</span>${used.has(i + 1) ? '<span class="tag used">Đã trích dẫn</span>' : ''}${s.section_path?.length ? `<span>${esc(s.section_path.slice(-2).join(' › '))}</span>` : ''}</div>
-      <p>${esc(plain(s.snippet || ''))}</p></div></div>`).join('')}</div></details>`;
+      <p>${esc(plain(s.snippet || ''))}</p><p class="ev" hidden></p></div></div>`).join('')}</div></details>`;
+}
+
+// ---------- kiểm chứng (sự kiện done, khoá verification) ----------
+// So khớp mệnh đề với khối HTML: bỏ [n], dấu câu, khoảng trắng (dòng bảng thành chuỗi các ô liền nhau)
+const vkey = (s) => String(s).toLowerCase().replace(/\[\d{1,2}\]/g, '').replace(/[^\p{L}\p{N}]+/gu, '');
+const verificationOf = (msg) => msg.verification || msg.timing?.verification || null;
+/** Khối nhỏ nhất (p, li, tr) chứa mệnh đề; null nếu không tìm thấy. */
+function claimBlock(md, claim) {
+  const key = vkey(claim.text).slice(0, 40);
+  if (key.length < 8) return null;
+  const textOf = (b) => { const c = b.cloneNode(true); c.querySelectorAll('.cite').forEach((x) => x.remove()); return vkey(c.textContent); };
+  const hits = [...md.querySelectorAll('p, li, tr')].filter((b) => textOf(b).includes(key));
+  return hits.find((b) => !hits.some((o) => o !== b && b.contains(o))) || null;
+}
+/** Mệnh đề chứa nút [n] vừa bấm (để lấy đúng câu bằng chứng của nguồn n). */
+function claimOfCite(cite, v) {
+  const block = cite.closest('p, li, tr'); if (!block || !v) return null;
+  const c = block.cloneNode(true); c.querySelectorAll('.cite').forEach((x) => x.remove());
+  const text = vkey(c.textContent), n = String(cite.dataset.n);
+  return v.claims.find((cl) => cl.evidence?.[n] && text.includes(vkey(cl.text).slice(0, 40))) || null;
+}
+/** Dòng cảnh báo số liệu (verification.facts): số không có trong tài liệu / có nhưng ở nguồn khác [n]. */
+function factWarning(v) {
+  const facts = v?.facts || [];
+  const uniq = (st) => [...new Set(facts.filter((f) => f.status === st).map((f) => f.text))];
+  const unsup = uniq('unsupported'), wrong = uniq('wrong_citation');
+  const parts = [];
+  if (unsup.length) parts.push(`không có trong tài liệu được trích: <b>${unsup.map(esc).join(', ')}</b>`);
+  if (wrong.length) parts.push(`có trong tài liệu nhưng không ở nguồn [n] đã ghi: <b>${wrong.map(esc).join(', ')}</b>`);
+  return parts.length ? `<div class="warn-box">⚠ Số liệu cần kiểm tra lại — ${parts.join('; ')}.</div>` : '';
+}
+/**
+ * Các nút chữ (text node) của khối theo thứ tự, bỏ chữ trong nút trích dẫn [n], kèm vị trí bắt đầu của từng nút trong
+ * chuỗi ghép; dùng TreeWalker để bọc đúng đoạn chữ mà không phá thẻ con (strong, a, td...).
+ */
+function textNodes(root) {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+    acceptNode: (n) => (n.parentElement?.closest('.cite, .v-num, .warn-box, .verify-note, .rewritten') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
+  });
+  const nodes = []; let pos = 0;
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) { nodes.push({ node: n, start: pos }); pos += n.data.length; }
+  return { nodes, text: nodes.map((x) => x.node.data).join('') };
+}
+/** Bọc đoạn [a, b) của chuỗi ghép bằng các span (một span cho mỗi nút chữ đoạn đó đi qua). Trả về các span đã tạo. */
+function wrapRange(nodes, a, b, cls, title) {
+  const spans = [];
+  for (const { node, start } of nodes) {
+    const end = start + node.data.length;
+    if (end <= a || start >= b) continue;
+    let target = node;
+    if (a > start) target = target.splitText(a - start);
+    if (b < end) target.splitText(b - Math.max(a, start));
+    if (!target.data.trim()) continue;
+    const span = document.createElement('span');
+    span.className = cls; if (title) span.title = title;
+    target.replaceWith(span); span.appendChild(target);
+    spans.push(span);
+  }
+  return spans;
+}
+/**
+ * Bọc đúng mệnh đề trong khối bằng span (gạch chân + chú thích). So khớp sau khi bỏ [n], liên kết Markdown, dấu câu,
+ * khoảng trắng; trả về false nếu không thấy nguyên mệnh đề (khi đó gạch chân cả khối như cũ).
+ */
+function wrapClaim(block, claim, cls, title) {
+  const want = vkey(String(claim.text).replace(/\]\([^)]*\)/g, ']'));
+  if (want.length < 8) return false;
+  const { nodes, text } = textNodes(block);
+  const map = []; let norm = '';
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i].toLowerCase();
+    if (/[\p{L}\p{N}]/u.test(ch)) { norm += ch; map.push(i); }
+  }
+  const at = norm.indexOf(want);
+  if (at < 0) return false;
+  return wrapRange(nodes, map[at], map[at + want.length - 1] + 1, cls, title).length > 0;
+}
+/** Bọc mọi lần xuất hiện của một số liệu (đúng chữ, không dính chữ số khác) trong khối; trả về số chỗ đã bọc. */
+function wrapNumber(block, fact, cls, title) {
+  const pat = String(fact.text).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s*');
+  if (!pat) return 0;
+  const re = new RegExp(`(?<![\\p{N}/.,])${pat}(?![\\p{N}]|[/.,]\\p{N})`, 'gu');
+  const { nodes, text } = textNodes(block);
+  const hits = [...text.matchAll(re)].map((m) => [m.index, m.index + m[0].length]);
+  hits.reverse().forEach(([a, b]) => wrapRange(nodes, a, b, cls, title)); // từ cuối lên để vị trí phía trước không lệch
+  return hits.length;
+}
+const ROLE_LABEL = { ban_hanh: 'ban hành', bat_dau: 'bắt đầu', han: 'hạn / kết thúc', ho_so: 'nộp hồ sơ / đăng ký',
+  hoc_phi: 'học phí', luong: 'lương', diem: 'điểm', tin_chi: 'tín chỉ' };
+const roleText = (rs) => (rs || []).map((r) => ROLE_LABEL[r] || r).join(', ');
+/**
+ * Gạch chân đúng câu nguồn không đỡ (unsupported) bằng span, kèm chú thích khi rê chuột (không thấy câu thì gạch cả
+ * khối); tô các số cần kiểm tra lại (unsupported / wrong_citation) và tô nhạt màu khác số sai vai trò (role_mismatch);
+ * supported_nearby, derived không tô. Thêm cảnh báo số liệu / mã môn.
+ */
+function applyVerification(md, v) {
+  if (!v) return;
+  const bad = (v.claims || []).filter((c) => c.status === 'unsupported');
+  bad.forEach((c) => {
+    const b = claimBlock(md, c); if (!b) return;
+    const tip = `Chưa thấy trong nguồn được trích: ${c.reason}`;
+    if (wrapClaim(b, c, 'v-claim unsupported', tip)) return;
+    b.classList.add('unsupported');
+    b.title = (b.title ? b.title + '\n' : '') + tip;
+  });
+  // câu meta (từ chối / hướng dẫn liên hệ, rag/verification/text.py is_meta_claim): không gạch chân, không cảnh báo số
+  const metaKeys = (v.claims || []).filter((c) => c.status === 'meta').map((c) => vkey(c.text).slice(0, 40)).filter((k) => k.length >= 8);
+  const isMeta = (sentence) => { const k = vkey(sentence || ''); return metaKeys.some((m) => k.includes(m)); };
+  const facts = (v.facts || []).filter((f) => !isMeta(f.sentence));
+  facts.forEach((f) => {
+    let cls, tip;
+    if (f.status === 'unsupported') { cls = 'v-num bad'; tip = 'Không có trong tài liệu được trích'; }
+    else if (f.status === 'wrong_citation') { cls = 'v-num bad'; tip = `Có trong tài liệu [${(f.found_in || []).join('], [')}], không ở nguồn đã ghi`; }
+    else if (f.status === 'role_mismatch' && f.role) {
+      cls = 'v-num role';
+      tip = `Số có trong nguồn nhưng có thể khác vai trò — câu trả lời: “${f.role.answer}” (${roleText(f.role.answer_roles)}); `
+        + `nguồn: “${(f.role.source || [])[0] || ''}” (${roleText(f.role.source_roles)})`;
+    } else return;
+    const block = claimBlock(md, { text: f.sentence }) || md;
+    if (!wrapNumber(block, f, cls, tip) && block !== md) wrapNumber(md, f, cls, tip);
+  });
+  const parts = [];
+  if (bad.length) parts.push(`${bad.length} câu (gạch chân) chưa tìm thấy trong nguồn được trích`);
+  const roles = [...new Set(facts.filter((f) => f.status === 'role_mismatch').map((f) => f.text))];
+  if (roles.length) parts.push(`số có trong nguồn nhưng có thể sai vai trò (tô nhạt): <b>${roles.map(esc).join(', ')}</b>`);
+  // số liệu: dùng facts (theo từng nguồn [n]) nếu có; bản cũ chỉ còn numbers_not_in_context (so với cả ngữ cảnh)
+  if (!v.facts && v.numbers_not_in_context?.length) parts.push(`số liệu không có trong tài liệu: <b>${v.numbers_not_in_context.map(esc).join(', ')}</b>`);
+  (v.courses?.name_mismatch_extra || []).forEach((m) => parts.push(`mã ${esc(m.code)} là môn ${esc(m.actual_name)}, không phải ${esc(m.said_name)}`));
+  md.insertAdjacentHTML('beforeend', factWarning({ ...v, facts }));
+  if (parts.length) md.insertAdjacentHTML('beforeend', `<div class="verify-note">Kiểm chứng tự động: ${parts.join('; ')}.</div>`);
 }
 /**
  * Vẽ (lại) một câu trả lời: nội dung Markdown hoặc hộp lỗi, thẻ nguồn, cảnh báo môn học, thời gian, nút phản hồi.
@@ -244,13 +380,15 @@ function fillBot(el, msg, streaming) {
   else if (msg.content) { md.innerHTML = renderMd(msg.content); md.classList.toggle('cursor', !!streaming); }
   el.querySelector('.src-slot').innerHTML = sourcesHtml(msg.sources, streaming ? null : msg.cited);
   const cc = msg.courseCheck;
-  if (!streaming && cc && (cc.unknown.length || cc.semester_mismatch.length || cc.name_mismatch?.length)) {
+  const unknownV2 = (verificationOf(msg)?.courses?.unknown || []).filter((c) => !cc?.unknown.includes(c));
+  if (!streaming && cc && (cc.unknown.length || cc.semester_mismatch.length || cc.name_mismatch?.length || unknownV2.length)) {
     const parts = [];
-    if (cc.unknown.length) parts.push(`mã môn không có trong niên giám: <b>${cc.unknown.map(esc).join(', ')}</b>`);
+    if (cc.unknown.length || unknownV2.length) parts.push(`mã môn không có trong niên giám: <b>${[...cc.unknown, ...unknownV2].map(esc).join(', ')}</b>`);
     cc.semester_mismatch.forEach((m) => parts.push(`${esc(m.name)} (${m.code}) ghi học kỳ ${m.said}, niên giám là học kỳ ${m.actual}`));
     (cc.name_mismatch || []).forEach((m) => parts.push(`mã ${m.code} là môn ${esc(m.actual_name)}, không phải ${esc(m.said_name)}`));
     md.insertAdjacentHTML('beforeend', `<div class="warn-box">⚠ Cần kiểm tra lại: ${parts.join('; ')}.</div>`);
   }
+  if (!streaming && !msg.error) applyVerification(md, verificationOf(msg));
   if (msg.query) md.insertAdjacentHTML('afterbegin', `<div class="rewritten">Đã hiểu câu hỏi là: “${esc(msg.query)}”</div>`);
   const act = el.querySelector('.actions');
   if (!streaming && !msg.error) {
@@ -268,6 +406,11 @@ thread.onclick = (e) => {
   if (cite) {
     const box = cite.closest('.body').querySelector(`.src[data-n="${cite.dataset.n}"]`);
     if (box) {
+      // tô sáng câu của nguồn [n] khớp với mệnh đề chứa nút vừa bấm (verification.claims[].evidence)
+      const idx = [...thread.querySelectorAll('.msg')].indexOf(cite.closest('.msg'));
+      const claim = claimOfCite(cite, verificationOf(currentChat()?.messages[idx] || {}));
+      const ev = box.querySelector('.ev');
+      if (ev && claim) { ev.innerHTML = `<mark>${esc(plain(claim.evidence[cite.dataset.n]))}</mark>`; ev.hidden = false; }
       box.closest('details').open = true;
       box.scrollIntoView({ behavior: 'smooth', block: 'center' });
       box.classList.add('flash'); setTimeout(() => box.classList.remove('flash'), 1400);
@@ -387,7 +530,7 @@ async function send(text) {
           el.querySelector('.status').textContent = `Đã tìm thấy ${data.sources.length} tài liệu, đang soạn câu trả lời…`;
           el.querySelector('.src-slot').innerHTML = sourcesHtml(msg.sources);
         } else if (event === 'clarify') { chat.threadId = data.thread_id; // agent đang chờ câu trả lời cho câu hỏi lại
-        } else if (event === 'done') { msg.timing = data; msg.cited = data.cited; msg.courseCheck = data.course_check; }
+        } else if (event === 'done') { msg.timing = data; msg.cited = data.cited; msg.courseCheck = data.course_check; msg.verification = data.verification; }
         else if (event === 'error') msg.error = `Có lỗi ở máy chủ: ${data.message}`;
         else if (data.token) { msg.content += data.token; if (!raf) raf = requestAnimationFrame(paint); }
       }

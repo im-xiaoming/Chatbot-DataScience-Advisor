@@ -1,0 +1,3063 @@
+{
+  "source": "eval/out/model_qwen2_5_3b/answers-qdrant-ollama.jsonl",
+  "summary": {
+    "n": 148,
+    "facts_total": 256,
+    "facts_supported": 249,
+    "facts_supported_nearby": 0,
+    "facts_role_mismatch": 0,
+    "facts_derived": 0,
+    "facts_wrong_citation": 3,
+    "facts_unsupported": 4,
+    "fact_support_rate": 0.973,
+    "answers_with_unsupported_fact": 0.014
+  },
+  "rows": [
+    {
+      "id": "c01",
+      "function": "Chọn môn theo học kỳ",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 2,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "c02",
+      "function": "Chọn môn theo học kỳ",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 2,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "c03",
+      "function": "Chọn môn theo học kỳ",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "c04",
+      "function": "Chọn môn theo học kỳ",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 1,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "c05",
+      "function": "Chọn môn theo học kỳ",
+      "in_scope": true,
+      "n_sources": 7,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 4,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "c06",
+      "function": "Chọn môn theo học kỳ",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 9,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "c07",
+      "function": "Chọn môn theo học kỳ",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 4,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "c08",
+      "function": "Chọn môn theo học kỳ",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 1,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "c09",
+      "function": "Chọn môn theo học kỳ",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 2,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "c10",
+      "function": "Chọn môn theo học kỳ",
+      "in_scope": true,
+      "n_sources": 7,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "k01",
+      "function": "Vị trí công việc",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "k02",
+      "function": "Vị trí công việc",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 2,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "k03",
+      "function": "Vị trí công việc",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "k04",
+      "function": "Vị trí công việc",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "k05",
+      "function": "Vị trí công việc",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "k06",
+      "function": "Vị trí công việc",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "k07",
+      "function": "Vị trí công việc",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 11,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "k08",
+      "function": "Vị trí công việc",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "k09",
+      "function": "Vị trí công việc",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "m01",
+      "function": "Thị trường tuyển dụng",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 1,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "m02",
+      "function": "Thị trường tuyển dụng",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 2,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "m03",
+      "function": "Thị trường tuyển dụng",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "m04",
+      "function": "Thị trường tuyển dụng",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 2,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "m05",
+      "function": "Thị trường tuyển dụng",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "g01",
+      "function": "Yêu cầu đầu ra",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 4,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "g02",
+      "function": "Yêu cầu đầu ra",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 5,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "g03",
+      "function": "Yêu cầu đầu ra",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 1,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "g04",
+      "function": "Yêu cầu đầu ra",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "g05",
+      "function": "Yêu cầu đầu ra",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 1,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "g06",
+      "function": "Yêu cầu đầu ra",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 1,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "g07",
+      "function": "Yêu cầu đầu ra",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 2,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "r01",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 1,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "r02",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 8,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "r03",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 1,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "r04",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 7,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 3,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "r05",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 4,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "r06",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 1,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "r07",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 2,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "r08",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "n01",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "n02",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 2,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "n03",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 1,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "a01",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 2,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "a02",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 2,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "a03",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "s01",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 3,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "s02",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 3,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "s03",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "s04",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 2,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "t01",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 2,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "t02",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 1,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "t03",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 2,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "t04",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 1,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "t05",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "t06",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 1,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "c11",
+      "function": "Chọn môn theo học kỳ",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 10,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "c12",
+      "function": "Chọn môn theo học kỳ",
+      "in_scope": true,
+      "n_sources": 7,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 2,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "c13",
+      "function": "Chọn môn theo học kỳ",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "c14",
+      "function": "Chọn môn theo học kỳ",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "c15",
+      "function": "Chọn môn theo học kỳ",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 10,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "c16",
+      "function": "Chọn môn theo học kỳ",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 7,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "c17",
+      "function": "Chọn môn theo học kỳ",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "c18",
+      "function": "Chọn môn theo học kỳ",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 2,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "c19",
+      "function": "Chọn môn theo học kỳ",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 4,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "c20",
+      "function": "Chọn môn theo học kỳ",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 2,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "c21",
+      "function": "Chọn môn theo học kỳ",
+      "in_scope": true,
+      "n_sources": 7,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "g08",
+      "function": "Yêu cầu đầu ra",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 2,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "g09",
+      "function": "Yêu cầu đầu ra",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [
+        "4",
+        "455",
+        "120"
+      ],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 0.4,
+      "fact_counts": {
+        "supported": 2,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 3,
+        "unsupported": 0
+      },
+      "flagged": [
+        {
+          "text": "4",
+          "kind": "number",
+          "sentence": "Theo bảng 4 trong tài liệu [1], chứng chỉ tiếng Anh bậc 3 tương đương với mức điểm TOEIC là 455 điểm đọc, 455 điểm nghe, 120 điểm viết, và 120 điểm nói.",
+          "cited": [
+            1
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            8
+          ]
+        },
+        {
+          "text": "455",
+          "kind": "number",
+          "sentence": "Theo bảng 4 trong tài liệu [1], chứng chỉ tiếng Anh bậc 3 tương đương với mức điểm TOEIC là 455 điểm đọc, 455 điểm nghe, 120 điểm viết, và 120 điểm nói.",
+          "cited": [
+            1
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            8
+          ]
+        },
+        {
+          "text": "120",
+          "kind": "number",
+          "sentence": "Theo bảng 4 trong tài liệu [1], chứng chỉ tiếng Anh bậc 3 tương đương với mức điểm TOEIC là 455 điểm đọc, 455 điểm nghe, 120 điểm viết, và 120 điểm nói.",
+          "cited": [
+            1
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g10",
+      "function": "Yêu cầu đầu ra",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 1,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "g11",
+      "function": "Yêu cầu đầu ra",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 3,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "r09",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 3,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "r10",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 2,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "r11",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 2,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "r12",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "r13",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 2,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "r14",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 2,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "r15",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "r16",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "r17",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 1,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "r18",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "r19",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "r20",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 1,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "s05",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 7,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 1,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "s06",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "s07",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 2,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "s08",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 1,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "s09",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 1,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "s10",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 1,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "s11",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "a04",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 3,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "a05",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 1,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "a06",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "a07",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 2,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "a08",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 2,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "a09",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 2,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "a10",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 1,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "a11",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "a12",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "n04",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 3,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "n05",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 2,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "n06",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 1,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "n07",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "n08",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [
+        "8",
+        "15 triệu"
+      ],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 0.0,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 2
+      },
+      "flagged": [
+        {
+          "text": "8",
+          "kind": "number",
+          "sentence": "Mức lương tham khảo cho vị trí này tham khảo từ các nguồn tuyển dụng công nghệ thông tin, có thể dao động từ 8 - 15 triệu/tháng, tùy vào kinh nghiệm và năng lực của ứng viên.",
+          "cited": [],
+          "status": "unsupported",
+          "found_in": []
+        },
+        {
+          "text": "15 triệu",
+          "kind": "money",
+          "sentence": "Mức lương tham khảo cho vị trí này tham khảo từ các nguồn tuyển dụng công nghệ thông tin, có thể dao động từ 8 - 15 triệu/tháng, tùy vào kinh nghiệm và năng lực của ứng viên.",
+          "cited": [],
+          "status": "unsupported",
+          "found_in": []
+        }
+      ]
+    },
+    {
+      "id": "n09",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "n10",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "n11",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 3,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "t07",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "t08",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 1,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "t09",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "t10",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 2,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "t11",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 2,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "k10",
+      "function": "Vị trí công việc",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "k11",
+      "function": "Vị trí công việc",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 16,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "k12",
+      "function": "Vị trí công việc",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "k13",
+      "function": "Vị trí công việc",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "k14",
+      "function": "Vị trí công việc",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "k15",
+      "function": "Vị trí công việc",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 1,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "k16",
+      "function": "Vị trí công việc",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "k17",
+      "function": "Vị trí công việc",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "k18",
+      "function": "Vị trí công việc",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 2,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "k19",
+      "function": "Vị trí công việc",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 1,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "k20",
+      "function": "Vị trí công việc",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "k21",
+      "function": "Vị trí công việc",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "k22",
+      "function": "Vị trí công việc",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "k23",
+      "function": "Vị trí công việc",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "k24",
+      "function": "Vị trí công việc",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "k25",
+      "function": "Vị trí công việc",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [
+        "100",
+        "150"
+      ],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 0.0,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 2
+      },
+      "flagged": [
+        {
+          "text": "100",
+          "kind": "number",
+          "sentence": "Đoạn văn tổng kết này nên có khoảng 100-150 từ.",
+          "cited": [],
+          "status": "unsupported",
+          "found_in": []
+        },
+        {
+          "text": "150",
+          "kind": "number",
+          "sentence": "Đoạn văn tổng kết này nên có khoảng 100-150 từ.",
+          "cited": [],
+          "status": "unsupported",
+          "found_in": []
+        }
+      ]
+    },
+    {
+      "id": "k26",
+      "function": "Vị trí công việc",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "k27",
+      "function": "Vị trí công việc",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "m06",
+      "function": "Thị trường tuyển dụng",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 1,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "m07",
+      "function": "Thị trường tuyển dụng",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 2,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "m08",
+      "function": "Thị trường tuyển dụng",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 2,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "m09",
+      "function": "Thị trường tuyển dụng",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 1,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "m10",
+      "function": "Thị trường tuyển dụng",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "m11",
+      "function": "Thị trường tuyển dụng",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 4,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "m12",
+      "function": "Thị trường tuyển dụng",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 3,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "m13",
+      "function": "Thị trường tuyển dụng",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 26,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "m14",
+      "function": "Thị trường tuyển dụng",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 2,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "o01",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": false,
+      "n_sources": 6,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "o02",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": false,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "o03",
+      "function": "Chọn môn theo học kỳ",
+      "in_scope": false,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "o04",
+      "function": "Thị trường tuyển dụng",
+      "in_scope": false,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "o05",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": false,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "o06",
+      "function": "Thị trường tuyển dụng",
+      "in_scope": false,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "o07",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": false,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "o08",
+      "function": "Chọn môn theo học kỳ",
+      "in_scope": false,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "o09",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": false,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "o10",
+      "function": "Thị trường tuyển dụng",
+      "in_scope": false,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    }
+  ]
+}

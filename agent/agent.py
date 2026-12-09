@@ -43,10 +43,11 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.types import Command, interrupt
 
 from agent.prompt import AGENT_PROMPT
-from rag.generation import Generator, default_catalog, detect_intent, extract_citations
+from rag.generation import Generator, default_catalog, detect_intent, extract_citations, verify_facts
 from rag.generation.generator import Message
 from rag.generation.types import Point
 from rag.retrieval import MetadataFilter
+from rag.verification import detect_cohort, verify_answer
 
 logger = logging.getLogger(__name__)
 
@@ -106,6 +107,25 @@ class State(TypedDict, total=False):
 
 def _strip_think(text: str) -> str:
     return re.sub(r"<think>.*?</think>", "", text, flags=re.S).strip()
+
+
+def _verification(answer: str, points: list[Point], question: str) -> dict[str, Any] | None:
+    """Kiểm chứng câu trả lời RAG cho khoá "verification" của sự kiện done.
+
+    Gộp hai phần: rag/verification (mệnh đề có trích dẫn, mã môn; khoá đoán từ câu hỏi, mặc định 2023) và
+    rag/generation/verify.py (từng con số/ngày/số tiền có trong đoạn được trích không: khoá "facts", "counts").
+    Mỗi phần lỗi thì chỉ ghi log và bỏ phần đó, không làm hỏng lượt chat; cả hai lỗi thì None.
+    """
+    out: dict[str, Any] = {}
+    try:
+        out.update(verify_answer(answer, points, detect_cohort(question), question))
+    except Exception:
+        logger.exception("Verification failed; bỏ qua kiểm chứng mệnh đề.")
+    try:
+        out.update(verify_facts(answer, points, question))
+    except Exception:
+        logger.exception("Fact verification failed; bỏ qua kiểm chứng số liệu.")
+    return out or None
 
 
 class Agent:
@@ -175,7 +195,7 @@ class Agent:
         ms = round((time.perf_counter() - t0) * 1000)
         yield "token", {"token": ask}
         yield "clarify", {"question": ask, "thread_id": config["configurable"]["thread_id"]}
-        yield "done", {"cited": [], "invalid_citations": [], "course_check": None,
+        yield "done", {"cited": [], "invalid_citations": [], "course_check": None, "verification": None,
                        "first_token_ms": ms, "total_ms": ms}
 
     # ---------- các node ----------
@@ -225,7 +245,7 @@ class Agent:
         """Node respond: gửi câu trả lời thẳng của LLM (không tra tài liệu, không trích dẫn)."""
         write = get_stream_writer()
         write(("token", {"token": state["reply"]}))
-        write(("done", {"cited": [], "invalid_citations": [], "course_check": None}))
+        write(("done", {"cited": [], "invalid_citations": [], "course_check": None, "verification": None}))
         return {}
 
     async def _search_documents(self, state: State) -> State:
@@ -260,5 +280,6 @@ class Agent:
         cited, invalid = extract_citations(answer, len(points))
         catalog = default_catalog()
         write(("done", {"cited": cited, "invalid_citations": invalid,
-                        "course_check": catalog.check(answer).as_dict() if catalog else None}))
+                        "course_check": catalog.check(answer).as_dict() if catalog else None,
+                        "verification": _verification(answer, points, state["query"])}))
         return {}

@@ -1,7 +1,7 @@
 """Kiểu dữ liệu dùng chung giữa tìm kiếm, Generation và API (chỉ để chú thích kiểu, không có logic).
 
-Point là một chunk đã tìm được: payload Qdrant (do pipline.py của nhóm nạp) cộng điểm tìm kiếm;
-tìm kiếm giả (api/fake.py) trả về đúng các khoá này. Source là bản rút gọn của Point gửi về giao diện
+Point là một chunk đã tìm được: payload Qdrant (do pipline.py của nhóm nạp) cộng điểm tìm kiếm
+(api/rag_service.py trả về đúng các khoá này). Source là bản rút gọn của Point gửi về giao diện
 qua sự kiện SSE "sources" và lưu kèm câu trả lời trong lịch sử hội thoại.
 """
 from __future__ import annotations
@@ -52,6 +52,46 @@ class NameMismatch(TypedDict):
     said_name: str
     actual_name: str
     said_name_code: str     # mã thật của môn mang tên mà câu trả lời đã ghi
+
+
+class VerifiedFact(TypedDict):
+    """Một dữ kiện số (con số, ngày, giờ, số tiền, %, mã môn) của câu trả lời và kết quả kiểm chứng (verify.py)."""
+
+    text: str               # như câu trả lời đã viết, ví dụ "17,8 triệu", "16/04", "350"
+    kind: str               # number | percent | money | date | time | code | phone
+    sentence: str           # câu chứa dữ kiện (tối đa 300 ký tự)
+    cited: list[int]        # các [n] trong phạm vi của vế chứa dữ kiện; rỗng = câu không ghi nguồn (so với mọi đoạn)
+    status: str             # supported | supported_nearby | role_mismatch | derived | wrong_citation | unsupported
+    found_in: list[int]     # các đoạn [n] thực sự chứa dữ kiện
+    formula: NotRequired[str]  # chỉ ở dữ kiện derived: "24 = 8 + 16"
+    role: NotRequired[RoleContext]  # chỉ ở dữ kiện role_mismatch: ngữ cảnh hai bên
+
+
+class RoleContext(TypedDict):
+    """Ngữ cảnh quanh một số ở câu trả lời và ở nguồn khi vai trò khác nhau (role_mismatch, verify.py)."""
+
+    answer: str             # ~8 từ quanh số trong câu trả lời
+    answer_roles: list[str]  # nhóm vai trò thấy trong đó, ví dụ ["ho_so", "bat_dau"]
+    source: list[str]       # ngữ cảnh quanh số ở từng chỗ xuất hiện trong nguồn, dạng "[4] ... ngày 16/4/2026"
+    source_roles: list[str]  # hợp các nhóm vai trò ở nguồn, ví dụ ["ban_hanh"]
+
+
+class FactCounts(TypedDict):
+    """Số dữ kiện theo kết quả kiểm chứng."""
+
+    supported: int
+    supported_nearby: int   # có ở nguồn trích cùng đoạn, không ở phạm vi [n] của vế (không phải lỗi)
+    role_mismatch: int      # có trong nguồn nhưng vai trò khác (ngày ban hành bị gọi là hạn nộp...): cảnh báo nhẹ
+    derived: int            # kết quả phép tính đơn giản từ số có nguồn (không phải lỗi)
+    wrong_citation: int
+    unsupported: int
+
+
+class FactVerification(TypedDict):
+    """Kết quả verify_facts: gửi trong khoá "verification" của sự kiện "done" (cùng kết quả rag/verification)."""
+
+    facts: list[VerifiedFact]
+    counts: FactCounts
 
 
 class CourseCheckDict(TypedDict):

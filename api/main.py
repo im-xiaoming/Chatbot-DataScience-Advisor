@@ -3,6 +3,7 @@
 Tìm kiếm hybrid trên Qdrant, sinh câu trả lời bằng Ollama. Cấu hình bằng biến môi trường:
   RERANK=1                  sắp xếp lại bằng cross-encoder bge-reranker-v2-m3 của nhóm (tải model lần đầu)
   NUM_CTX=8192              cửa sổ ngữ cảnh gửi cho Ollama (tăng nếu máy đủ RAM/VRAM)
+  LLM_MODEL=qwen3.5:4b      model chat của Ollama (mặc định qwen3.5:4b, config.LLMConfig)
   TOP_K=8                   số chunk lấy về cho mỗi câu hỏi (lý do chọn 8: xem chú thích ở dòng TOP_K)
   AUTH_REQUIRED, APP_DB, AUTH_SECRET, TOKEN_DAYS: xem api/auth.py
 Chạy:  uv run uvicorn api.main:app --reload   rồi mở http://localhost:8000
