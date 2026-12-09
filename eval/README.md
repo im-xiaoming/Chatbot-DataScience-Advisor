@@ -24,6 +24,25 @@ Trong nhánh RAG, phân loại chủ đề trên câu hỏi độc lập trướ
 
 Khi câu chứa nhiều dấu hiệu, gán nhãn theo thông tin sinh viên yêu cầu. Ghi lại ca bất đồng để rà bằng tay. `in_scope` trong bộ QA mô tả khả năng trả lời từ kho dữ liệu, còn `route` mô tả hành động hội thoại.
 
+### Đo độc lập phần xử lý truy vấn
+
+`query_cases.jsonl` bổ sung nhãn cho 148 câu đơn, 12 hội thoại và 11 ca đối chứng. Các ID cũ tham chiếu câu hỏi và lịch sử từ hai bộ QA. `must_preserve` ghi những chi tiết cần giữ, dấu `|` phân tách cách diễn đạt tương đương. `must_drop` ghi chủ đề đã bỏ khi chuyển câu hỏi.
+
+```bash
+python -m eval.run_queries --split dev
+python -m eval.run_queries --split test
+python -m eval.run_queries --split dev --live --ids x01 x02 x03 x04 x05 x11 f02 f03 f04 f09 k02 m02
+```
+
+Chế độ mặc định chấm chủ đề trên câu RAG độc lập. Chế độ `--live` dùng agent Ollama thật, cho retriever trả rỗng để dừng trước bước sinh câu trả lời. Dùng `--output result.json` để xem từng truy vấn, nhãn đúng và nhãn dự đoán. Chỉ số giữ chi tiết kiểm tra cụm từ, nên khi đánh giá cần đọc cả câu viết lại.
+
+| Mốc trước khi sửa | Số câu độc lập đúng chủ đề | Macro-F1 |
+|---|---:|---:|
+| dev | 73/112 | 0,568 |
+| test | 24/36 | 0,585 |
+
+Ở tập dev, 11/12 câu thị trường bị xếp sang nghề nghiệp. Trong 52 câu học vụ chung, 13 câu bị xếp sang chọn môn. Ví dụ, ngày đóng học phí có nhắc học kỳ, nhưng người hỏi cần tra thời hạn.
+
 ## Bộ câu hỏi `qa.jsonl`
 
 148 câu: 138 câu có đáp án trong `data/normalized/`, 10 câu ngoài phạm vi (bot phải nói "chưa có thông tin"; có câu cố tình hỏi số liệu mà tài liệu không có, như lương theo TopDev).
