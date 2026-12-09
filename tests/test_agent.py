@@ -133,6 +133,18 @@ def test_query_expands_student_abbreviations():
     assert fake_retrieve.calls == [("học kỳ 2 K22 ngành Khoa học dữ liệu có môn nào?", None, 8)]
 
 
+def test_same_reference_depends_on_history():
+    agent = Agent(Generator(FakeLLM(("search", "Môn Máy học cần học trước môn gì?"))), fake_retrieve)
+    question = "Môn đó cần học trước môn gì?"
+    assert dict(collect(agent, question))["route"]["route"] == "clarify"
+    assert dict(collect(agent, question, [("human", "Mình muốn học Máy học.")]))["route"]["route"] == "rag"
+
+
+def test_plain_model_text_cannot_answer_a_tuition_question_without_retrieval():
+    agent = Agent(Generator(FakeLLM(("text", "Học phí là 10 triệu."))), fake_retrieve)
+    assert dict(collect(agent, "Học phí bao nhiêu?"))["route"]["route"] == "rag"
+
+
 def test_unclear_question_interrupts_and_asks_back():
     llm = FakeLLM(("ask", ASK))
     agent = Agent(Generator(llm), fake_retrieve)

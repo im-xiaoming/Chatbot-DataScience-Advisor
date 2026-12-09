@@ -44,7 +44,7 @@ from langgraph.types import Command, interrupt
 
 from agent.prompt import AGENT_PROMPT
 from rag.generation import Generator, default_catalog, detect_intent, extract_citations, verify_facts
-from rag.generation.generator import Message
+from rag.generation.generator import Message, normalize_query
 from rag.generation.types import Point
 from rag.retrieval import MetadataFilter
 from rag.verification import detect_cohort, verify_answer
@@ -107,6 +107,18 @@ class State(TypedDict, total=False):
 
 def _strip_think(text: str) -> str:
     return re.sub(r"<think>.*?</think>", "", text, flags=re.S).strip()
+
+
+# Câu ngắn thiếu đối tượng ngay ở đầu hội thoại. Khi có lịch sử, để agent giải tham chiếu.
+_MISSING_SUBJECT = re.compile(
+    r"(?:điều kiện (?:là gì|thế nào)|(?:môn|học phần) (?:đó|này) "
+    r"(?:cần học trước môn gì|học (?:ở )?học kỳ mấy|bao nhiêu tín chỉ)|"
+    r"nộp (?:cái đó|cái này) ở đâu|(?:khi nào hết hạn|hạn chót là khi nào))"
+)
+_ACADEMIC_TERMS = re.compile(
+    r"\b(?:học phí|học bổng|học phần|học kỳ|tốt nghiệp|tuyển sinh|thôi học|chuẩn đầu ra|"
+    r"quy chế|môn học|tiên quyết|tuyển dụng)\b", re.I
+)
 
 
 def _verification(answer: str, points: list[Point], question: str) -> dict[str, Any] | None:
@@ -203,6 +215,13 @@ class Agent:
                      allow_clarify: bool = True) -> tuple[Route, str]:
         """Một lượt LLM có tool. Trả về ("small_talk", câu trả lời), ("rag", query của tool; rỗng nếu LLM lỗi)
         hoặc ("clarify", câu hỏi lại)."""
+        normalized = normalize_query(question).casefold().rstrip(" ?!.")
+        if allow_clarify and not history and _MISSING_SUBJECT.fullmatch(normalized):
+            if normalized.startswith(("môn ", "học phần ")):
+                return "clarify", "Bạn đang hỏi về môn học nào?"
+            if normalized.startswith("điều kiện"):
+                return "clarify", "Bạn hỏi điều kiện của việc gì: nhận học bổng hay xét tốt nghiệp?"
+            return "clarify", "Bạn đang hỏi về thủ tục nào?"
         msgs: list[Message] = [("system", AGENT_PROMPT)]
         msgs += list(history[-self.generator.max_history_turns:])
         msgs.append(("human", question))
@@ -216,6 +235,8 @@ class Agent:
             return "rag", str(calls[search_documents.name].get("query") or "").strip()
         if allow_clarify and (ask := str(calls.get(ask_user.name, {}).get("question") or "").strip()):
             return "clarify", ask
+        if not calls and _ACADEMIC_TERMS.search(normalized):
+            return "rag", ""
         answer = _strip_think(str(calls.get(reply.name, {}).get("answer") or res.content))  # model đôi khi viết chữ thường
         return ("small_talk", answer) if answer else ("rag", "")
 
