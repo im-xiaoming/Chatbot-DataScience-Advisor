@@ -8,3 +8,12 @@ eval/out/feedback.jsonl
 eval/out/logs/
 test.py
 pipeline.py
+# Personal reports and presentation files kept locally, not in this project branch
+/Bao cao chi tiet xu ly du lieu RAG IUH.docx
+/Bao cao xu ly du lieu.docx
+/Bao_cao_chi_tiet_du_an_chatbot_IUH.docx
+/Bao_cao_chi_tiet_du_an_chatbot_IUH.md
+/Bao_cao_du_an_chatbot_IUH.docx
+/Bao_cao_tuan_nhom.flow-review.pptx
+/Bao_cao_tuan_nhom.pptx
+/Bao_cao_tuan_nhom_cap_nhat.pptx
