@@ -64,6 +64,7 @@ async def _create_collection(
         )
     except Exception as e:
         logger.exception(f"Failed to create collection: {collection_name}. Error: {e}.")
+        raise
 
     else:
         logger.info(f"Create collection {collection_name} successful.")
@@ -85,9 +86,10 @@ async def _create_payload(
             )
     except Exception as e:
         logger.exception("Failed to create Payload.")
+        raise
 
     else:    
-        logger.exception("Create Payload successfully.")
+        logger.info("Create Payload successfully.")
 
 
 async def _delete_collection(
@@ -123,6 +125,7 @@ async def _upsert(
         )
     except Exception as e:
         logger.exception(f'Failed to upsert points. Collection name: "{collection_name}". Error: {e}.')
+        raise
 
     else:
         logger.info("Upsert points successfully.")
@@ -177,12 +180,9 @@ class QdrantModel:
     async def create_collection(self, create_payload=True):
         if not self.client:
             self.create_qdrant_client()
-        try:
-            await _create_collection(client=self.client,collection_name=self.collection_name)
-            if create_payload:
-                await _create_payload(client=self.client, collection_name=self.collection_name)
-        except Exception as e:
-            logger.exception("error: " + str(e))
+        await _create_collection(client=self.client, collection_name=self.collection_name)
+        if create_payload:
+            await _create_payload(client=self.client, collection_name=self.collection_name)
         
 
     async def create_payload(self):

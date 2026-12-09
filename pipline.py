@@ -1,104 +1,50 @@
-from __future__ import annotations
-
-import asyncio
 import argparse
+import asyncio
 
-
-from rag.ingestion.loaders import Splitter, Record
-from rag.ingestion.indexer import QdrantIndexer
-from rag.embeddings import ModelEmbeddings, SparseEmbedding
-from rag.ingestion import Injection
-
-from rag.retrieval import QdrantSearch
-
+from config import EmbeddingsConfig, RecursiveCharacterTextSplitterConfig
 from db import create_qdrant_client
-from db.qdrant_db.session import create
+from rag.embeddings import ModelEmbeddings, SparseEmbedding
+from rag.ingestion.indexer import QdrantIndexer
+from rag.ingestion.loaders import Splitter
+from rag.types import ChunkRecord, DocRecord
 from utils import save_to_db
 
-from config import RecursiveCharacterTextSplitterConfig, EmbeddingsConfig, QdrantConfig, \
-LLMConfig
-from rag.rerank import Reranker, format_query
 
-from agent.prompt import CONTEXT_SYSTEM_PROMPT, CONTEXT_USER_PROMPT
+DOCUMENTS_GLOB_PATH = "./data/normalized/"
 
-
-DOCUMENTS_GLOB_PATH = r'./data/normalized/'
 
 async def main():
     parser = argparse.ArgumentParser()
-    
-    parser.add_argument("--collection_name", type=str ,default='ying')
+    parser.add_argument("--collection_name", default="QQ")
     parser.add_argument("--review-only", action="store_true")
     args = parser.parse_args()
-    
-    
+
+    splitter = Splitter(recursive_config=RecursiveCharacterTextSplitterConfig())
+    documents, chunks = splitter.split_documents(
+        DOCUMENTS_GLOB_PATH, review_only=args.review_only, checked_only=True
+    )
     if args.review_only:
-        splitter.split_documents(DOCUMENTS_GLOB_PATH, review_only=True)
-        raise SystemExit(0)
+        return
+    if not chunks:
+        raise ValueError("No checked documents to index.")
 
-    from rag.ingestion.indexer import QdrantIndexer
-    from rag.embeddings import ModelEmbeddings, SparseEmbedding
-    from db import create_qdrant_client
+    docs = [DocRecord(**{**d.metadata, "page_content": d.page_content}) for d in documents]
+    records = [ChunkRecord(**{**c.metadata, "page_content": c.page_content}) for c in chunks]
+    await save_to_db(docs=docs, chunks=records)
 
-    documents = splitter.split_documents(glob_path=DOCUMENTS_GLOB_PATH)[:10]
-    chunk_records = Record.build_chunk_records(docs=documents)
-    
-    # await save_to_db(docs=doc_records, chunks=chunk_records.model_dump())
-    
-    # =========================== injection ==========================================
-    # engine, Session = create()
-    # injector = Injection(
-    #     Session=Session,
-    #     config=LLMConfig(),
-    #     temperature=0,
-    #     CONTEXT_USER_PROMPT=CONTEXT_USER_PROMPT,
-    #     CONTEXT_SYSTEM_PROMPT=CONTEXT_SYSTEM_PROMPT
-    # )
-    # chunk_records = await injector.inject(docs=doc_records)
-    
-    
-    # =========================== embeddings ================================================
-    embedding_model = ModelEmbeddings(config=EmbeddingsConfig())
-    # docs_embeddings = await embedding_model.aembedding_documents(chunk_records.tolist())
-    
-    
-    # # build sparse vectors
-    # sparse_embedding = SparseEmbedding(chunks=chunk_records.model_dump(), avg_search=True)
-    # sparse_vectors = sparse_embedding.build_sparses()
-    
-    
-    # ================================= qdrant ============================================
-    # indexer = QdrantIndexer(
-    #     collection_name=args.collection_name,
-    #     client=create_qdrant_client,
-    # )
-    # await indexer.create_collection(create_payload=True)
-    # points = indexer.build_points(
-    #     records=chunk_records.model_dump(),
-    #     embeddings=docs_embeddings,
-    #     sparse_vector=sparse_vectors
-    # )
-    # await indexer.upsert(points=points)
-    
-    # ============================= query ==============================================
-    query = 'Quy định về buộc thôi học'
-    searcher = QdrantSearch(
-        collection_name=args.collection_name,
-        client=create_qdrant_client,
-    )
-    
-    response = await searcher.hybrid_search(
-        query_vector = await embedding_model.aembedding_query(query=query),
-        sparse_vector = SparseEmbedding.sparse_query(query=query, avgdl=256),
-    )
-    
-    query_points = format_query(response.points)
-    
-    # ================================ Cross Encoding ===============================
-    cross_results = await asyncio.to_thread(
-        Reranker().rerank, query, [point.model_dump() for point in query_points], 10
-    )
-    
+    embedder = ModelEmbeddings(config=EmbeddingsConfig())
+    indexer = QdrantIndexer(collection_name=args.collection_name, client=create_qdrant_client)
+    try:
+        await indexer.create_collection()
+        for start in range(0, len(records), 16):
+            batch = records[start:start + 16]
+            dense = await embedder.aembedding_documents([c.page_content for c in batch])
+            sparse = SparseEmbedding(batch).build_sparses()
+            await indexer.upsert(indexer.build_points(batch, dense, sparse))
+    finally:
+        if indexer.client is not None:
+            await indexer.client.close()
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     asyncio.run(main())

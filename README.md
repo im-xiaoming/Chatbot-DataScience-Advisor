@@ -68,7 +68,15 @@ docker exec ds-advisor-ollama ollama pull qwen3.5:4b
 
 Collection đã kiểm chứng trước đây có **740 điểm**. Nếu đang dùng collection đó và lệnh trả về `740`, tiếp tục bước 3. Khi dùng một bộ dữ liệu khác, đối chiếu số điểm với lần lập chỉ mục tương ứng.
 
-Nếu lệnh báo `404` hoặc trả về `0`, cần khôi phục collection `QQ` từ volume hoặc bản sao dữ liệu có sẵn. Trên bản `main` hiện tại, [`pipline.py`](pipline.py) gọi `splitter` trước khi khởi tạo và các bước ghi PostgreSQL, tạo vector tài liệu và upsert Qdrant đang bị comment. Với môi trường cài mới chưa có dữ liệu, cần sửa pipeline trước khi dùng nó để tạo `QQ`.
+Khi dựng collection mới từ Markdown, cấu hình PostgreSQL trong `.env` theo `.env.example` và chạy các lệnh sau từ thư mục gốc. Pipeline chỉ nạp tài liệu đạt kiểm tra, bỏ qua bản trùng và các tài liệu đang chờ đối chiếu.
+
+```powershell
+uv run --locked python pipline.py --review-only
+uv run --locked alembic upgrade head
+uv run --locked python pipline.py --collection_name QQ
+```
+
+Lệnh cuối ghi vào PostgreSQL và upsert từng lô vào collection đã chọn. Khi lập lại chỉ mục sau khi thay đổi nội dung hoặc cách chia đoạn, dùng collection mới để tránh giữ các điểm cũ. API hiện đọc collection `QQ`.
 
 ### 3. Chạy FastAPI và mở giao diện
 

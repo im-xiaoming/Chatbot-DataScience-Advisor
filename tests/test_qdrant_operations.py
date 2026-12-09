@@ -78,7 +78,7 @@ class QdrantOperationTests(unittest.IsolatedAsyncioTestCase):
         client = AsyncMock()
         client.upsert.side_effect = ConnectionError("Qdrant is unavailable")
 
-        with self.assertLogs("db.qdrant", level="ERROR") as captured:
+        with self.assertLogs("db.qdrant", level="ERROR") as captured, self.assertRaises(ConnectionError):
             await _upsert(client=client, collection_name="test_collection", points=[])
 
         self.assertIn("Qdrant is unavailable", "\n".join(captured.output))
