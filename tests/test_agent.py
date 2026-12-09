@@ -119,6 +119,20 @@ def test_falls_back_to_rag_with_condense(llm):
 ASK = "Bạn hỏi điều kiện của việc gì: nhận học bổng hay xét tốt nghiệp?"
 
 
+def test_rewrite_keeps_report_and_cohort_without_chat_history():
+    question = "Theo TopDev 2025, lương Data Engineer là bao nhiêu?"
+    agent = Agent(Generator(FakeLLM(("search", "Theo ITviec 2024, lương Data Engineer là bao nhiêu?"))),
+                  fake_retrieve)
+    collect(agent, question)
+    assert fake_retrieve.calls == [(question, None, 8)]
+
+
+def test_query_expands_student_abbreviations():
+    question = "HK2 K22 ngành KHDL có môn nào?"
+    collect(Agent(Generator(FakeLLM(("search", question))), fake_retrieve), question)
+    assert fake_retrieve.calls == [("học kỳ 2 K22 ngành Khoa học dữ liệu có môn nào?", None, 8)]
+
+
 def test_unclear_question_interrupts_and_asks_back():
     llm = FakeLLM(("ask", ASK))
     agent = Agent(Generator(llm), fake_retrieve)

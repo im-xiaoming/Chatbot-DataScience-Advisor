@@ -251,7 +251,7 @@ class Agent:
     async def _search_documents(self, state: State) -> State:
         """Node tool search_documents: tìm kiếm (+ rerank), chọn chunk vừa ngữ cảnh, gửi danh sách nguồn."""
         write, gen = get_stream_writer(), self.generator
-        query = state.get("query") or await gen.condense(state["question"], state["history"])
+        query = await gen.standalone_query(state["question"], state.get("query", ""), state["history"])
         if query != state["question"]:
             write(("query", {"query": query}))
 

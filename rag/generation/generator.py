@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import logging
 import re
+import unicodedata
 from collections.abc import AsyncIterator, Sequence
 from typing import Any
 
@@ -21,6 +22,28 @@ from .types import Point
 logger = logging.getLogger(__name__)
 
 Message = tuple[str, str]  # ("system" | "human" | "ai", nội dung)
+
+
+def normalize_query(text: str) -> str:
+    text = " ".join(unicodedata.normalize("NFC", text).split())
+    text = re.sub(r"\bHK\s*(\d+|[IVX]+)\b", r"học kỳ \1", text, flags=re.I)
+    return re.sub(r"\bKHDL\b", "Khoa học dữ liệu", text, flags=re.I)
+
+
+_ANCHORS = re.compile(
+    r"\b(?:K\d+|DH\d+|\d+(?:[.,]\d+)?|IELTS|TOEIC|ITviec|TopDev|WEF|O\*NET|"
+    r"Data (?:Analyst|Engineer|Scientist)|Business Analyst|ML Engineer)\b", re.I
+)
+
+
+def valid_rewrite(question: str, candidate: str, history: Sequence[Message]) -> bool:
+    """Giữ mã, số và tên nguồn đã hỏi; chỉ cho thêm chi tiết có trong hội thoại."""
+    def anchors(text: str) -> set[str]:
+        return {v.casefold().replace(",", ".") for v in _ANCHORS.findall(normalize_query(text))}
+
+    proposed = anchors(candidate)
+    known = anchors(" ".join([question, *(content for _, content in history)]))
+    return bool(candidate) and len(candidate) <= 400 and anchors(question) <= proposed <= known
 
 
 def detect_intent(question: str) -> str:
@@ -149,7 +172,14 @@ class Generator:
         except Exception:
             logger.exception("Condense question failed; dùng câu hỏi gốc.")
             return question
-        return text if 0 < len(text) <= 400 else question
+        return normalize_query(text) if valid_rewrite(question, text, history[-self.max_history_turns:]) else question
+
+    async def standalone_query(self, question: str, proposed: str, history: Sequence[Message]) -> str:
+        """Dùng query của tool nếu bảo toàn chi tiết, viết lại dự phòng khi cần."""
+        question, proposed = normalize_query(question), normalize_query(proposed)
+        if valid_rewrite(question, proposed, history[-self.max_history_turns:]):
+            return proposed
+        return await self.condense(question, history)
 
     @staticmethod
     def search_query(question: str, goal: str | None) -> str:

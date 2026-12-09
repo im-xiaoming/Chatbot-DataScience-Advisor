@@ -109,8 +109,14 @@ async def test_condense_skips_llm_without_history():
 
 async def test_condense_rewrites_follow_up():
     llm = ScriptedLLM(reply='"Học phí ngành Khoa học Dữ liệu học kỳ 1 năm 2026-2027 là bao nhiêu?"')
-    out = await Generator(llm).condense("còn học phí thì sao?", [("human", "ngành KHDL học gì"), ("ai", "...")])
+    out = await Generator(llm).condense("còn học phí thì sao?", [("human", "ngành KHDL học gì học kỳ 1 năm 2026-2027?")])
     assert out.startswith("Học phí ngành Khoa học Dữ liệu")
+
+
+async def test_condense_rejects_invented_year():
+    llm = ScriptedLLM(reply="Học phí ngành Khoa học Dữ liệu năm 2027 bao nhiêu?")
+    out = await Generator(llm).condense("còn học phí thì sao?", [("human", "ngành KHDL học gì?")])
+    assert out == "còn học phí thì sao?"
 
 
 async def test_condense_falls_back_when_llm_fails():
