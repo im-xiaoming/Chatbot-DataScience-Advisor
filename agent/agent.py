@@ -101,6 +101,7 @@ class State(TypedDict, total=False):
     reply: str                    # câu trả lời thẳng (route small_talk)
     query: str                    # câu hỏi độc lập dùng để tìm kiếm (route rag)
     points: list[Point]           # chunk đã chọn cho prompt RAG
+    topic: str                    # chủ đề của câu độc lập trước khi thêm mục tiêu
     clarify_question: str         # câu hỏi lại (route clarify)
     clarify_rounds: int           # đã hỏi lại bao nhiêu lần
 
@@ -276,25 +277,27 @@ class Agent:
         if query != state["question"]:
             write(("query", {"query": query}))
 
-        search_q = gen.search_query(query, state.get("goal"))
+        topic = detect_intent(query)
+        search_q = gen.search_query(query, state.get("goal"), topic=topic)
         if self.reranker:  # lấy nhiều hơn rồi để cross-encoder chọn lại (chạy trong thread vì nặng CPU/GPU)
             found = await self.retrieve(search_q, state.get("filters"), k=self.top_k * 2)
             found = await asyncio.to_thread(self.reranker.rerank, query, found, self.top_k)
         else:
             found = await self.retrieve(search_q, state.get("filters"), k=self.top_k)
         points = gen.select_points(found)
-        write(("sources", {"intent": detect_intent(query), "sources": [{
+        write(("sources", {"intent": topic, "sources": [{
             "title": p["title"], "url": p["url"], "category": p["category"],
             "section_path": p.get("section_path") or [], "score": p.get("score"),
             "snippet": p["page_content"][:280],
         } for p in points]}))
-        return {"query": query, "points": points}
+        return {"query": query, "points": points, "topic": topic}
 
     async def _generate(self, state: State) -> State:
         """Node generate: stream câu trả lời dựa trên tài liệu, có trích dẫn [n] và kiểm tra môn học."""
         write, gen, points = get_stream_writer(), self.generator, state["points"]
         answer = ""
-        messages = gen.build_messages(state["query"], points, goal=state.get("goal"), history=state["history"])
+        messages = gen.build_messages(state["query"], points, goal=state.get("goal"), history=state["history"],
+                                      topic=state["topic"])
         async for text in gen.stream(messages, n_sources=len(points)):
             answer += text
             write(("token", {"token": text}))

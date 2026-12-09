@@ -47,7 +47,9 @@ luôn ghi năm và tên báo cáo của số liệu. Không dự đoán ngoài N
 # Từ khoá (chữ thường) để detect_intent() đếm; loại có nhiều từ khớp nhất thắng, hoà thì loại khai báo trước thắng.
 INTENT_KEYWORDS: dict[str, list[str]] = {
     "course_plan": ["học kỳ", "chọn môn", "môn học", "môn nào", "tín chỉ", "tiên quyết", "đăng ký học phần", "lộ trình học", "học phần"],
-    "career": ["vị trí", "công việc", "kỹ năng", "công cụ", "thăng tiến", "lương", "làm gì", "nghề"],
+    "career": ["vị trí", "công việc", "kỹ năng", "công cụ", "thăng tiến", "lương", "làm gì", "nghề",
+               "data analyst", "data engineer", "data scientist", "business analyst", "ml engineer",
+               "machine learning engineer", "kỹ sư học máy", "mlops engineer", "business intelligence analyst"],
     "graduation": ["tốt nghiệp", "chứng chỉ", "ngoại ngữ", "chuẩn đầu ra", "đầu ra", "thực tập", "toeic", "ielts"],
     "market": ["thị trường", "tuyển dụng", "xu hướng", "săn đón", "nhu cầu", "doanh nghiệp cần"],
 }

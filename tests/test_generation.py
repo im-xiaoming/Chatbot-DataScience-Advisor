@@ -33,6 +33,12 @@ def pt(n, content="nội dung", **kw):
     ("Điều kiện tốt nghiệp và chuẩn ngoại ngữ?", "graduation"),
     ("Xu hướng tuyển dụng ngành dữ liệu", "market"),
     ("Trường có mấy cơ sở?", "general"),
+    ("Data Scientist khác Business Analyst ở điểm nào?", "career"),
+    ("Theo khảo sát ITviec, Data Engineer lương bao nhiêu?", "market"),
+    ("Data Engineer mới vào nghề lương bao nhiêu?", "career"),
+    ("Hạn đóng học phí HK2 là khi nào?", "general"),
+    ("Môn thực tập học ở học kỳ mấy?", "course_plan"),
+    ("Thực tập có bắt buộc để tốt nghiệp không?", "graduation"),
 ])
 def test_detect_intent(q, intent):
     assert detect_intent(q) == intent

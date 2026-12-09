@@ -47,7 +47,7 @@ def valid_rewrite(question: str, candidate: str, history: Sequence[Message]) -> 
 
 
 def detect_intent(question: str) -> str:
-    """Đoán loại câu hỏi theo từ khoá; trả về 'general' nếu không khớp loại nào.
+    """Ưu tiên cụm xác định chủ đề, rồi đếm từ khóa; mặc định là 'general'.
 
     Dùng từ khoá thay vì hỏi LLM để không tốn thêm một lượt gọi model (mỗi lượt ~3-10 s trên máy 4 GB VRAM).
     Hoà điểm thì lấy loại khai báo trước trong INTENT_KEYWORDS.
@@ -55,7 +55,17 @@ def detect_intent(question: str) -> str:
     Returns:
         Một khoá của INTENT_RULES: course_plan, career, graduation, market hoặc general.
     """
-    q = question.lower()
+    q = normalize_query(question).casefold()
+    if re.search(r"\b(?:itviec|topdev|wef|future of jobs|khảo sát lương|lương trung vị|"
+                 r"nhu cầu nhân lực|cơ hội việc làm toàn cầu)\b", q):
+        return "market"
+    if re.search(r"\b(?:học phí|học bổng|xét tuyển|tuyển sinh|điểm trung bình|điểm tổng kết|"
+                 r"lịch thi|thi học kỳ|mở cổng đăng ký|thời hạn đăng ký|cổng thông tin)\b", q):
+        return "general"
+    if re.search(r"\b(?:học trước|học ở học kỳ|môn tự chọn|môn bắt buộc|môn tiên quyết)\b", q):
+        return "course_plan"
+    if re.search(r"\b(?:tốt nghiệp|chuẩn đầu ra|thực tập bắt buộc|bắt buộc thực tập)\b", q):
+        return "graduation"
     hits = {name: sum(k in q for k in kws) for name, kws in INTENT_KEYWORDS.items()}
     best = max(hits, key=hits.get)  # type: ignore[arg-type]  # dict.get dùng làm key là hợp lệ, mypy không suy ra được overload
     return best if hits[best] else "general"
@@ -182,11 +192,11 @@ class Generator:
         return await self.condense(question, history)
 
     @staticmethod
-    def search_query(question: str, goal: str | None) -> str:
+    def search_query(question: str, goal: str | None, *, topic: str | None = None) -> str:
         """Thêm mục tiêu nghề nghiệp vào câu tìm kiếm khi câu hỏi liên quan tới nghề/môn học
         mà chưa nhắc tới mục tiêu. Câu hỏi chung (quy chế, học phí...) giữ nguyên, vì thêm tên nghề
         vào đó chỉ kéo về tài liệu nghề nghiệp không liên quan."""
-        if goal and detect_intent(question) != "general" and goal.lower() not in question.lower():
+        if goal and (topic or detect_intent(question)) != "general" and goal.lower() not in question.lower():
             return f"{question} ({goal})"
         return question
 
@@ -219,6 +229,7 @@ class Generator:
         *,
         goal: str | None = None,
         history: Sequence[Message] = (),
+        topic: str | None = None,
     ) -> list[Message]:
         """Dựng danh sách tin nhắn gửi LLM: system (nguyên tắc chung + hướng dẫn theo loại câu hỏi),
         lịch sử gần nhất, rồi tin nhắn cuối chứa mục tiêu nghề nghiệp, NGỮ CẢNH đánh số [1..n] và câu hỏi.
@@ -229,7 +240,7 @@ class Generator:
             goal: mục tiêu nghề nghiệp sinh viên chọn trên giao diện.
             history: lịch sử hội thoại dạng (vai, nội dung).
         """
-        intent = detect_intent(question)
+        intent = topic or detect_intent(question)
         system = SYSTEM_PROMPT + "\n\nHƯỚNG DẪN CHO CÂU HỎI NÀY:\n" + INTENT_RULES[intent]
         context = "\n\n".join(format_point(i, p) for i, p in enumerate(points, 1))
         profile = f"Mục tiêu nghề nghiệp của sinh viên: {goal}.\n\n" if goal else ""

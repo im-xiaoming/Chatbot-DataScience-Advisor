@@ -41,6 +41,8 @@ Chế độ mặc định chấm chủ đề trên câu RAG độc lập. Chế 
 | dev | 73/112 | 0,568 |
 | test | 24/36 | 0,585 |
 
+Sau thay đổi bộ phân loại, dev đạt 105/112 (macro-F1 0,947) và test đạt 34/36 (0,937). Trên test, một câu thị trường và một câu học vụ bị gán nhãn nghề nghiệp. Đây là kết quả trên câu độc lập trước bước viết lại của agent.
+
 Ở tập dev, 11/12 câu thị trường bị xếp sang nghề nghiệp. Trong 52 câu học vụ chung, 13 câu bị xếp sang chọn môn. Ví dụ, ngày đóng học phí có nhắc học kỳ, nhưng người hỏi cần tra thời hạn.
 
 ## Bộ câu hỏi `qa.jsonl`
