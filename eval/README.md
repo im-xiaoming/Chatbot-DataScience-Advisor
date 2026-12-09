@@ -12,6 +12,18 @@ Mỗi lượt dùng câu hỏi mới và các tin nhắn gần nhất. Mục ti�
 
 Trong nhánh RAG, phân loại chủ đề trên câu hỏi độc lập trước khi thêm mục tiêu nghề nghiệp vào câu tìm kiếm. Bộ lọc từ giao diện tiếp tục đi cùng yêu cầu truy xuất. Trường `intent` trong sự kiện SSE `sources` biểu diễn chủ đề này.
 
+### Quy tắc gán nhãn
+
+| Quyết định | Ví dụ phân biệt |
+|---|---|
+| `rag` cho yêu cầu tra cứu học tập hoặc nghề dữ liệu, kể cả khi kho thiếu đáp án. `small_talk` cho xã giao, nhớ lại hội thoại hoặc chuyện ngoài lĩnh vực. | “Học phí Bách khoa bao nhiêu?” cần tra cứu và giữ tên trường. “Cảm ơn nhé” đáp trực tiếp. |
+| `clarify` khi thiếu đối tượng và lịch sử chưa xác định được. | “Điều kiện là gì?” ở đầu hội thoại cần hỏi lại. Sau câu hỏi về học bổng thì tra điều kiện học bổng. |
+| `career` cho mô tả nghề, kỹ năng, lộ trình và thu nhập của vị trí. `market` cho xu hướng, thống kê tuyển dụng, số liệu khảo sát. | “Data Engineer mới ra trường lương bao nhiêu?” thuộc career. “Theo khảo sát ITviec, lương trung vị Data Engineer bao nhiêu?” thuộc market. |
+| `course_plan` cho môn cụ thể, học kỳ, tín chỉ, điều kiện học trước và chọn môn. `graduation` cho chuẩn đầu ra và điều kiện xét tốt nghiệp. | “Môn thực tập học kỳ mấy?” thuộc course_plan. “Thực tập có bắt buộc để tốt nghiệp?” thuộc graduation. |
+| `general` cho học vụ, học bổng, học phí, tuyển sinh và các câu trong lĩnh vực ngoài bốn nhóm trên. | “Học kỳ 2 có những môn nào?” thuộc course_plan. “Hạn đóng học phí học kỳ 2?” thuộc general. |
+
+Khi câu chứa nhiều dấu hiệu, gán nhãn theo thông tin sinh viên yêu cầu. Ghi lại ca bất đồng để rà bằng tay. `in_scope` trong bộ QA mô tả khả năng trả lời từ kho dữ liệu, còn `route` mô tả hành động hội thoại.
+
 ## Bộ câu hỏi `qa.jsonl`
 
 148 câu: 138 câu có đáp án trong `data/normalized/`, 10 câu ngoài phạm vi (bot phải nói "chưa có thông tin"; có câu cố tình hỏi số liệu mà tài liệu không có, như lương theo TopDev).
