@@ -1,3 +1,67 @@
+// --- BỔ SUNG: Tính năng Tư vấn lộ trình (Roadmap Advisor) dành cho Frontend ---
+/**
+ * Gợi ý lộ trình chi tiết dựa trên mục tiêu nghề nghiệp và học kỳ hiện tại.
+ * Hàm này giúp sinh viên năm nhất xem nhanh các môn học trọng tâm và kỹ năng cần trang bị.
+ */
+function renderRoadmapAdvisor(goalName) {
+  const roadmaps = {
+    'Data Analyst': {
+      title: 'Lộ trình trở thành Data Analyst',
+      semesters: [
+        { sem: 'Học kỳ 1-2', focus: 'Toán cơ sở, Lập trình căn bản (Python/SQL), Nhập môn Khoa học Dữ liệu.' },
+        { sem: 'Học kỳ 3-4', focus: 'Cơ sở dữ liệu nâng cao, Thống kê ứng dụng, Trực quan hóa dữ liệu (Tableau/PowerBI).' },
+        { sem: 'Học kỳ 5-6', focus: 'Khai thác dữ liệu (Data Mining), Phân tích nghiệp vụ (Business Analysis), Dự án thực tế.' },
+        { sem: 'Học kỳ 7-8', focus: 'Thực tập tốt nghiệp và Đồ án tốt nghiệp.' }
+      ],
+      skills: ['SQL', 'Python (Pandas/Numpy)', 'Power BI / Tableau', 'Thống kê ứng dụng']
+    },
+    'Data Scientist': {
+      title: 'Lộ trình trở thành Data Scientist',
+      semesters: [
+        { sem: 'Học kỳ 1-2', focus: 'Toán cao cấp (Đại số tuyến tính, Giải tích), Lập trình Python cơ bản.' },
+        { sem: 'Học kỳ 3-4', focus: 'Cấu trúc dữ liệu & Giải thuật, Xác suất thống kê, Machine Learning cơ bản.' },
+        { sem: 'Học kỳ 5-6', focus: 'Deep Learning, Xử lý ngôn ngữ tự nhiên (NLP), Thị giác máy tính (Computer Vision).' },
+        { sem: 'Học kỳ 7-8', focus: 'Nghiên cứu khoa học, Thực tập doanh nghiệp và Khóa luận tốt nghiệp.' }
+      ],
+      skills: ['Python', 'Scikit-Learn', 'PyTorch / TensorFlow', 'Đại số tuyến tính & Xác suất']
+    },
+    'ML Engineer': {
+      title: 'Lộ trình trở thành ML Engineer',
+      semesters: [
+        { sem: 'Học kỳ 1-2', focus: 'Lập trình hướng đối tượng, Cấu trúc dữ liệu và giải thuật.' },
+        { sem: 'Học kỳ 3-4', focus: 'Hệ quản trị cơ sở dữ liệu, Mạng máy tính, Lập trình hệ thống.' },
+        { sem: 'Học kỳ 5-6', focus: 'Machine Learning Operations (MLOps), Docker, Cloud Computing, API Services.' },
+        { sem: 'Học kỳ 7-8', focus: 'Kiến trúc hệ thống quy mô lớn, Thực tập và Đồ án kỹ sư.' }
+      ],
+      skills: ['Python', 'Docker & Kubernetes', 'FastAPI / Flask', 'MLOps & CI/CD']
+    },
+    'Data Engineer': {
+      title: 'Lộ trình trở thành Data Engineer',
+      semesters: [
+        { sem: 'Học kỳ 1-2', focus: 'Lập trình căn bản, Toán rời rạc, Cơ sở dữ liệu cơ bản.' },
+        { sem: 'Học kỳ 3-4', focus: 'Hệ quản trị CSDL nâng cao, SQL tối ưu, Lập trình hướng đối tượng.' },
+        { sem: 'Học kỳ 5-6', focus: 'Hệ thống phân tán, Big Data (Hadoop, Spark), ETL Pipelines.' },
+        { sem: 'Học kỳ 7-8', focus: 'Kho dữ liệu (Data Warehouse), Thực tập và Đồ án chuyên ngành.' }
+      ],
+      skills: ['SQL nâng cao', 'Apache Spark / Hadoop', 'ETL / Airflow', 'Cloud Data Warehouses']
+    }
+  };
+
+  const defaultRoadmap = {
+    title: 'Lộ trình định hướng chung ngành KHDL',
+    semesters: [
+      { sem: 'Học kỳ 1-2', focus: 'Nhập môn ngành, Toán cơ bản, Lập trình Python nhập môn.' },
+      { sem: 'Học kỳ 3-4', focus: 'Cơ sở dữ liệu, Thống kê, Các phương pháp phân tích dữ liệu.' },
+      { sem: 'Học kỳ 5-6', focus: 'Công nghệ dữ liệu chuyên sâu, Thực hành dự án.' },
+      { sem: 'Học kỳ 7-8', focus: 'Thực tập tốt nghiệp và Đồ án hoàn thành.' }
+    ],
+    skills: ['Python', 'SQL', 'Tư duy phân tích', 'Kỹ năng làm việc nhóm']
+  };
+
+  return roadmaps[goalName] || defaultRoadmap;
+}
+
+
 // Giao diện chat: đăng nhập/đăng ký, gọi POST /chat và đọc luồng SSE từng token
 // (event: conversation | query | sources | token | done | error). Lịch sử hội thoại lưu ở máy chủ theo tài khoản.
 /*
