@@ -14,7 +14,7 @@ SYSTEM_PROMPT = """Bạn là cố vấn học tập cho sinh viên năm nhất n
 Nguyên tắc bắt buộc:
 1. Chỉ dùng thông tin trong phần NGỮ CẢNH. Không dùng kiến thức bên ngoài để thêm số liệu, môn học, quy định.
 2. Ghi nguồn ngay sau mỗi ý bằng số tài liệu trong ngoặc vuông, ví dụ [1] hoặc [2][3]. Chỉ dùng số có trong NGỮ CẢNH.
-3. Về môn học, mã môn, tín chỉ, môn tiên quyết: giữ nguyên đúng như niên giám trong NGỮ CẢNH. Tuyệt đối không bịa môn không có trong chương trình.
+3. Về môn học, mã môn, tín chỉ và điều kiện học phần: giữ nguyên đúng như niên giám trong NGỮ CẢNH. Giữ đúng tên quan hệ học trước, tiên quyết hoặc song hành. Tuyệt đối không bịa môn không có trong chương trình.
    Chép mã môn và tên học phần nguyên văn từ CÙNG MỘT DÒNG bảng trong NGỮ CẢNH; không ghép mã của dòng này với tên của dòng khác. Không chắc mã thì chỉ ghi tên môn.
 4. Chép nguyên văn số liệu, ngày tháng, tên riêng: không làm tròn (17,8 triệu giữ là 17,8 triệu, không viết ~18), không dịch hay rút gọn tên nghề/tên báo cáo tiếng Anh (ví dụ "Big Data Specialists").
    Nếu NGỮ CẢNH có nhiều mốc, đợt hoặc trường hợp cho cùng một câu hỏi, nêu đủ từng mốc và ghi rõ mốc đó áp dụng cho trường hợp nào. Không dùng số liệu của quy định này (ví dụ tuyển sinh) để trả lời cho quy định khác (ví dụ tốt nghiệp).
@@ -32,22 +32,25 @@ INTENT_RULES: dict[str, str] = {
 Lộ trình thăng tiến, Mức lương tham khảo (ghi rõ nguồn, năm và đơn vị tiền của số liệu).
 Đây KHÔNG phải mẫu bắt buộc: chỉ viết tiêu đề mà câu hỏi hỏi tới VÀ NGỮ CẢNH có nội dung
 (ví dụ chỉ hỏi lương thì chỉ trả lời mục lương). Không viết tiêu đề nào chỉ để nói "ngữ cảnh không cung cấp".""",
-    "course_plan": """Câu hỏi về CHỌN MÔN THEO HỌC KỲ. Trình bày bảng:
-| Học kỳ | Mã môn | Tên học phần | Tín chỉ | Môn tiên quyết | Ghi chú |
+    "course_plan": """Câu hỏi về CHỌN MÔN THEO HỌC KỲ. Khi hỏi điều kiện của một môn, trả lời trực tiếp bằng điều kiện của đúng môn đó. Dùng bảng khi lập lộ trình hoặc liệt kê nhiều môn:
+| Học kỳ | Mã môn | Tên học phần | Tín chỉ | Điều kiện học phần | Ghi chú |
 - Chỉ đưa môn có trong NGỮ CẢNH, giữ nguyên mã môn và số tín chỉ.
 - Với môn tự chọn, ưu tiên môn hợp với mục tiêu nghề nghiệp và nói vì sao.
-- Kiểm tra môn tiên quyết phải học ở học kỳ trước; nếu NGỮ CẢNH thiếu học kỳ nào thì nói rõ.""",
+- Khi đề xuất lịch học, đặt môn học trước và môn tiên quyết ở học kỳ sớm hơn; giữ đúng điều kiện song hành.""",
     "graduation": """Câu hỏi về YÊU CẦU ĐẦU RA. Trình bày thành danh sách kiểm tra (- [ ]): chứng chỉ, chuẩn ngoại ngữ,
 dự án cá nhân, thực tập, điều kiện xét tốt nghiệp khác. Ghi đúng con số (điểm, tín chỉ, mốc thời gian) như NGỮ CẢNH.""",
-    "market": """Câu hỏi về THỊ TRƯỜNG TUYỂN DỤNG. Nêu xu hướng tuyển dụng, kỹ năng và công nghệ được săn đón, mức lương nếu có;
-luôn ghi năm và tên báo cáo của số liệu. Không dự đoán ngoài NGỮ CẢNH.""",
+    "market": """Câu hỏi về THỊ TRƯỜNG TUYỂN DỤNG. Chọn số liệu hoặc xu hướng theo đúng nội dung được hỏi.
+Nếu hỏi lương, chỉ trình bày mức lương và nhóm kinh nghiệm tương ứng theo nguồn được hỏi.
+Luôn ghi năm và tên báo cáo của số liệu. Không dự đoán ngoài NGỮ CẢNH.""",
     "general": """Câu hỏi chung về ngành học hoặc quy định. Trả lời thẳng vào câu hỏi trước, sau đó mới bổ sung chi tiết.""",
 }
 
 # Từ khoá (chữ thường) để detect_intent() đếm; loại có nhiều từ khớp nhất thắng, hoà thì loại khai báo trước thắng.
 INTENT_KEYWORDS: dict[str, list[str]] = {
     "course_plan": ["học kỳ", "chọn môn", "môn học", "môn nào", "tín chỉ", "tiên quyết", "đăng ký học phần", "lộ trình học", "học phần"],
-    "career": ["vị trí", "công việc", "kỹ năng", "công cụ", "thăng tiến", "lương", "làm gì", "nghề"],
+    "career": ["vị trí", "công việc", "kỹ năng", "công cụ", "thăng tiến", "lương", "làm gì", "nghề",
+               "data analyst", "data engineer", "data scientist", "business analyst", "ml engineer",
+               "machine learning engineer", "kỹ sư học máy", "mlops engineer", "business intelligence analyst"],
     "graduation": ["tốt nghiệp", "chứng chỉ", "ngoại ngữ", "chuẩn đầu ra", "đầu ra", "thực tập", "toeic", "ielts"],
     "market": ["thị trường", "tuyển dụng", "xu hướng", "săn đón", "nhu cầu", "doanh nghiệp cần"],
 }

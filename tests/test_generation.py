@@ -33,6 +33,13 @@ def pt(n, content="nội dung", **kw):
     ("Điều kiện tốt nghiệp và chuẩn ngoại ngữ?", "graduation"),
     ("Xu hướng tuyển dụng ngành dữ liệu", "market"),
     ("Trường có mấy cơ sở?", "general"),
+    ("Data Scientist khác Business Analyst ở điểm nào?", "career"),
+    ("Theo khảo sát ITviec, Data Engineer lương bao nhiêu?", "market"),
+    ("Data Engineer mới vào nghề lương bao nhiêu?", "career"),
+    ("Hạn đóng học phí HK2 là khi nào?", "general"),
+    ("Môn thực tập học ở học kỳ mấy?", "course_plan"),
+    ("Cần học những môn gì trước khi được học Máy học?", "course_plan"),
+    ("Thực tập có bắt buộc để tốt nghiệp không?", "graduation"),
 ])
 def test_detect_intent(q, intent):
     assert detect_intent(q) == intent
@@ -109,8 +116,34 @@ async def test_condense_skips_llm_without_history():
 
 async def test_condense_rewrites_follow_up():
     llm = ScriptedLLM(reply='"Học phí ngành Khoa học Dữ liệu học kỳ 1 năm 2026-2027 là bao nhiêu?"')
-    out = await Generator(llm).condense("còn học phí thì sao?", [("human", "ngành KHDL học gì"), ("ai", "...")])
+    out = await Generator(llm).condense("còn học phí thì sao?", [("human", "ngành KHDL học gì học kỳ 1 năm 2026-2027?")])
     assert out.startswith("Học phí ngành Khoa học Dữ liệu")
+
+
+async def test_condense_rejects_invented_year():
+    llm = ScriptedLLM(reply="Học phí ngành Khoa học Dữ liệu năm 2027 bao nhiêu?")
+    out = await Generator(llm).condense("còn học phí thì sao?", [("human", "ngành KHDL học gì?")])
+    assert out == "còn học phí thì sao?"
+
+
+async def test_rewrite_preserves_semester_and_ignores_citation_numbers():
+    gen = Generator(ScriptedLLM(reply="Học kỳ 2 năm 2027 học môn nào?"))
+    question = "HK II học môn nào?"
+    valid = await gen.standalone_query(question, "Học kỳ 2 học môn nào?", [])
+    assert valid == "Học kỳ 2 học môn nào?"
+    invalid = await gen.standalone_query(
+        question, "Học kỳ 3 học môn nào?", [("ai", "Xem chương trình [3].")]
+    )
+    assert invalid == "học kỳ II học môn nào?"
+
+
+async def test_calendar_followup_keeps_previous_semester_unless_student_changes_it():
+    gen = Generator(ScriptedLLM())
+    history = [("human", "HK2 đăng ký học phần khi nào?"), ("ai", "Trong tháng 11.")]
+    same = await gen.standalone_query("Vậy hạn đóng học phí?", "Hạn đóng học phí?", history)
+    assert "học kỳ 2" in same
+    changed = await gen.standalone_query("Còn học phí HK3?", "Học phí HK3?", history)
+    assert "học kỳ 3" in changed and "học kỳ 2" not in changed
 
 
 async def test_condense_falls_back_when_llm_fails():

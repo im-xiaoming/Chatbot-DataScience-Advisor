@@ -1,5 +1,61 @@
 # Đánh giá (Evaluation) — Lê Quang Đỉnh
 
+## Đầu vào và đầu ra khi xử lý truy vấn
+
+Mỗi lượt dùng câu hỏi mới và các tin nhắn gần nhất. Mục tiêu nghề nghiệp và bộ lọc do sinh viên chọn là tùy chọn. Agent chọn một `route` trước khi truy xuất.
+
+| Câu hỏi và lịch sử | `route` | Kết quả dùng ở bước sau |
+|---|---|---|
+| “Môn đó cần học trước môn gì?” sau khi nhắc môn Máy học | `rag` | `query` độc lập là “Môn Máy học cần học trước môn gì?”, `topic` là `course_plan`. |
+| “Môn đó cần học trước môn gì?” ở đầu hội thoại | `clarify` | Một câu hỏi làm rõ tên môn. Lượt tiếp theo dùng cùng thread để tiếp tục. |
+| “Cảm ơn bạn” | `small_talk` | Câu đáp trực tiếp. |
+
+Trong nhánh RAG, phân loại chủ đề trên câu hỏi độc lập trước khi thêm mục tiêu nghề nghiệp vào câu tìm kiếm. Bộ lọc từ giao diện tiếp tục đi cùng yêu cầu truy xuất. Trường `intent` trong sự kiện SSE `sources` biểu diễn chủ đề này.
+
+### Quy tắc gán nhãn
+
+| Quyết định | Ví dụ phân biệt |
+|---|---|
+| `rag` cho yêu cầu tra cứu học tập hoặc nghề dữ liệu, kể cả khi kho thiếu đáp án. `small_talk` cho xã giao, nhớ lại hội thoại hoặc chuyện ngoài lĩnh vực. | “Học phí Bách khoa bao nhiêu?” cần tra cứu và giữ tên trường. “Cảm ơn nhé” đáp trực tiếp. |
+| `clarify` khi thiếu đối tượng và lịch sử chưa xác định được. | “Điều kiện là gì?” ở đầu hội thoại cần hỏi lại. Sau câu hỏi về học bổng thì tra điều kiện học bổng. |
+| `career` cho mô tả nghề, kỹ năng, lộ trình và thu nhập của vị trí. `market` cho xu hướng, thống kê tuyển dụng, số liệu khảo sát. | “Data Engineer mới ra trường lương bao nhiêu?” thuộc career. “Theo khảo sát ITviec, lương trung vị Data Engineer bao nhiêu?” thuộc market. |
+| `course_plan` cho môn cụ thể, học kỳ, tín chỉ, điều kiện học trước và chọn môn. `graduation` cho chuẩn đầu ra và điều kiện xét tốt nghiệp. | “Môn thực tập học kỳ mấy?” thuộc course_plan. “Thực tập có bắt buộc để tốt nghiệp?” thuộc graduation. |
+| `general` cho học vụ, học bổng, học phí, tuyển sinh và các câu trong lĩnh vực ngoài bốn nhóm trên. | “Học kỳ 2 có những môn nào?” thuộc course_plan. “Hạn đóng học phí học kỳ 2?” thuộc general. |
+
+Khi câu chứa nhiều dấu hiệu, gán nhãn theo thông tin sinh viên yêu cầu. Ghi lại ca bất đồng để rà bằng tay. `in_scope` trong bộ QA mô tả khả năng trả lời từ kho dữ liệu, còn `route` mô tả hành động hội thoại.
+
+### Đo độc lập phần xử lý truy vấn
+
+`query_cases.jsonl` bổ sung nhãn cho 148 câu đơn, 12 hội thoại và 11 ca đối chứng. Các ID cũ tham chiếu câu hỏi và lịch sử từ hai bộ QA. `must_preserve` ghi những chi tiết cần giữ, dấu `|` phân tách cách diễn đạt tương đương. `must_drop` ghi chủ đề đã bỏ khi chuyển câu hỏi.
+
+```bash
+python -m eval.run_queries --split dev
+python -m eval.run_queries --split test
+python -m eval.run_queries --split dev --live --ids x01 x02 x03 x04 x05 x11 f02 f03 f04 f09 k02 m02
+```
+
+Chế độ mặc định chấm chủ đề trên câu RAG độc lập. Chế độ `--live` dùng agent Ollama thật, cho retriever trả rỗng để dừng trước bước sinh câu trả lời. Dùng `--output result.json` để xem từng truy vấn, nhãn đúng và nhãn dự đoán. Chỉ số giữ chi tiết kiểm tra cụm từ, nên khi đánh giá cần đọc cả câu viết lại.
+
+Để kiểm tra truy xuất thật sau khi dựng collection, chạy `python -m pytest -q tests/test_api.py -k clarification_resumes`. Ca kiểm thử gửi câu thiếu tên môn, tiếp tục bằng tên môn và khóa đào tạo, rồi kiểm tra nhãn chủ đề, bộ lọc tài liệu, nguồn trong top 5 và payload kiểm chứng ở sự kiện `done`. Sau khi tích hợp phần kiểm chứng, toàn bộ suite chạy với Qdrant và Ollama thật đạt 170 test và 8 subtest.
+
+| Mốc trước khi sửa | Số câu độc lập đúng chủ đề | Macro-F1 |
+|---|---:|---:|
+| dev | 73/112 | 0,568 |
+| test | 24/36 | 0,585 |
+
+Sau thay đổi bộ phân loại, dev đạt 105/112 (macro-F1 0,947) và test đạt 34/36 (0,937). Trên test, một câu thị trường và một câu học vụ bị gán nhãn nghề nghiệp. Đây là kết quả trên câu độc lập trước bước viết lại của agent.
+
+Chạy cùng các ID với Ollama `qwen3.5:4b` trước khi sửa ở `c166d4d` và sau khi tích hợp ở `46ad2d5` cho kết quả sau.
+
+| Mẫu hội thoại | Đúng hành động | Đúng chủ đề | Giữ chi tiết truy vấn |
+|---|---:|---:|---:|
+| 12 ca dev | 12/12 → 12/12 | 8/9 → 9/9 | 8/9 → 9/9 |
+| 11 ca test | 10/11 → 11/11 | 5/8 → 8/8 | 7/8 → 8/8 |
+
+Để tái lập hàng test, dùng `--split test --live --ids x06 x07 x08 x09 x10 f05 f07 f08 f11 k04 m03`. Các mẫu đo trực tiếp chỉ bao gồm 23 ca đại diện từ bộ 171 ca. Ví dụ, sau khi sinh viên nhắc đang làm đơn xin chuyển ngành, “Nộp cái đó ở đâu?” đã chuyển từ hỏi lại sang truy vấn nơi nộp đơn.
+
+Ở tập dev, 11/12 câu thị trường bị xếp sang nghề nghiệp. Trong 52 câu học vụ chung, 13 câu bị xếp sang chọn môn. Ví dụ, ngày đóng học phí có nhắc học kỳ, nhưng người hỏi cần tra thời hạn.
+
 ## Bộ câu hỏi `qa.jsonl`
 
 148 câu: 138 câu có đáp án trong `data/normalized/`, 10 câu ngoài phạm vi (bot phải nói "chưa có thông tin"; có câu cố tình hỏi số liệu mà tài liệu không có, như lương theo TopDev).

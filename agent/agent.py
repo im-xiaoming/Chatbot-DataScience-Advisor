@@ -44,7 +44,7 @@ from langgraph.types import Command, interrupt
 
 from agent.prompt import AGENT_PROMPT
 from rag.generation import Generator, default_catalog, detect_intent, extract_citations, verify_facts
-from rag.generation.generator import Message
+from rag.generation.generator import Message, normalize_query
 from rag.generation.types import Point
 from rag.retrieval import MetadataFilter
 from rag.verification import detect_cohort, verify_answer
@@ -95,18 +95,31 @@ class State(TypedDict, total=False):
 
     question: str                 # câu sinh viên gửi
     history: list[Message]        # lịch sử (vai, nội dung)
-    filters: MetadataFilter | None  # lọc metadata khi tìm kiếm (rag/retrieval/metadata.py)
+    filters: dict[str, Any] | None  # metadata dạng JSON để lưu trong checkpoint
     goal: str | None              # mục tiêu nghề nghiệp
     route: Route                  # do node agent chọn
     reply: str                    # câu trả lời thẳng (route small_talk)
     query: str                    # câu hỏi độc lập dùng để tìm kiếm (route rag)
     points: list[Point]           # chunk đã chọn cho prompt RAG
+    topic: str                    # chủ đề của câu độc lập trước khi thêm mục tiêu
     clarify_question: str         # câu hỏi lại (route clarify)
     clarify_rounds: int           # đã hỏi lại bao nhiêu lần
 
 
 def _strip_think(text: str) -> str:
     return re.sub(r"<think>.*?</think>", "", text, flags=re.S).strip()
+
+
+# Câu ngắn thiếu đối tượng ngay ở đầu hội thoại. Khi có lịch sử, để agent giải tham chiếu.
+_MISSING_SUBJECT = re.compile(
+    r"(?:điều kiện (?:là gì|thế nào)|(?:môn|học phần) (?:đó|này) "
+    r"(?:cần học trước môn gì|học (?:ở )?học kỳ mấy|bao nhiêu tín chỉ)|"
+    r"nộp (?:cái đó|cái này) ở đâu|(?:khi nào hết hạn|hạn chót là khi nào))"
+)
+_ACADEMIC_TERMS = re.compile(
+    r"\b(?:học phí|học bổng|học phần|học kỳ|tốt nghiệp|tuyển sinh|thôi học|chuẩn đầu ra|"
+    r"quy chế|môn học|tiên quyết|tuyển dụng)\b", re.I
+)
 
 
 def _verification(answer: str, points: list[Point], question: str) -> dict[str, Any] | None:
@@ -178,7 +191,9 @@ class Agent:
         if (await self.graph.aget_state(config)).interrupts:
             inp: Any = Command(resume=question)
         else:
-            inp = State(question=question, history=list(history), filters=filters, goal=goal, clarify_rounds=0)
+            inp = State(question=question, history=list(history),
+                        filters=filters.model_dump(mode="json") if filters else None,
+                        goal=goal, clarify_rounds=0)
         async for name, data in self.graph.astream(inp, config, stream_mode="custom"):
             if name == "token":
                 first = first or time.perf_counter()
@@ -203,6 +218,13 @@ class Agent:
                      allow_clarify: bool = True) -> tuple[Route, str]:
         """Một lượt LLM có tool. Trả về ("small_talk", câu trả lời), ("rag", query của tool; rỗng nếu LLM lỗi)
         hoặc ("clarify", câu hỏi lại)."""
+        normalized = normalize_query(question).casefold().rstrip(" ?!.")
+        if allow_clarify and not history and _MISSING_SUBJECT.fullmatch(normalized):
+            if normalized.startswith(("môn ", "học phần ")):
+                return "clarify", "Bạn đang hỏi về môn học nào?"
+            if normalized.startswith("điều kiện"):
+                return "clarify", "Bạn hỏi điều kiện của việc gì: nhận học bổng hay xét tốt nghiệp?"
+            return "clarify", "Bạn đang hỏi về thủ tục nào?"
         msgs: list[Message] = [("system", AGENT_PROMPT)]
         msgs += list(history[-self.generator.max_history_turns:])
         msgs.append(("human", question))
@@ -216,6 +238,8 @@ class Agent:
             return "rag", str(calls[search_documents.name].get("query") or "").strip()
         if allow_clarify and (ask := str(calls.get(ask_user.name, {}).get("question") or "").strip()):
             return "clarify", ask
+        if not calls and _ACADEMIC_TERMS.search(normalized):
+            return "rag", ""
         answer = _strip_think(str(calls.get(reply.name, {}).get("answer") or res.content))  # model đôi khi viết chữ thường
         return ("small_talk", answer) if answer else ("rag", "")
 
@@ -251,29 +275,33 @@ class Agent:
     async def _search_documents(self, state: State) -> State:
         """Node tool search_documents: tìm kiếm (+ rerank), chọn chunk vừa ngữ cảnh, gửi danh sách nguồn."""
         write, gen = get_stream_writer(), self.generator
-        query = state.get("query") or await gen.condense(state["question"], state["history"])
+        query = await gen.standalone_query(state["question"], state.get("query", ""), state["history"])
         if query != state["question"]:
             write(("query", {"query": query}))
 
-        search_q = gen.search_query(query, state.get("goal"))
+        topic = detect_intent(query)
+        search_q = gen.search_query(query, state.get("goal"), topic=topic)
+        saved_filters = state.get("filters")
+        filters = MetadataFilter.model_validate(saved_filters) if saved_filters is not None else None
         if self.reranker:  # lấy nhiều hơn rồi để cross-encoder chọn lại (chạy trong thread vì nặng CPU/GPU)
-            found = await self.retrieve(search_q, state.get("filters"), k=self.top_k * 2)
+            found = await self.retrieve(search_q, filters, k=self.top_k * 2)
             found = await asyncio.to_thread(self.reranker.rerank, query, found, self.top_k)
         else:
-            found = await self.retrieve(search_q, state.get("filters"), k=self.top_k)
+            found = await self.retrieve(search_q, filters, k=self.top_k)
         points = gen.select_points(found)
-        write(("sources", {"intent": detect_intent(query), "sources": [{
+        write(("sources", {"intent": topic, "sources": [{
             "title": p["title"], "url": p["url"], "category": p["category"],
             "section_path": p.get("section_path") or [], "score": p.get("score"),
             "snippet": p["page_content"][:280],
         } for p in points]}))
-        return {"query": query, "points": points}
+        return {"query": query, "points": points, "topic": topic}
 
     async def _generate(self, state: State) -> State:
         """Node generate: stream câu trả lời dựa trên tài liệu, có trích dẫn [n] và kiểm tra môn học."""
         write, gen, points = get_stream_writer(), self.generator, state["points"]
         answer = ""
-        messages = gen.build_messages(state["query"], points, goal=state.get("goal"), history=state["history"])
+        messages = gen.build_messages(state["query"], points, goal=state.get("goal"), history=state["history"],
+                                      topic=state["topic"])
         async for text in gen.stream(messages, n_sources=len(points)):
             answer += text
             write(("token", {"token": text}))

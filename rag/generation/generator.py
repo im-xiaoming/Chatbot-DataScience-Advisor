@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import logging
 import re
+import unicodedata
 from collections.abc import AsyncIterator, Sequence
 from typing import Any
 
@@ -23,8 +24,44 @@ logger = logging.getLogger(__name__)
 Message = tuple[str, str]  # ("system" | "human" | "ai", nội dung)
 
 
+def normalize_query(text: str) -> str:
+    text = " ".join(unicodedata.normalize("NFC", text).split())
+    text = re.sub(r"\bHK\s*(\d+|[IVX]+)\b", r"học kỳ \1", text, flags=re.I)
+    return re.sub(r"\bKHDL\b", "Khoa học dữ liệu", text, flags=re.I)
+
+
+_ANCHORS = re.compile(
+    r"\b(?:học k[ỳì] (?:\d+|[IVX]+)|K\d+|DH\d+|\d+(?:[.,]\d+)?|IELTS|TOEIC|ITviec|TopDev|WEF|O\*NET|"
+    r"Data (?:Analyst|Engineer|Scientist)|Business Analyst|ML Engineer)\b", re.I
+)
+_ROMAN_SEMESTERS = ("i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix")
+
+
+def valid_rewrite(question: str, candidate: str, history: Sequence[Message]) -> bool:
+    """Đối chiếu các chi tiết nhận diện được với câu hỏi và lịch sử."""
+    def anchors(text: str) -> set[str]:
+        kept = set()
+        for value in _ANCHORS.findall(normalize_query(text).casefold()):
+            if value.startswith(("học kỳ ", "học kì ")):
+                semester = value.split()[-1]
+                if semester in _ROMAN_SEMESTERS:
+                    semester = str(_ROMAN_SEMESTERS.index(semester) + 1)
+                value = f"học kỳ {semester}"
+            kept.add(value.replace(",", "."))
+        return kept
+
+    proposed = anchors(candidate)
+    required = anchors(question)
+    known = required.copy()
+    for role, content in history:
+        if role == "ai":
+            content = re.sub(r"\[\d{1,2}\]", "", content)
+        known.update(anchors(content))
+    return bool(candidate.strip()) and len(candidate) <= 400 and required <= proposed <= known
+
+
 def detect_intent(question: str) -> str:
-    """Đoán loại câu hỏi theo từ khoá; trả về 'general' nếu không khớp loại nào.
+    """Ưu tiên cụm xác định chủ đề, rồi đếm từ khóa; mặc định là 'general'.
 
     Dùng từ khoá thay vì hỏi LLM để không tốn thêm một lượt gọi model (mỗi lượt ~3-10 s trên máy 4 GB VRAM).
     Hoà điểm thì lấy loại khai báo trước trong INTENT_KEYWORDS.
@@ -32,7 +69,18 @@ def detect_intent(question: str) -> str:
     Returns:
         Một khoá của INTENT_RULES: course_plan, career, graduation, market hoặc general.
     """
-    q = question.lower()
+    q = normalize_query(question).casefold()
+    if re.search(r"\b(?:itviec|topdev|wef|future of jobs|khảo sát lương|lương trung vị|"
+                 r"nhu cầu nhân lực|cơ hội việc làm toàn cầu)\b", q):
+        return "market"
+    if re.search(r"\b(?:học phí|học bổng|xét tuyển|tuyển sinh|điểm trung bình|điểm tổng kết|"
+                 r"lịch thi|thi học kỳ|mở cổng đăng ký|thời hạn đăng ký|cổng thông tin)\b", q):
+        return "general"
+    if re.search(r"\b(?:học trước|học ở học kỳ|môn tự chọn|môn bắt buộc|môn tiên quyết|"
+                 r"học(?: [^?.,;]{1,60})? trước khi (?:được )?học)\b", q):
+        return "course_plan"
+    if re.search(r"\b(?:tốt nghiệp|chuẩn đầu ra|thực tập bắt buộc|bắt buộc thực tập)\b", q):
+        return "graduation"
     hits = {name: sum(k in q for k in kws) for name, kws in INTENT_KEYWORDS.items()}
     best = max(hits, key=hits.get)  # type: ignore[arg-type]  # dict.get dùng làm key là hợp lệ, mypy không suy ra được overload
     return best if hits[best] else "general"
@@ -149,14 +197,29 @@ class Generator:
         except Exception:
             logger.exception("Condense question failed; dùng câu hỏi gốc.")
             return question
-        return text if 0 < len(text) <= 400 else question
+        return normalize_query(text) if valid_rewrite(question, text, history[-self.max_history_turns:]) else question
+
+    async def standalone_query(self, question: str, proposed: str, history: Sequence[Message]) -> str:
+        """Dùng query của tool nếu bảo toàn chi tiết, viết lại dự phòng khi cần."""
+        question, proposed = normalize_query(question), normalize_query(proposed)
+        if not valid_rewrite(question, proposed, history[-self.max_history_turns:]):
+            proposed = await self.condense(question, history)
+        # Lịch đăng ký, thi và học phí thường được hỏi nối tiếp cho cùng một kỳ.
+        if re.match(r"^(vậy|thế|còn)\b", question, re.I) and re.search(
+            r"học phí|lịch thi|đăng ký học phần", question, re.I
+        ) and not re.search(r"\bhọc k[ỳì]\b|\b(?:19|20)\d{2}\b", question, re.I):
+            previous = next((normalize_query(v) for role, v in reversed(history) if role == "human"), "")
+            terms = re.findall(r"\bhọc k[ỳì]\s+(?:\d+|[IVX]+)\b", previous, re.I)
+            if len(terms) == 1 and not re.search(r"\bhọc k[ỳì]\b", proposed, re.I):
+                proposed = f"{proposed.rstrip('? ')} ({terms[0]})?"
+        return proposed
 
     @staticmethod
-    def search_query(question: str, goal: str | None) -> str:
+    def search_query(question: str, goal: str | None, *, topic: str | None = None) -> str:
         """Thêm mục tiêu nghề nghiệp vào câu tìm kiếm khi câu hỏi liên quan tới nghề/môn học
         mà chưa nhắc tới mục tiêu. Câu hỏi chung (quy chế, học phí...) giữ nguyên, vì thêm tên nghề
         vào đó chỉ kéo về tài liệu nghề nghiệp không liên quan."""
-        if goal and detect_intent(question) != "general" and goal.lower() not in question.lower():
+        if goal and (topic or detect_intent(question)) != "general" and goal.lower() not in question.lower():
             return f"{question} ({goal})"
         return question
 
@@ -189,6 +252,7 @@ class Generator:
         *,
         goal: str | None = None,
         history: Sequence[Message] = (),
+        topic: str | None = None,
     ) -> list[Message]:
         """Dựng danh sách tin nhắn gửi LLM: system (nguyên tắc chung + hướng dẫn theo loại câu hỏi),
         lịch sử gần nhất, rồi tin nhắn cuối chứa mục tiêu nghề nghiệp, NGỮ CẢNH đánh số [1..n] và câu hỏi.
@@ -199,7 +263,7 @@ class Generator:
             goal: mục tiêu nghề nghiệp sinh viên chọn trên giao diện.
             history: lịch sử hội thoại dạng (vai, nội dung).
         """
-        intent = detect_intent(question)
+        intent = topic or detect_intent(question)
         system = SYSTEM_PROMPT + "\n\nHƯỚNG DẪN CHO CÂU HỎI NÀY:\n" + INTENT_RULES[intent]
         context = "\n\n".join(format_point(i, p) for i, p in enumerate(points, 1))
         profile = f"Mục tiêu nghề nghiệp của sinh viên: {goal}.\n\n" if goal else ""

@@ -15,6 +15,7 @@ import json
 import sys
 import time
 from pathlib import Path
+from secrets import token_urlsafe
 from typing import Any
 
 from playwright.sync_api import Page, sync_playwright
@@ -31,13 +32,14 @@ ANSWER_TIMEOUT_MS = 240_000
 def register(page: Page, base: str) -> str:
     """Đăng ký một tài khoản thử mới (tên theo thời gian) qua form của giao diện; trả tên đăng nhập."""
     user = f"test_kc_{int(time.time())}"
+    generated_password = token_urlsafe(24)
     page.goto(base)
     page.wait_for_selector("#auth:not([hidden])", timeout=15_000)
     page.click("#auth [data-tab=register][role=tab]")
     page.fill("#authForm [name=display_name]", "Tài khoản thử kiểm chứng")
     page.fill("#authForm [name=username]", user)
-    page.fill("#authForm [name=password]", "Thu-kiem-chung-2026")
-    page.fill("#authForm [name=password2]", "Thu-kiem-chung-2026")
+    page.fill("#authForm [name=password]", generated_password)
+    page.fill("#authForm [name=password2]", generated_password)
     page.click("#authSubmit")
     page.wait_for_selector("#auth", state="hidden", timeout=15_000)
     return user
