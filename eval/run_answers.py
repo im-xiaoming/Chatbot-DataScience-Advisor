@@ -1,10 +1,9 @@
 """Chạy bộ câu hỏi qua toàn bộ pipeline (tìm kiếm + Generation) và chấm câu trả lời.
 
 Chạy:
-  uv run python -m eval.run_answers                       # tìm kiếm giả + Ollama thật
-  uv run python -m eval.run_answers --retriever qdrant     # khi Qdrant đã có dữ liệu
+  uv run python -m eval.run_answers                       # Qdrant (đã nạp bằng pipline.py) + Ollama
   uv run python -m eval.run_answers --judge                # thêm LLM làm giám khảo (chậm hơn)
-  uv run python -m eval.run_answers --llm fake --limit 5   # thử nhanh không cần Ollama
+  uv run python -m eval.run_answers --limit 5              # thử nhanh 5 câu
   uv run python -m eval.run_answers --qa eval/qa_followup.jsonl   # câu hỏi nối tiếp nhiều lượt
 
 Chỉ số tự động (không cần LLM):
@@ -19,6 +18,12 @@ Chỉ số tự động (không cần LLM):
   name_mismatch     mã môn ghép với tên của môn khác
   condense_ok       (bộ câu nối tiếp) câu hỏi viết lại có đủ ý của lượt trước không
   refusal_ok        câu ngoài phạm vi: có nói "chưa có thông tin" không (in_scope: có trả lời không)
+  verification      kết quả rag.verification.verify_answer (trích dẫn có được nguồn đỡ, số ngoài ngữ cảnh,
+                    mã môn bịa / ghép sai tên theo kế hoạch đúng khoá); summarize() thêm citation_precision,
+                    unsupported_claims, uncited_factual_claims, wrong_source... (eval/verify_metrics.py)
+  unsupported_facts / wrong_citation_facts / fact_support_rate
+                    số, ngày, số tiền, %, mã môn không có trong nguồn [n] được trích (rag.generation.verify_facts);
+                    summarize() thêm facts_*, fact_support_rate, answers_with_unsupported_fact (eval/fact_metrics.py)
 Giám khảo LLM (--judge): faithfulness (bám ngữ cảnh) và correctness (đúng so với đáp án mẫu), thang 1-5.
   Giám khảo là chính model 4B và chỉ đọc 3000 ký tự đầu của ngữ cảnh, nên dao động nhiều; dùng để xem xu hướng,
   không dùng để kết luận từng câu.
@@ -40,13 +45,15 @@ from statistics import mean
 from typing import TYPE_CHECKING, Any
 
 from eval.common import is_refusal, key_fact_hits, load_qa, save_json
+from eval.fact_metrics import fact_row_metrics, summarize_facts
+from eval.verify_metrics import summarize_verification
 
 if TYPE_CHECKING:
     from eval.types import AnswerResult, Judge, QARow
     from rag.generation import Generator
     from rag.generation.types import Point
 
-    Retrieve = Callable[..., Coroutine[Any, Any, list[Point]]]  # api.rag_service.retrieve hoặc api.fake.fake_retrieve
+    Retrieve = Callable[..., Coroutine[Any, Any, list[Point]]]  # api.rag_service.retrieve
 
 JUDGE_PROMPT = """Bạn là giám khảo chấm câu trả lời của chatbot tư vấn học tập. Chấm theo thang 1-5.
 
@@ -108,7 +115,8 @@ async def answer_one(row: QARow, retrieve: Retrieve, generator: Generator, k: in
     Raises:
         Exception: lỗi tìm kiếm/LLM để nguyên cho main() thử lại.
     """
-    from rag.generation import CourseCheck, default_catalog, extract_citations
+    from rag.generation import CourseCheck, default_catalog, extract_citations, verify_facts
+    from rag.verification import detect_cohort, verify_answer
     t0 = time.perf_counter()
     history: list[tuple[str, str]] = [tuple(h) for h in row.get("history", [])]  # type: ignore[misc]  # mỗi lượt trong JSON là [vai, nội dung]
     question = await generator.condense(row["question"], history)  # câu hỏi nối tiếp -> câu đầy đủ
@@ -144,10 +152,14 @@ async def answer_one(row: QARow, retrieve: Retrieve, generator: Generator, k: in
         "cited": cited, "invalid_citations": invalid,
         "invented_codes": courses.unknown, "semester_mismatch": courses.semester_mismatch,
         "name_mismatch": courses.name_mismatch,
-        "refusal": is_refusal(answer),
-        "refusal_ok": is_refusal(answer) if not row["in_scope"] else not is_refusal(answer),
+        # câu hỏi đã viết lại (câu nối tiếp -> câu đầy đủ): đúng đối tượng mà câu trả lời phải nói tới
+        "refusal": is_refusal(answer, question),
+        "refusal_ok": is_refusal(answer, question) if not row["in_scope"] else not is_refusal(answer, question),
         "first_token_ms": round(((first or time.perf_counter()) - t0) * 1000),
         "total_ms": round((time.perf_counter() - t0) * 1000),
+        "verification": verify_answer(answer, points, row.get("cohort") or detect_cohort(row["question"]),
+                                      row["question"]),
+        **fact_row_metrics(verify_facts(answer, points, row["question"])),  # type: ignore[typeddict-item]
     }
 
 
@@ -203,6 +215,8 @@ def summarize(results: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
         if j:
             s["faithfulness"] = round(mean(x["faithfulness"] for x in j), 2)
             s["correctness"] = round(mean(x["correctness"] for x in j), 2)
+        s.update(summarize_verification(rs))  # chỉ có khi dòng có khoá "verification" (file cũ giữ nguyên)
+        s.update(summarize_facts(rs))  # chỉ có khi dòng có khoá "fact_counts"
         return s
 
     by_fn = defaultdict(list)
@@ -214,8 +228,9 @@ def summarize(results: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
 async def main() -> None:
     """Đọc tham số, chạy từng câu (thử lại tối đa 3 lần khi Ollama lỗi), ghi kết quả ra eval/out/."""
     ap = argparse.ArgumentParser()
-    ap.add_argument("--retriever", choices=["fake", "qdrant"], default=os.getenv("RETRIEVER", "fake"))
-    ap.add_argument("--llm", choices=["ollama", "fake"], default=os.getenv("LLM", "ollama"))
+    # chỉ còn Qdrant + Ollama như API thật; hai tham số giữ để đặt tên file kết quả (answers-qdrant-ollama*)
+    ap.add_argument("--retriever", choices=["qdrant"], default="qdrant")
+    ap.add_argument("--llm", choices=["ollama"], default="ollama")
     ap.add_argument("--qa", default="eval/qa.jsonl")
     ap.add_argument("--k", type=int, default=8)
     ap.add_argument("--limit", type=int, default=0, help="chỉ chạy N câu đầu để thử nhanh")
@@ -223,7 +238,6 @@ async def main() -> None:
     ap.add_argument("--judge", action="store_true", help="dùng LLM chấm faithfulness/correctness")
     a = ap.parse_args()
 
-    os.environ.update(RETRIEVER=a.retriever, LLM=a.llm)
     from api.main import generator, llm, retrieve  # dùng đúng cấu hình như API thật
 
     rows = load_qa(a.qa)

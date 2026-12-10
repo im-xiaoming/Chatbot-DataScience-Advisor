@@ -5,6 +5,7 @@ Dùng bởi api/main.py (chat thật) và eval/run_answers.py (chấm điểm). 
 from .course_check import CourseCatalog, CourseCheck, default_catalog
 from .generator import Generator, ThinkFilter, detect_intent, extract_citations
 from .prompts import NO_CONTEXT_ANSWER
+from .verify import verify_facts
 
 __all__ = ["Generator", "ThinkFilter", "detect_intent", "extract_citations", "NO_CONTEXT_ANSWER",
-           "CourseCatalog", "CourseCheck", "default_catalog"]
+           "CourseCatalog", "CourseCheck", "default_catalog", "verify_facts"]

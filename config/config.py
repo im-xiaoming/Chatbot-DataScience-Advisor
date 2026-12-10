@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
-from pydantic import Field
+from pydantic import AliasChoices, Field
 
 class Base(BaseSettings):
     
@@ -23,7 +23,8 @@ class EmbeddingsConfig(Base):
 
 
 class LLMConfig(Base):
-    model_name: str = Field(default='qwen3.5:4b')
+    """Model chat. Đặt LLM_MODEL=<tên model Ollama> để đổi model (vd. chạy eval so sánh); không đặt thì dùng qwen3.5:4b."""
+    model_name: str = Field(default='qwen3.5:4b', validation_alias=AliasChoices('LLM_MODEL', 'model_name'))
     model_provider: str = Field(default='ollama')    
     
 class QdrantConfig(Base):

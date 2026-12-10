@@ -7,6 +7,7 @@ from __future__ import annotations
 from typing import NotRequired, TypedDict
 
 from rag.generation.types import NameMismatch, SemesterMismatch
+from rag.verification.types import VerificationReport
 
 
 class QARow(TypedDict):
@@ -22,6 +23,7 @@ class QARow(TypedDict):
     key_facts: list[str]        # ý bắt buộc; "a|b" = chấp nhận một trong các cách viết
     history: NotRequired[list[list[str]]]       # chỉ bộ nối tiếp: [[vai, nội dung], ...]
     expected_query: NotRequired[list[str]]      # chỉ bộ nối tiếp: câu viết lại phải chứa các ý này
+    cohort: NotRequired[str]                    # khoá "2023" / "2026" để kiểm chứng môn học; thiếu thì đoán từ câu hỏi
 
 
 class Judge(TypedDict):
@@ -59,3 +61,9 @@ class AnswerResult(TypedDict):
     first_token_ms: int
     total_ms: int
     judge: NotRequired[Judge | None]    # chỉ có khi chạy --judge và câu trong phạm vi
+    verification: NotRequired[VerificationReport]  # rag.verification.verify_answer (file cũ không có)
+    # rag.generation.verify_facts qua eval/fact_metrics.fact_row_metrics (file cũ không có)
+    unsupported_facts: NotRequired[list[str]]
+    wrong_citation_facts: NotRequired[list[str]]
+    fact_support_rate: NotRequired[float | None]
+    fact_counts: NotRequired[dict[str, int]]

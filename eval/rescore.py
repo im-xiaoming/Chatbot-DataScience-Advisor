@@ -25,7 +25,7 @@ def rescore(rows: list[AnswerResult]) -> list[AnswerResult]:
     """Bản sao các dòng với refusal và refusal_ok tính lại bằng is_refusal hiện tại."""
     out: list[AnswerResult] = []
     for r in rows:
-        ref = is_refusal(r["answer"])
+        ref = is_refusal(r["answer"], r.get("query") or r["question"])  # câu nối tiếp: dùng câu đã viết lại
         out.append({**r, "refusal": ref, "refusal_ok": ref if not r["in_scope"] else not ref})
     return out
 
