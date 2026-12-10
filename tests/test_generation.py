@@ -126,6 +126,17 @@ async def test_condense_rejects_invented_year():
     assert out == "còn học phí thì sao?"
 
 
+async def test_rewrite_preserves_semester_and_ignores_citation_numbers():
+    gen = Generator(ScriptedLLM(reply="Học kỳ 2 năm 2027 học môn nào?"))
+    question = "HK II học môn nào?"
+    valid = await gen.standalone_query(question, "Học kỳ 2 học môn nào?", [])
+    assert valid == "Học kỳ 2 học môn nào?"
+    invalid = await gen.standalone_query(
+        question, "Học kỳ 3 học môn nào?", [("ai", "Xem chương trình [3].")]
+    )
+    assert invalid == "học kỳ II học môn nào?"
+
+
 async def test_calendar_followup_keeps_previous_semester_unless_student_changes_it():
     gen = Generator(ScriptedLLM())
     history = [("human", "HK2 đăng ký học phần khi nào?"), ("ai", "Trong tháng 11.")]

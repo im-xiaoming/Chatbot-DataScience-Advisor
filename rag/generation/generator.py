@@ -31,19 +31,33 @@ def normalize_query(text: str) -> str:
 
 
 _ANCHORS = re.compile(
-    r"\b(?:K\d+|DH\d+|\d+(?:[.,]\d+)?|IELTS|TOEIC|ITviec|TopDev|WEF|O\*NET|"
+    r"\b(?:học k[ỳì] (?:\d+|[IVX]+)|K\d+|DH\d+|\d+(?:[.,]\d+)?|IELTS|TOEIC|ITviec|TopDev|WEF|O\*NET|"
     r"Data (?:Analyst|Engineer|Scientist)|Business Analyst|ML Engineer)\b", re.I
 )
+_ROMAN_SEMESTERS = ("i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix")
 
 
 def valid_rewrite(question: str, candidate: str, history: Sequence[Message]) -> bool:
-    """Giữ mã, số và tên nguồn đã hỏi; chỉ cho thêm chi tiết có trong hội thoại."""
+    """Đối chiếu các chi tiết nhận diện được với câu hỏi và lịch sử."""
     def anchors(text: str) -> set[str]:
-        return {v.casefold().replace(",", ".") for v in _ANCHORS.findall(normalize_query(text))}
+        kept = set()
+        for value in _ANCHORS.findall(normalize_query(text).casefold()):
+            if value.startswith(("học kỳ ", "học kì ")):
+                semester = value.split()[-1]
+                if semester in _ROMAN_SEMESTERS:
+                    semester = str(_ROMAN_SEMESTERS.index(semester) + 1)
+                value = f"học kỳ {semester}"
+            kept.add(value.replace(",", "."))
+        return kept
 
     proposed = anchors(candidate)
-    known = anchors(" ".join([question, *(content for _, content in history)]))
-    return bool(candidate) and len(candidate) <= 400 and anchors(question) <= proposed <= known
+    required = anchors(question)
+    known = required.copy()
+    for role, content in history:
+        if role == "ai":
+            content = re.sub(r"\[\d{1,2}\]", "", content)
+        known.update(anchors(content))
+    return bool(candidate.strip()) and len(candidate) <= 400 and required <= proposed <= known
 
 
 def detect_intent(question: str) -> str:

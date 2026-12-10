@@ -95,7 +95,7 @@ class State(TypedDict, total=False):
 
     question: str                 # câu sinh viên gửi
     history: list[Message]        # lịch sử (vai, nội dung)
-    filters: MetadataFilter | None  # lọc metadata khi tìm kiếm (rag/retrieval/metadata.py)
+    filters: dict[str, Any] | None  # metadata dạng JSON để lưu trong checkpoint
     goal: str | None              # mục tiêu nghề nghiệp
     route: Route                  # do node agent chọn
     reply: str                    # câu trả lời thẳng (route small_talk)
@@ -191,7 +191,9 @@ class Agent:
         if (await self.graph.aget_state(config)).interrupts:
             inp: Any = Command(resume=question)
         else:
-            inp = State(question=question, history=list(history), filters=filters, goal=goal, clarify_rounds=0)
+            inp = State(question=question, history=list(history),
+                        filters=filters.model_dump(mode="json") if filters else None,
+                        goal=goal, clarify_rounds=0)
         async for name, data in self.graph.astream(inp, config, stream_mode="custom"):
             if name == "token":
                 first = first or time.perf_counter()
@@ -279,11 +281,13 @@ class Agent:
 
         topic = detect_intent(query)
         search_q = gen.search_query(query, state.get("goal"), topic=topic)
+        saved_filters = state.get("filters")
+        filters = MetadataFilter.model_validate(saved_filters) if saved_filters is not None else None
         if self.reranker:  # lấy nhiều hơn rồi để cross-encoder chọn lại (chạy trong thread vì nặng CPU/GPU)
-            found = await self.retrieve(search_q, state.get("filters"), k=self.top_k * 2)
+            found = await self.retrieve(search_q, filters, k=self.top_k * 2)
             found = await asyncio.to_thread(self.reranker.rerank, query, found, self.top_k)
         else:
-            found = await self.retrieve(search_q, state.get("filters"), k=self.top_k)
+            found = await self.retrieve(search_q, filters, k=self.top_k)
         points = gen.select_points(found)
         write(("sources", {"intent": topic, "sources": [{
             "title": p["title"], "url": p["url"], "category": p["category"],
