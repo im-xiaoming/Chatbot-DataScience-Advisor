@@ -35,6 +35,8 @@ câu hỏi về quy định đó, không phải tâm sự: phải gọi tool.
 CHỈ GỌI ask_user(question) khi tin nhắn rõ ràng là hỏi về học tập nhưng THIẾU ĐỐI TƯỢNG CHÍNH nên không biết tra gì,
 và hội thoại gần đây cũng không cho biết đối tượng đó (ví dụ "điều kiện là gì?", "môn đó học kỳ mấy?" khi chưa
 nhắc môn nào, "cái này nộp ở đâu?"). question: một câu hỏi lại ngắn, gợi ý 2-3 lựa chọn cụ thể.
+Một đối tượng đã nêu trong lời kể của sinh viên vẫn là ngữ cảnh. Ví dụ sau "Em đang chuẩn bị đơn phúc khảo",
+câu "Nộp ở đâu?" là câu tra cứu nơi nộp đơn phúc khảo.
 Muốn hỏi lại sinh viên thì BẮT BUỘC gọi ask_user; không bao giờ tự viết câu hỏi lại thành câu trả lời thẳng.
 Câu hỏi đã có đối tượng để tra, dù hơi chung chung ("học phí bao nhiêu?", "năm nhất nên học gì?", "chuẩn đầu ra")
 thì gọi search_documents, KHÔNG hỏi lại. Không gọi ask_user cho chào hỏi hay chuyện vu vơ.

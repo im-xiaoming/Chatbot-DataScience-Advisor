@@ -62,7 +62,8 @@ def detect_intent(question: str) -> str:
     if re.search(r"\b(?:học phí|học bổng|xét tuyển|tuyển sinh|điểm trung bình|điểm tổng kết|"
                  r"lịch thi|thi học kỳ|mở cổng đăng ký|thời hạn đăng ký|cổng thông tin)\b", q):
         return "general"
-    if re.search(r"\b(?:học trước|học ở học kỳ|môn tự chọn|môn bắt buộc|môn tiên quyết)\b", q):
+    if re.search(r"\b(?:học trước|học ở học kỳ|môn tự chọn|môn bắt buộc|môn tiên quyết|"
+                 r"học(?: [^?.,;]{1,60})? trước khi (?:được )?học)\b", q):
         return "course_plan"
     if re.search(r"\b(?:tốt nghiệp|chuẩn đầu ra|thực tập bắt buộc|bắt buộc thực tập)\b", q):
         return "graduation"
@@ -187,9 +188,17 @@ class Generator:
     async def standalone_query(self, question: str, proposed: str, history: Sequence[Message]) -> str:
         """Dùng query của tool nếu bảo toàn chi tiết, viết lại dự phòng khi cần."""
         question, proposed = normalize_query(question), normalize_query(proposed)
-        if valid_rewrite(question, proposed, history[-self.max_history_turns:]):
-            return proposed
-        return await self.condense(question, history)
+        if not valid_rewrite(question, proposed, history[-self.max_history_turns:]):
+            proposed = await self.condense(question, history)
+        # Lịch đăng ký, thi và học phí thường được hỏi nối tiếp cho cùng một kỳ.
+        if re.match(r"^(vậy|thế|còn)\b", question, re.I) and re.search(
+            r"học phí|lịch thi|đăng ký học phần", question, re.I
+        ) and not re.search(r"\bhọc k[ỳì]\b|\b(?:19|20)\d{2}\b", question, re.I):
+            previous = next((normalize_query(v) for role, v in reversed(history) if role == "human"), "")
+            terms = re.findall(r"\bhọc k[ỳì]\s+(?:\d+|[IVX]+)\b", previous, re.I)
+            if len(terms) == 1 and not re.search(r"\bhọc k[ỳì]\b", proposed, re.I):
+                proposed = f"{proposed.rstrip('? ')} ({terms[0]})?"
+        return proposed
 
     @staticmethod
     def search_query(question: str, goal: str | None, *, topic: str | None = None) -> str:
