@@ -36,12 +36,23 @@ python -m eval.run_queries --split dev --live --ids x01 x02 x03 x04 x05 x11 f02 
 
 Chế độ mặc định chấm chủ đề trên câu RAG độc lập. Chế độ `--live` dùng agent Ollama thật, cho retriever trả rỗng để dừng trước bước sinh câu trả lời. Dùng `--output result.json` để xem từng truy vấn, nhãn đúng và nhãn dự đoán. Chỉ số giữ chi tiết kiểm tra cụm từ, nên khi đánh giá cần đọc cả câu viết lại.
 
+Để kiểm tra truy xuất thật sau khi dựng collection, chạy `python -m pytest -q tests/test_api.py -k clarification_resumes`. Ca kiểm thử gửi câu thiếu tên môn, tiếp tục bằng tên môn và khóa đào tạo, rồi kiểm tra nhãn chủ đề, bộ lọc tài liệu, nguồn trong top 5 và payload kiểm chứng ở sự kiện `done`. Sau khi tích hợp phần kiểm chứng, toàn bộ suite chạy với Qdrant và Ollama thật đạt 170 test và 8 subtest.
+
 | Mốc trước khi sửa | Số câu độc lập đúng chủ đề | Macro-F1 |
 |---|---:|---:|
 | dev | 73/112 | 0,568 |
 | test | 24/36 | 0,585 |
 
 Sau thay đổi bộ phân loại, dev đạt 105/112 (macro-F1 0,947) và test đạt 34/36 (0,937). Trên test, một câu thị trường và một câu học vụ bị gán nhãn nghề nghiệp. Đây là kết quả trên câu độc lập trước bước viết lại của agent.
+
+Chạy cùng các ID với Ollama `qwen3.5:4b` trước khi sửa ở `c166d4d` và sau khi tích hợp ở `46ad2d5` cho kết quả sau.
+
+| Mẫu hội thoại | Đúng hành động | Đúng chủ đề | Giữ chi tiết truy vấn |
+|---|---:|---:|---:|
+| 12 ca dev | 12/12 → 12/12 | 8/9 → 9/9 | 8/9 → 9/9 |
+| 11 ca test | 10/11 → 11/11 | 5/8 → 8/8 | 7/8 → 8/8 |
+
+Để tái lập hàng test, dùng `--split test --live --ids x06 x07 x08 x09 x10 f05 f07 f08 f11 k04 m03`. Các mẫu đo trực tiếp chỉ bao gồm 23 ca đại diện từ bộ 171 ca. Ví dụ, sau khi sinh viên nhắc đang làm đơn xin chuyển ngành, “Nộp cái đó ở đâu?” đã chuyển từ hỏi lại sang truy vấn nơi nộp đơn.
 
 Ở tập dev, 11/12 câu thị trường bị xếp sang nghề nghiệp. Trong 52 câu học vụ chung, 13 câu bị xếp sang chọn môn. Ví dụ, ngày đóng học phí có nhắc học kỳ, nhưng người hỏi cần tra thời hạn.
 

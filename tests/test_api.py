@@ -64,3 +64,24 @@ def test_thread_id_from_clarify_never_causes_422(app_client):
     for tid in ["conv-1", "anon-" + "0" * 32, "rác"]:
         r = app_client.post("/chat", json={"question": "xin chào", "thread_id": tid})
         assert r.status_code == 200
+
+
+def test_clarification_resumes_with_ranked_curriculum_sources(app_client):
+    from eval.common import load_qa
+
+    case = next(r for r in load_qa("eval/qa_followup.jsonl") if r["id"] == "f02")
+    first = dict(events(app_client.post("/chat", json={
+        "question": case["question"], "filters": {"category": "curriculum"},
+    }).text))
+    assert first["route"]["route"] == "clarify"
+    second = dict(events(app_client.post("/chat", json={
+        "question": "Môn Máy học theo chương trình 2023.", "thread_id": first["clarify"]["thread_id"],
+    }).text))
+    assert second["route"]["route"] == "rag"
+    assert second["sources"]["intent"] == "course_plan"
+    sources = second["sources"]["sources"]
+    assert {s["category"] for s in sources} == {"curriculum"}
+    urls = list(dict.fromkeys(s["url"] for s in sources))
+    assert set(case["gold_urls"]).intersection(urls[:5])
+    assert second["done"]["cited"] and not second["done"]["invalid_citations"]
+    assert {"claims", "facts"} <= second["done"]["verification"].keys()
