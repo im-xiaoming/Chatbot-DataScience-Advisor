@@ -191,7 +191,7 @@ class Generator:
         history: Sequence[Message] = (),
     ) -> list[Message]:
         """Dựng danh sách tin nhắn gửi LLM: system (nguyên tắc chung + hướng dẫn theo loại câu hỏi),
-        lịch sử gần nhất, rồi tin nhắn cuối chứa mục tiêu nghề nghiệp, NGỮ CẢNH đánh số [1..n] và câu hỏi.
+        lịch sử gần nhất, rồi tin nhắn cuối chứa mục tiêu nghề nghiệp nếu liên quan, NGỮ CẢNH đánh số [1..n] và câu hỏi.
 
         Args:
             question: câu hỏi đã viết lại (sau condense).
@@ -202,7 +202,12 @@ class Generator:
         intent = detect_intent(question)
         system = SYSTEM_PROMPT + "\n\nHƯỚNG DẪN CHO CÂU HỎI NÀY:\n" + INTENT_RULES[intent]
         context = "\n\n".join(format_point(i, p) for i, p in enumerate(points, 1))
-        profile = f"Mục tiêu nghề nghiệp của sinh viên: {goal}.\n\n" if goal else ""
+        use_goal = goal and intent in {"career", "course_plan"}
+        profile = (
+            "THÔNG TIN ƯU TIÊN DO SINH VIÊN CUNG CẤP (không phải nguồn dữ kiện):\n"
+            f"Mục tiêu nghề nghiệp: {goal}.\n\n"
+            if use_goal else ""
+        )
         msgs: list[Message] = [("system", system)]
         msgs += list(history[-self.max_history_turns:])
         msgs.append(("human", f"{profile}NGỮ CẢNH:\n{context}\n\nCÂU HỎI: {question}"))
