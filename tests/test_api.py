@@ -55,6 +55,20 @@ def test_small_talk_answers_without_search(app_client):
     assert [e for e, _ in evs[1:]] == ["token", "done"] and evs[-1][1]["cited"] == []
 
 
+def test_identity_question_answers_without_search(app_client, monkeypatch):
+    import api.main as m
+
+    async def generated(question, history, *, max_tokens=None):
+        yield "Mình không biết danh tính thật của bạn nếu bạn chưa chia sẻ."
+
+    monkeypatch.setattr(m.generator, "stream_general", generated)
+    evs = list(events(app_client.post("/chat", json={"question": "ê biết tao là ai không"}).text))
+    assert evs[0] == ("route", {"route": "small_talk"})
+    assert all(e != "sources" for e, _ in evs)
+    assert "không biết danh tính thật" in "".join(d["token"] for e, d in evs if e == "token")
+    assert evs[-1][0] == "done"
+
+
 def test_chat_with_reranker(app_client, monkeypatch):
     import api.main as m
     if m.DEMO_MODE:

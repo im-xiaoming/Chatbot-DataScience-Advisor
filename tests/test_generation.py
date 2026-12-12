@@ -3,6 +3,8 @@ from types import SimpleNamespace
 import pytest
 
 from rag.generation import NO_CONTEXT_ANSWER, Generator, ThinkFilter, detect_intent, extract_citations
+from rag.generation.scope import is_advisor_scope
+from rag.retrieval.relevance import passes_dense_relevance
 
 
 class ScriptedLLM:
@@ -38,6 +40,31 @@ def test_detect_intent(q, intent):
     assert detect_intent(q) == intent
 
 
+@pytest.mark.parametrize("question", [
+    "Môn học kỳ này cần tiên quyết gì?",
+    "Lộ trình nghề Data Scientist cần kỹ năng nào?",
+    "Điều kiện tốt nghiệp ở IUH là gì?",
+])
+def test_scope_router_keeps_advisor_topics(question):
+    assert is_advisor_scope(question)
+
+
+@pytest.mark.parametrize("question", [
+    "Ê biết tao là ai không?",
+    "Thời tiết ngày mai thế nào?",
+    "Cách nấu bánh flan ra sao?",
+])
+def test_scope_router_skips_unrelated_topics(question):
+    assert not is_advisor_scope(question)
+
+
+@pytest.mark.parametrize("score, threshold, expected", [
+    (0.70, 0.70, True), (0.6999, 0.70, False), (None, 0.70, False),
+])
+def test_dense_relevance_gate(score, threshold, expected):
+    assert passes_dense_relevance(score, threshold) is expected
+
+
 def test_think_filter_handles_tags_split_across_tokens():
     f = ThinkFilter()
     out = "".join(f.feed(x) for x in ["Xin <th", "ink>nháp nháp</th", "ink>chào [1]"]) + f.flush()
@@ -51,6 +78,28 @@ def test_think_filter_keeps_normal_angle_brackets():
 
 def test_extract_citations_flags_unknown_numbers():
     assert extract_citations("Ý A [1][3], ý B [7].", n_sources=3) == ([1, 3], [7])
+
+
+async def test_general_chat_uses_llm_without_retrieval():
+    llm = ScriptedLLM(pieces=["Mình không ", "biết tên bạn."])
+    generator = Generator(llm)
+    history = [("human", "Mình chưa nói tên."), ("ai", "Đúng vậy.")]
+    answer = "".join([part async for part in generator.stream_general("Ba tôi tên gì?", history)])
+    assert answer == "Mình không biết tên bạn."
+    messages = llm.seen[0]
+    assert messages[0][0] == "system" and "không dùng tài liệu truy xuất" in messages[0][1]
+    assert messages[-1] == ("human", "Ba tôi tên gì?") and messages[1:-1] == history
+
+
+def test_recent_history_keeps_more_turns_with_a_character_budget():
+    history = [("human", f"Tin nhắn {i}") for i in range(25)]
+    generator = Generator(ScriptedLLM(), max_history_messages=20, max_history_chars=1000)
+    kept = generator.recent_history(history)
+    assert len(kept) == 20
+    assert kept[0] == ("human", "Tin nhắn 5") and kept[-1] == ("human", "Tin nhắn 24")
+    bounded = Generator(ScriptedLLM(), max_history_messages=20, max_history_chars=10)
+    short = bounded.recent_history([("human", "tên là A"), ("ai", "đã nhớ"), ("human", "vâng")])
+    assert sum(len(content) for _, content in short) <= 10
 
 
 def test_select_points_dedupes_and_respects_budget():

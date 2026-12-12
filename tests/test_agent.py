@@ -84,17 +84,23 @@ def test_graph_nodes_and_edges():
                      ("generate", "__end__")}
 
 
-@pytest.mark.parametrize("kind", ["reply", "text"])  # tool reply, hoặc model quên gọi tool mà viết chữ thường
-def test_reply_answers_directly_without_search(kind):
-    llm = FakeLLM((kind, "<think>x</think>Bạn tên là Minh nhé!"))
-    history = [("human", "mình là Minh"), ("ai", "Chào Minh!")]
-    evs = collect(Agent(Generator(llm), fake_retrieve), "tên mình là gì", history)
+def test_general_chat_answers_from_history_without_search(monkeypatch):
+    llm = FakeLLM()
+    agent = Agent(Generator(llm), fake_retrieve)
+    history = [("human", "Mình là Minh."), ("ai", "Chào Minh!")]
+    seen = []
+
+    async def general(question, messages, *, max_tokens=512):
+        seen.append((question, messages))
+        yield "Bạn đã nói tên là Minh."
+
+    monkeypatch.setattr(agent.generator, "stream_general", general)
+    evs = collect(agent, "tên mình là gì", history)
     assert [n for n, _ in evs] == ["route", "token", "done"] and evs[0][1] == {"route": "small_talk"}
-    assert evs[1][1] == {"token": "Bạn tên là Minh nhé!"}  # đã bỏ thẻ think
+    assert evs[1][1] == {"token": "Bạn đã nói tên là Minh."}
     assert evs[-1][1]["cited"] == [] and "total_ms" in evs[-1][1]
     assert fake_retrieve.calls == []
-    sent = decisions(llm)[0][1]
-    assert sent[0][0] == "system" and sent[1:3] == history and sent[-1] == ("human", "tên mình là gì")
+    assert seen == [("tên mình là gì", history)]
 
 
 def test_tool_call_runs_rag_with_tool_query():
@@ -113,7 +119,7 @@ def test_tool_call_runs_rag_with_tool_query():
 def test_falls_back_to_rag_with_condense(llm):
     evs = collect(Agent(Generator(llm), fake_retrieve), "học phí?", [("human", "hi"), ("ai", "chào")])
     assert evs[0][1] == {"route": "rag"} and evs[-1][0] == "done"
-    assert fake_retrieve.calls == [("câu hỏi viết lại", None, 8)]
+    assert fake_retrieve.calls == [("học phí?", None, 8)]
 
 
 ASK = "Bạn hỏi điều kiện của việc gì: nhận học bổng hay xét tốt nghiệp?"
@@ -147,8 +153,11 @@ def test_answer_resumes_graph_with_clarified_history():
 
 def test_stops_asking_after_max_clarify():
     llm = FakeLLM(("ask", ASK))  # LLM lúc nào cũng muốn hỏi lại
+    async def condense_to_domain(messages):
+        return SimpleNamespace(content="Điều kiện xét học bổng IUH là gì?")
+    llm.ainvoke = condense_to_domain
     agent = Agent(Generator(llm), fake_retrieve)
-    for answer in ["điều kiện là gì?", "cái đó", "ừ cái đó"][:MAX_CLARIFY + 1]:
+    for answer in ["điều kiện là gì?", "cái đó", "học phí thì sao?"][:MAX_CLARIFY + 1]:
         evs = collect(agent, answer, thread_id="conv-1")
     assert evs[0][1] == {"route": "rag"}  # lần thứ MAX_CLARIFY + 1 không còn tool ask_user
     assert [c[2] for c in decisions(llm)][-1] == ["search_documents", "reply"]

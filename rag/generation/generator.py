@@ -14,7 +14,8 @@ from collections.abc import AsyncIterator, Sequence
 from typing import Any
 
 from .prompts import (
-    CONDENSE_PROMPT, INTENT_KEYWORDS, INTENT_RULES, NO_CONTEXT_ANSWER, SYSTEM_PROMPT,
+    CONDENSE_PROMPT, GENERAL_CHAT_PROMPT, INTENT_KEYWORDS, INTENT_RULES,
+    NO_CONTEXT_ANSWER, SYSTEM_PROMPT,
 )
 from .types import Point
 
@@ -117,7 +118,8 @@ class Generator:
             Để Any vì LangChain không có kiểu chung gọn cho cả ChatOllama lẫn đồ giả trong test.
         max_context_chars: ngân sách ký tự của NGỮ CẢNH. Với 12.000 ký tự, prompt dài nhất của bộ eval
             khoảng 3.800 token, vừa NUM_CTX=8192 của api/main.py và còn chỗ cho câu trả lời.
-        max_history_turns: số tin nhắn lịch sử gần nhất đưa vào prompt và bước viết lại câu hỏi.
+        max_history_messages: số tin nhắn lịch sử gần nhất đưa vào prompt.
+        max_history_chars: giới hạn ký tự lịch sử để giữ ngân sách context cho câu hỏi, tài liệu và câu trả lời.
     """
 
     def __init__(
@@ -125,11 +127,28 @@ class Generator:
         llm: Any,
         *,
         max_context_chars: int = 12_000,
-        max_history_turns: int = 6,
+        max_history_messages: int = 20,
+        max_history_chars: int = 6_000,
     ) -> None:
         self.llm = llm
         self.max_context_chars = max_context_chars
-        self.max_history_turns = max_history_turns
+        self.max_history_messages = max_history_messages
+        self.max_history_chars = max_history_chars
+
+    def recent_history(self, history: Sequence[Message]) -> list[Message]:
+        """Keep a bounded window of recent messages and cap its total character size."""
+        if self.max_history_messages <= 0 or self.max_history_chars <= 0:
+            return []
+        selected: list[Message] = []
+        remaining = self.max_history_chars
+        for role, content in reversed(history[-self.max_history_messages:]):
+            if remaining <= 0:
+                break
+            content = content[-remaining:]
+            selected.append((role, content))
+            remaining -= len(content)
+        selected.reverse()
+        return selected
 
     # ---------- trước khi tìm kiếm ----------
     async def condense(self, question: str, history: Sequence[Message]) -> str:
@@ -148,7 +167,7 @@ class Generator:
         if not needs_context:
             return question
         convo = "\n".join(f"{'Sinh viên' if r == 'human' else 'Cố vấn'}: {c[:500]}"
-                          for r, c in history[-self.max_history_turns:])
+                          for r, c in self.recent_history(history))
         try:
             res = await self.llm.ainvoke([("human", CONDENSE_PROMPT.format(history=convo, question=question))])
             text = re.sub(r"<think>.*?</think>", "", str(res.content), flags=re.S).strip().strip('"“”')
@@ -213,7 +232,7 @@ class Generator:
             if goal and intent in {"career", "course_plan"} else ""
         )
         msgs: list[Message] = [("system", system)]
-        msgs += list(history[-self.max_history_turns:])
+        msgs += self.recent_history(history)
         msgs.append(("human", f"{profile}NGỮ CẢNH:\n{context}\n\nCÂU HỎI: {question}"))
         return msgs
 
@@ -233,7 +252,28 @@ class Generator:
             yield NO_CONTEXT_ANSWER
             return
         flt = ThinkFilter()
-        model = self.llm.bind(num_predict=max_tokens) if max_tokens and hasattr(self.llm, "bind") else self.llm
+        model = self.llm.bind(options={"num_predict": max_tokens}) if max_tokens and hasattr(self.llm, "bind") else self.llm
+        async for chunk in model.astream(messages):
+            text = flt.feed(str(getattr(chunk, "content", "") or ""))
+            if text:
+                yield text
+        tail = flt.flush()
+        if tail:
+            yield tail
+
+    async def stream_general(
+        self,
+        question: str,
+        history: Sequence[Message] = (),
+        *,
+        max_tokens: int | None = 512,
+    ) -> AsyncIterator[str]:
+        """Generate a conversational answer without document retrieval or citations."""
+        messages: list[Message] = [("system", GENERAL_CHAT_PROMPT)]
+        messages.extend(self.recent_history(history))
+        messages.append(("human", question))
+        model = self.llm.bind(options={"num_predict": max_tokens}) if max_tokens and hasattr(self.llm, "bind") else self.llm
+        flt = ThinkFilter()
         async for chunk in model.astream(messages):
             text = flt.feed(str(getattr(chunk, "content", "") or ""))
             if text:

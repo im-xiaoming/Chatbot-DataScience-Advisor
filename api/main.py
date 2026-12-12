@@ -40,7 +40,9 @@ from api.recommendation import router as recommendation_router, set_recommendati
 from api.recommendation_engine import CurriculumRecommendationEngine
 from config import APIConfig, LLMConfig
 from rag.generation import Generator, default_catalog, detect_intent, extract_citations
+from rag.generation.scope import is_advisor_scope
 from rag.retrieval import MetadataFilter
+from rag.retrieval.relevance import DEFAULT_MIN_DENSE_SCORE
 
 logger = logging.getLogger(__name__)
 
@@ -51,6 +53,9 @@ if TYPE_CHECKING:
 _api = APIConfig()
 RERANK, NUM_CTX, TOP_K = _api.rerank, _api.num_ctx, _api.top_k
 CHAT_MAX_OUTPUT_TOKENS = int(os.getenv("CHAT_MAX_OUTPUT_TOKENS", "512"))
+CHAT_MIN_DENSE_SCORE = float(os.getenv("CHAT_MIN_DENSE_SCORE", str(DEFAULT_MIN_DENSE_SCORE)))
+CHAT_HISTORY_MESSAGES = int(os.getenv("CHAT_HISTORY_MESSAGES", "20"))
+CHAT_HISTORY_CHARS = int(os.getenv("CHAT_HISTORY_CHARS", "6000"))
 RETRIEVER = os.getenv("RETRIEVER", "qdrant")
 LLM = os.getenv("LLM", "ollama")
 DEMO_MODE = LLM == "fake" and not RERANK
@@ -62,6 +67,24 @@ if RETRIEVER == "fake":
 else:
     from api.rag_service import retrieve
 
+
+async def retrieve_for_chat(
+    question: str,
+    filters: MetadataFilter | None = None,
+    *,
+    k: int = TOP_K,
+):
+    """Search configured retrieval and discard weak Qdrant matches before generation."""
+    if RETRIEVER == "fake":
+        category = filters.category if filters else None
+        return await retrieve(question, category, k=k)
+    kwargs = (
+        {"min_dense_score": CHAT_MIN_DENSE_SCORE}
+        if os.getenv("RETRIEVAL_STRATEGY", "hybrid") != "sparse"
+        else {}
+    )
+    return await retrieve(question, filters, k=k, **kwargs)
+
 if LLM == "fake":
     from api.fake import FakeLLM
     llm = FakeLLM()
@@ -71,7 +94,8 @@ else:
     # Prompt dài nhất của bộ eval ~3.800 token; mặc định 32.768 của loader làm Ollama hết RAM trên máy 16 GB
     llm = load_llm_model(model_name=_cfg.model_name, model_provider=_cfg.model_provider, num_ctx=NUM_CTX)
 
-generator = Generator(llm)
+generator = Generator(llm, max_history_messages=CHAT_HISTORY_MESSAGES,
+                      max_history_chars=CHAT_HISTORY_CHARS)
 reranker = None
 if RERANK:
     from rag.rerank import Reranker
@@ -80,7 +104,7 @@ AGENT_ENABLED = False
 if not DEMO_MODE and not DIRECT_CHAT:
     try:
         from agent.agent import Agent
-        agent = Agent(generator, retrieve, top_k=TOP_K, reranker=reranker)
+        agent = Agent(generator, retrieve_for_chat, top_k=TOP_K, reranker=reranker)
         AGENT_ENABLED = True
     except (ImportError, OSError):
         logger.exception("LangGraph agent could not load; using direct small-talk routing and RAG fallback.")
@@ -213,6 +237,21 @@ async def demo_events(req: ChatRequest, history: list[tuple[str, str]]) -> Async
     question = await generator.condense(question, history)
     if question != req.question:
         yield "query", {"query": question}
+    if not is_advisor_scope(question):
+        logger.info("Direct chat route: out_of_scope (no retrieval).")
+        yield "route", {"route": "small_talk"}
+        first_token = None
+        async for token in generator.stream_general(
+            question, history, max_tokens=CHAT_MAX_OUTPUT_TOKENS
+        ):
+            first_token = first_token or time.perf_counter()
+            yield "token", {"token": token}
+        yield "done", {
+            "cited": [], "invalid_citations": [], "course_check": None,
+            "first_token_ms": round(((first_token or time.perf_counter()) - started) * 1000),
+            "total_ms": round((time.perf_counter() - started) * 1000),
+        }
+        return
     search_query = generator.search_query(question, req.goal)
     intent = detect_intent(question)
     filters = req.filters
@@ -220,11 +259,7 @@ async def demo_events(req: ChatRequest, history: list[tuple[str, str]]) -> Async
         filters = MetadataFilter(category=["regulation", "academic_notice", "curriculum"])
 
     yield "route", {"route": "rag"}
-    if RETRIEVER == "fake":
-        category = req.filters.category if req.filters else None
-        found = await retrieve(search_query, category, k=TOP_K)
-    else:
-        found = await retrieve(search_query, filters, k=TOP_K)
+    found = await retrieve_for_chat(search_query, filters, k=TOP_K)
     points = generator.select_points(found)
     sources = [{
         "title": point["title"], "url": point["url"], "category": point["category"],

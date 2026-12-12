@@ -4,13 +4,13 @@ import sys
 from datetime import datetime, timezone
 
 import pytest
-from qdrant_client import AsyncQdrantClient
+import langchain_ollama
+from qdrant_client import AsyncQdrantClient, models
 
 import db.qdrant
-import rag.embeddings
-from rag.embeddings import helper
 from rag.ingestion.indexer import QdrantIndexer
 from rag.retrieval import MetadataFilter
+from rag.sparse import sparse_query
 
 
 def d(y, m, day):
@@ -27,8 +27,7 @@ class FakeEmbedder:
 
 @pytest.fixture
 async def service(monkeypatch, make_chunk):
-    monkeypatch.setattr(db.qdrant, "EMBEDDING_DIMENSIONS", 2)
-    monkeypatch.setattr(rag.embeddings, "ModelEmbeddings", FakeEmbedder)
+    monkeypatch.setattr(langchain_ollama, "OllamaEmbeddings", FakeEmbedder)
     client = AsyncQdrantClient(":memory:")
     monkeypatch.setattr(db, "create_qdrant_client", lambda cfg: client)
     sys.modules.pop("api.rag_service", None)
@@ -41,9 +40,13 @@ async def service(monkeypatch, make_chunk):
               make_chunk(chunk_id="c3", page_content="kỹ năng Data Analyst", url="u3", category="career_role",
                          publisher="ITviec", authority="third_party", language="en", section_path=["Kỹ năng"])]
     idx = QdrantIndexer(collection_name=svc.COLLECTION, client=lambda cfg: client)
-    await idx.create_collection(create_payload=False)
+    await client.create_collection(
+        collection_name=svc.COLLECTION,
+        vectors_config={"dense": models.VectorParams(size=2, distance=models.Distance.COSINE)},
+        sparse_vectors_config={"sparse": models.SparseVectorParams(modifier=models.Modifier.IDF)},
+    )
     await idx.upsert(QdrantIndexer.build_points(records=chunks, embeddings=[[1.0, 0.0], [0.0, 1.0], [0.5, 0.5]],
-                                                sparse_vector=[helper._TF(c, avgdl=3) for c in chunks]))
+                                                sparse_vector=[sparse_query(c.page_content) for c in chunks]))
     yield svc
     sys.modules.pop("api.rag_service", None)
     await client.close()
@@ -77,3 +80,9 @@ async def test_metadata_filter(service, filters, urls):
 async def test_unknown_strategy(service):
     with pytest.raises(ValueError):
         await service.retrieve("x", strategy="bm25")
+
+
+async def test_hybrid_retrieval_can_reject_weak_dense_evidence(service):
+    assert await service.retrieve("buộc thôi học", k=2, min_dense_score=1.01) == []
+    kept = await service.retrieve("buộc thôi học", k=2, min_dense_score=0.99)
+    assert kept and kept[0]["url"] == "u1"
