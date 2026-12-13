@@ -1,0 +1,44 @@
+{
+  "qa": "eval/qa_roadmap.jsonl",
+  "summary": {
+    "overall": {
+      "n": 24,
+      "profile_ok_rate": 1,
+      "valid_course_rate": 1.0,
+      "semester_ok_rate": 1.0,
+      "prereq_violations": 0,
+      "credit_violations": 0,
+      "must_include_recall": 1.0,
+      "should_include_hit": 1.0,
+      "must_not_include_hits": 0,
+      "roadmap_valid_rate": 1,
+      "ms_avg": 4.8
+    },
+    "cohort_2023": {
+      "n": 12,
+      "profile_ok_rate": 1,
+      "valid_course_rate": 1.0,
+      "semester_ok_rate": 1.0,
+      "prereq_violations": 0,
+      "credit_violations": 0,
+      "must_include_recall": 1.0,
+      "should_include_hit": 1.0,
+      "must_not_include_hits": 0,
+      "roadmap_valid_rate": 1,
+      "ms_avg": 5.0
+    },
+    "cohort_2026": {
+      "n": 12,
+      "profile_ok_rate": 1,
+      "valid_course_rate": 1.0,
+      "semester_ok_rate": 1.0,
+      "prereq_violations": 0,
+      "credit_violations": 0,
+      "must_include_recall": 1.0,
+      "should_include_hit": null,
+      "must_not_include_hits": 0,
+      "roadmap_valid_rate": 1,
+      "ms_avg": 4.7
+    }
+  }
+}

@@ -156,6 +156,22 @@ Kiểm thử tích hợp trên collection `QQ` đã chạy truy vấn dense-only
 
 Để đánh giá chất lượng truy xuất, dùng cùng một tập câu hỏi có nhãn nguồn hoặc đoạn đúng cho cả ba chế độ. Báo cáo **Hit@5** cho tỷ lệ câu có ít nhất một kết quả đúng trong top 5, **MRR@5** cho thứ hạng của kết quả đúng đầu tiên và **p50/p95** cho độ trễ. Khi đánh giá bộ lọc, kiểm tra riêng tỷ lệ kết quả thỏa tất cả điều kiện bắt buộc. Repo chưa công bố kết quả benchmark trên tập câu hỏi có nhãn.
 
+## Tư vấn cá nhân hoá (mapping, hồ sơ sinh viên, gợi ý lộ trình)
+
+Module [`advisor/`](advisor/README.md) gồm ba phần:
+- bảng liên kết nghề – kỹ năng – môn học ([`data/structured/career_skill_course_map.json`](data/structured/career_skill_course_map.json));
+- xử lý hồ sơ sinh viên: trích từ câu chat, quy đổi điểm, tín chỉ nợ, mức thành thạo kỹ năng;
+- thuật toán gợi ý: chấm điểm môn theo khoảng trống kỹ năng, rồi xếp lộ trình theo môn bắt buộc, nhóm tự chọn, điều kiện học phần và giới hạn tín chỉ.
+
+Module không cần Ollama hay Qdrant:
+
+```powershell
+uv run --locked python -m advisor.recommend --text "Mình vừa học xong học kỳ 4 khóa 2026, muốn làm Data Engineer"
+uv run --locked python -m eval.run_recommender --compare eval/out/roadmap/roadmap-qwen3_5_4b.summary.json
+```
+
+Trên 24 câu của `eval/qa_roadmap.jsonl`, thuật toán cho 100% lộ trình hợp lệ, so với 33,3% của chatbot LLM. Nó cũng chọn đúng 100% môn tự chọn mà tài liệu IUH gợi ý cho từng nghề, so với 33,3%. API có thêm `/careers`, `/profile/parse` và `/recommend`. Đặt `ADVISOR_IN_CHAT=1` để đưa lộ trình tính sẵn vào ngữ cảnh khi chatbot trả lời câu hỏi lộ trình.
+
 ## Cấu trúc mã nguồn
 
 | Đường dẫn | Vai trò |
@@ -168,6 +184,7 @@ Kiểm thử tích hợp trên collection `QQ` đã chạy truy vấn dense-only
 | [`rag/rerank/`](rag/rerank/) | Mô-đun cross-encoder |
 | [`db/`](db/) và [`alembic/`](alembic/) | Kết nối, mô hình lưu trữ, payload index và migration |
 | [`agent/`](agent/) và [`config/`](config/) | Cấu hình, trình nạp mô hình và prompt |
+| [`advisor/`](advisor/) | Mapping nghề – kỹ năng – môn học, hồ sơ sinh viên, thuật toán gợi ý lộ trình |
 
 ## Giấy phép
 

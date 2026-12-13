@@ -1,0 +1,206 @@
+{
+  "version": "1.0.0",
+  "updated_on": "2026-12-13",
+  "description": "Bảng liên kết nghề nghiệp – kỹ năng – học phần cho ngành Khoa học dữ liệu IUH (khóa 2023 và 2026). Dùng cho module advisor (mapping, hồ sơ sinh viên, gợi ý lộ trình).",
+  "notes": [
+    "Trọng số kỹ năng của nghề: 1.0 = cốt lõi, 0.6 = quan trọng, 0.3 = hữu ích. Kỹ năng được lấy từ hồ sơ nghề và tin tuyển dụng mẫu trong data/normalized/career_role/.",
+    "Mức liên kết môn – kỹ năng: 1.0 = môn tập trung vào kỹ năng, 0.5 = môn có đóng góp một phần.",
+    "basis = iuh_goi_y: liên kết có trong tài liệu 'Gợi ý liên hệ học phần IUH khóa 2023 với kỹ năng nghề dữ liệu'. basis = ten_mon: suy từ tên học phần, cần đề cương môn để xác nhận nội dung thực tế.",
+    "Mã môn dùng chung cho hai khóa khi cùng mã; môn chỉ có ở một khóa vẫn được ghi để module tự lọc theo kế hoạch đúng khóa."
+  ],
+  "sources": {
+    "iuh_goi_y_2023": {
+      "title": "Gợi ý liên hệ học phần IUH khóa 2023 với kỹ năng nghề dữ liệu",
+      "doc_id": "iuh-khdl-goi-y-lien-he-mon-hoc-ky-nang-nghe-2023",
+      "url": "https://fit.iuh.edu.vn/upload/files/Chuong%20trinh%20khung%20_%202023(1).pdf"
+    },
+    "ho_so_da": {
+      "title": "Data Analyst tại Việt Nam – hồ sơ nghề và tin tuyển dụng mẫu 2026",
+      "doc_id": "ext-data-analyst-ho-so-va-tin-mau-2026",
+      "url": "https://itviec.com/it-jobs/data-analyst-sql-powerbi-looker-etc-technology-systems-3448"
+    },
+    "ho_so_de": {
+      "title": "Data Engineer tại Việt Nam – hồ sơ nghề và tin tuyển dụng mẫu 2026",
+      "doc_id": "ext-data-engineer-ho-so-va-tin-mau-2026",
+      "url": "https://itviec.com/viec-lam-it/fabric-data-engineer-etl-elt-pyspark-python-azure-savills-vietnam-1301"
+    },
+    "ho_so_ds": {
+      "title": "Data Scientist tại Việt Nam – hồ sơ nghề và tin tuyển dụng mẫu 2026",
+      "doc_id": "ext-data-scientist-ho-so-va-tin-mau-2026",
+      "url": "https://itviec.com/viec-lam-it/data-science-intern-on-site-finpros-4018"
+    },
+    "ho_so_mle": {
+      "title": "Machine Learning Engineer tại Việt Nam – hồ sơ nghề và tin tuyển dụng mẫu 2026",
+      "doc_id": "ext-ml-engineer-ho-so-va-tin-mau-2026",
+      "url": "https://itviec.com/it-jobs/lead-sr-machine-learning-engineer-python-pytorch-ai-m_service-momo-3815?lab_feature=preview_jd_page"
+    },
+    "itviec_de": {
+      "title": "ITviec Blog - Data Engineer: công việc, kỹ năng, mức lương",
+      "doc_id": "ext-itviec-data-engineer",
+      "url": "https://itviec.com/blog/data-engineer-la-gi/"
+    },
+    "careerlink_mle": {
+      "title": "CareerLink - Machine learning engineer là gì và làm gì trong doanh nghiệp Việt",
+      "doc_id": "ext-careerlink-ml-engineer",
+      "url": "https://www.careerlink.vn/cam-nang-viec-lam/tu-van-nghe-nghiep/machine-learning-engineer-la-gi"
+    },
+    "onet_bi": {
+      "title": "O*NET 15-2051.01 Business Intelligence Analysts",
+      "doc_id": "ext-onet-bi-analysts",
+      "url": "https://www.onetonline.org/link/summary/15-2051.01"
+    },
+    "onet_ds": {
+      "title": "O*NET 15-2051.00 Data Scientists",
+      "doc_id": "ext-onet-data-scientists",
+      "url": "https://www.onetonline.org/link/summary/15-2051.00"
+    },
+    "onet_dw": {
+      "title": "O*NET 15-1243.01 Data Warehousing Specialists",
+      "doc_id": "ext-onet-data-warehousing-specialists",
+      "url": "https://www.onetonline.org/link/summary/15-1243.01"
+    }
+  },
+  "skills": {
+    "lap_trinh": {"name": "Lập trình cơ bản", "aliases": ["lập trình", "programming", "c++", "java", "code"]},
+    "python": {"name": "Python cho phân tích dữ liệu", "aliases": ["python", "pandas", "numpy", "jupyter"]},
+    "ctdl_giai_thuat": {"name": "Cấu trúc dữ liệu và giải thuật", "aliases": ["cấu trúc dữ liệu", "giải thuật", "thuật toán", "algorithm"]},
+    "co_so_du_lieu": {"name": "Cơ sở dữ liệu và mô hình hóa dữ liệu", "aliases": ["cơ sở dữ liệu", "database", "mô hình hóa dữ liệu", "data modeling", "mysql", "postgresql", "sql server", "data warehouse", "kho dữ liệu"]},
+    "truy_van_sql": {"name": "Truy vấn dữ liệu (SQL)", "aliases": ["sql", "truy vấn"]},
+    "etl": {"name": "Xây dựng luồng dữ liệu ETL/ELT", "aliases": ["etl", "elt", "pipeline", "airflow", "luồng dữ liệu", "kỹ thuật dữ liệu"]},
+    "du_lieu_lon": {"name": "Dữ liệu lớn và xử lý phân tán", "aliases": ["dữ liệu lớn", "big data", "spark", "pyspark", "hadoop", "phân tán", "kafka"]},
+    "cloud": {"name": "Điện toán đám mây", "aliases": ["cloud", "đám mây", "azure", "aws", "gcp", "google cloud", "microsoft fabric"]},
+    "xac_suat_thong_ke": {"name": "Xác suất và thống kê", "aliases": ["xác suất", "thống kê", "statistics", "probability", "bayes"]},
+    "toan_nen_tang": {"name": "Toán nền tảng (đại số tuyến tính, tối ưu)", "aliases": ["đại số tuyến tính", "tối ưu", "toán", "giải tích", "linear algebra"]},
+    "truc_quan_hoa": {"name": "Trực quan hóa và trình bày kết quả", "aliases": ["trực quan hóa", "visualization", "dashboard", "power bi", "tableau", "looker", "excel", "google sheets", "báo cáo"]},
+    "phan_tich_kinh_doanh": {"name": "Phân tích chỉ số và nghiệp vụ kinh doanh", "aliases": ["phân tích kinh doanh", "business", "kpi", "chỉ số", "nghiệp vụ", "tài chính", "marketing"]},
+    "khai_pha_du_lieu": {"name": "Chuẩn bị và khai phá dữ liệu", "aliases": ["khai phá dữ liệu", "khai thác dữ liệu", "data mining", "làm sạch dữ liệu", "tiền xử lý"]},
+    "hoc_may": {"name": "Học máy: xây dựng và đánh giá mô hình", "aliases": ["học máy", "máy học", "machine learning", "scikit-learn", "sklearn", "mô hình dự báo", "hệ khuyến nghị"]},
+    "hoc_sau": {"name": "Học sâu và mạng nơ-ron", "aliases": ["học sâu", "deep learning", "pytorch", "tensorflow", "keras", "mạng nơ-ron", "neural network"]},
+    "nlp": {"name": "Xử lý ngôn ngữ tự nhiên", "aliases": ["xử lý ngôn ngữ tự nhiên", "nlp", "ngôn ngữ tự nhiên", "chatbot", "llm"]},
+    "thi_giac": {"name": "Thị giác máy tính và xử lý ảnh", "aliases": ["thị giác máy tính", "computer vision", "xử lý ảnh", "opencv", "nhận diện ảnh"]},
+    "chuoi_thoi_gian": {"name": "Phân tích chuỗi thời gian và dự báo", "aliases": ["chuỗi thời gian", "time series", "dự báo"]},
+    "ky_thuat_phan_mem": {"name": "Kỹ thuật phần mềm và triển khai mô hình", "aliases": ["kỹ thuật phần mềm", "git", "docker", "kiểm thử", "triển khai", "deploy", "api", "mlops", "backend"]},
+    "giao_tiep_nhom": {"name": "Làm việc nhóm và giao tiếp", "aliases": ["làm việc nhóm", "teamwork", "giao tiếp", "thuyết trình"]}
+  },
+  "careers": {
+    "data_analyst": {
+      "name": "Data Analyst",
+      "aliases": ["data analyst", "da", "chuyên viên phân tích dữ liệu", "nhà phân tích dữ liệu"],
+      "summary": "Truy vấn dữ liệu, phân tích chỉ số và trình bày kết quả để hỗ trợ quyết định.",
+      "sources": ["ho_so_da", "onet_bi"],
+      "tools": ["SQL", "Power BI", "Looker", "Tableau", "Excel", "Python"],
+      "skills": {
+        "truy_van_sql": 1.0, "truc_quan_hoa": 1.0, "phan_tich_kinh_doanh": 1.0,
+        "xac_suat_thong_ke": 0.6, "co_so_du_lieu": 0.6, "python": 0.6, "khai_pha_du_lieu": 0.6,
+        "giao_tiep_nhom": 0.3, "chuoi_thoi_gian": 0.3
+      }
+    },
+    "data_engineer": {
+      "name": "Data Engineer",
+      "aliases": ["data engineer", "de", "kỹ sư dữ liệu"],
+      "summary": "Xây dựng và vận hành quy trình đưa dữ liệu từ hệ thống nguồn tới nơi lưu trữ, xử lý và phân tích.",
+      "sources": ["ho_so_de", "itviec_de", "onet_dw"],
+      "tools": ["SQL", "Python", "PySpark", "Azure", "Microsoft Fabric"],
+      "skills": {
+        "etl": 1.0, "co_so_du_lieu": 1.0, "truy_van_sql": 1.0, "python": 1.0, "du_lieu_lon": 1.0,
+        "cloud": 0.6, "ky_thuat_phan_mem": 0.6, "lap_trinh": 0.6, "ctdl_giai_thuat": 0.3
+      }
+    },
+    "data_scientist": {
+      "name": "Data Scientist",
+      "aliases": ["data scientist", "ds", "nhà khoa học dữ liệu"],
+      "summary": "Đặt giả thuyết, khảo sát dữ liệu, xây dựng và đánh giá mô hình cho bài toán dự báo hoặc phát hiện mẫu.",
+      "sources": ["ho_so_ds", "onet_ds"],
+      "tools": ["Python", "pandas", "scikit-learn", "SQL", "PyTorch hoặc TensorFlow"],
+      "skills": {
+        "xac_suat_thong_ke": 1.0, "hoc_may": 1.0, "khai_pha_du_lieu": 1.0, "python": 1.0,
+        "toan_nen_tang": 0.6, "truy_van_sql": 0.6, "hoc_sau": 0.6,
+        "truc_quan_hoa": 0.3, "chuoi_thoi_gian": 0.3
+      }
+    },
+    "ml_engineer": {
+      "name": "Machine Learning Engineer",
+      "aliases": ["machine learning engineer", "ml engineer", "mle", "kỹ sư học máy", "kỹ sư máy học", "ai engineer", "kỹ sư ai", "mlops engineer"],
+      "summary": "Đưa mô hình vào hệ thống vận hành, xây dựng luồng dữ liệu phục vụ mô hình và theo dõi hiệu năng.",
+      "sources": ["ho_so_mle", "careerlink_mle"],
+      "tools": ["Python", "PyTorch", "scikit-learn", "Docker"],
+      "skills": {
+        "hoc_may": 1.0, "ky_thuat_phan_mem": 1.0, "python": 1.0, "hoc_sau": 1.0,
+        "ctdl_giai_thuat": 0.6, "nlp": 0.6, "thi_giac": 0.6, "cloud": 0.6,
+        "du_lieu_lon": 0.3
+      }
+    },
+    "bi_analyst": {
+      "name": "Business Intelligence Analyst",
+      "aliases": ["business intelligence analyst", "bi analyst", "business intelligence", "chuyên viên bi", "phân tích kinh doanh thông minh"],
+      "summary": "Tổng hợp dữ liệu doanh nghiệp, xây dựng báo cáo và dashboard phục vụ ra quyết định.",
+      "sources": ["onet_bi"],
+      "tools": ["SQL", "Power BI", "Tableau", "Excel"],
+      "skills": {
+        "truc_quan_hoa": 1.0, "phan_tich_kinh_doanh": 1.0, "truy_van_sql": 1.0,
+        "co_so_du_lieu": 0.6, "etl": 0.3, "giao_tiep_nhom": 0.3
+      }
+    }
+  },
+  "courses": {
+    "2101539": {"name": "Nhập môn Tin học", "skills": {"lap_trinh": [0.5, "ten_mon"]}},
+    "2101622": {"name": "Nhập môn Lập trình", "skills": {"lap_trinh": [1.0, "ten_mon"]}},
+    "2101405": {"name": "Kỹ thuật lập trình", "skills": {"lap_trinh": [1.0, "ten_mon"], "ky_thuat_phan_mem": [0.5, "ten_mon"]}},
+    "2101409": {"name": "Cấu trúc dữ liệu và giải thuật", "skills": {"ctdl_giai_thuat": [1.0, "ten_mon"], "lap_trinh": [0.5, "ten_mon"]}},
+    "2101797": {"name": "Cấu trúc dữ liệu và giải thuật", "skills": {"ctdl_giai_thuat": [1.0, "ten_mon"], "lap_trinh": [0.5, "ten_mon"]}},
+    "2101402": {"name": "Cấu trúc rời rạc", "skills": {"toan_nen_tang": [0.5, "ten_mon"], "ctdl_giai_thuat": [0.5, "ten_mon"]}},
+    "2101623": {"name": "Lập trình hướng đối tượng", "skills": {"lap_trinh": [1.0, "ten_mon"], "ky_thuat_phan_mem": [0.5, "ten_mon"]}},
+    "2113431": {"name": "Toán cao cấp 1", "skills": {"toan_nen_tang": [0.5, "ten_mon"]}},
+    "2113432": {"name": "Toán cao cấp 2", "skills": {"toan_nen_tang": [0.5, "ten_mon"]}},
+    "2113434": {"name": "Toán ứng dụng", "skills": {"toan_nen_tang": [0.5, "ten_mon"]}},
+    "2113435": {"name": "Phương pháp tính", "skills": {"toan_nen_tang": [0.5, "ten_mon"]}},
+    "2132001": {"name": "Kỹ năng làm việc nhóm", "skills": {"giao_tiep_nhom": [1.0, "ten_mon"]}},
+    "2101777": {"name": "Công nghệ thông tin trong chuyển đổi số", "skills": {"phan_tich_kinh_doanh": [0.5, "ten_mon"]}},
+    "2101435": {"name": "Mạng máy tính", "skills": {"cloud": [0.5, "ten_mon"]}},
+    "2101436": {"name": "Hệ cơ sở dữ liệu", "skills": {"co_so_du_lieu": [1.0, "iuh_goi_y"], "truy_van_sql": [0.5, "ten_mon"]}, "recommended_for": ["data_analyst", "data_engineer"]},
+    "2101683": {"name": "Các ngôn ngữ truy vấn cơ sở dữ liệu", "skills": {"truy_van_sql": [1.0, "iuh_goi_y"], "co_so_du_lieu": [0.5, "ten_mon"]}, "recommended_for": ["data_analyst", "data_engineer"]},
+    "2101861": {"name": "Nhập môn Kĩ thuật Dữ liệu", "skills": {"etl": [1.0, "iuh_goi_y"], "co_so_du_lieu": [0.5, "ten_mon"]}, "recommended_for": ["data_engineer"]},
+    "2101864": {"name": "Xác suất trong Khoa học Dữ liệu", "skills": {"xac_suat_thong_ke": [1.0, "iuh_goi_y"]}, "recommended_for": ["data_scientist"]},
+    "2101760": {"name": "Xác suất cho Khoa học Dữ liệu", "skills": {"xac_suat_thong_ke": [1.0, "ten_mon"]}},
+    "2101680": {"name": "Nhập môn Khoa học Dữ liệu", "skills": {"khai_pha_du_lieu": [0.5, "ten_mon"], "python": [0.5, "ten_mon"]}},
+    "2101677": {"name": "Giải thuật và tối ưu hóa phân tán", "skills": {"du_lieu_lon": [0.5, "ten_mon"], "toan_nen_tang": [0.5, "ten_mon"]}},
+    "2101678": {"name": "Trực quan hóa dữ liệu", "skills": {"truc_quan_hoa": [1.0, "iuh_goi_y"]}, "recommended_for": ["data_analyst"]},
+    "2101679": {"name": "Đại số tuyến tính tính toán", "skills": {"toan_nen_tang": [1.0, "ten_mon"]}},
+    "2101682": {"name": "Quá trình ngẫu nhiên", "skills": {"xac_suat_thong_ke": [1.0, "ten_mon"], "chuoi_thoi_gian": [0.5, "ten_mon"]}},
+    "2101566": {"name": "Kiến trúc lưu trữ phân tán", "skills": {"du_lieu_lon": [1.0, "ten_mon"], "co_so_du_lieu": [0.5, "ten_mon"]}},
+    "2101419": {"name": "Trí tuệ nhân tạo", "skills": {"hoc_may": [0.5, "ten_mon"]}},
+    "2101624": {"name": "Thống kê máy tính và ứng dụng", "skills": {"xac_suat_thong_ke": [1.0, "ten_mon"]}},
+    "2101681": {"name": "Lập trình phân tích dữ liệu", "skills": {"python": [1.0, "ten_mon"], "khai_pha_du_lieu": [0.5, "ten_mon"]}},
+    "2101685": {"name": "Tối ưu hóa cho Khoa học dữ liệu", "skills": {"toan_nen_tang": [1.0, "ten_mon"], "hoc_may": [0.5, "ten_mon"]}},
+    "2101686": {"name": "Phân tích chuỗi thời gian", "skills": {"chuoi_thoi_gian": [1.0, "ten_mon"], "xac_suat_thong_ke": [0.5, "ten_mon"]}},
+    "2101687": {"name": "Kỹ thuật tài chính", "skills": {"phan_tich_kinh_doanh": [0.5, "ten_mon"]}},
+    "2101698": {"name": "Xử lý ảnh", "skills": {"thi_giac": [1.0, "ten_mon"]}},
+    "2101627": {"name": "Khai thác dữ liệu và ứng dụng", "skills": {"khai_pha_du_lieu": [1.0, "ten_mon"], "hoc_may": [0.5, "ten_mon"]}},
+    "2101657": {"name": "Phát triển ứng dụng", "skills": {"ky_thuat_phan_mem": [1.0, "ten_mon"]}},
+    "2101631": {"name": "Máy học", "skills": {"hoc_may": [1.0, "iuh_goi_y"]}, "recommended_for": ["data_scientist", "ml_engineer"]},
+    "2101863": {"name": "Kiến trúc hướng dịch vụ và Điện toán đám mây", "skills": {"cloud": [1.0, "ten_mon"], "ky_thuat_phan_mem": [0.5, "ten_mon"]}},
+    "2101428": {"name": "Tương tác người máy", "skills": {"ky_thuat_phan_mem": [0.5, "ten_mon"]}},
+    "2101544": {"name": "Tiếp thị điện tử", "skills": {"phan_tich_kinh_doanh": [0.5, "ten_mon"]}},
+    "2101689": {"name": "Giao dịch định lượng", "skills": {"chuoi_thoi_gian": [0.5, "ten_mon"], "xac_suat_thong_ke": [0.5, "ten_mon"]}},
+    "2101420": {"name": "Công nghệ phần mềm", "skills": {"ky_thuat_phan_mem": [1.0, "ten_mon"]}},
+    "2101690": {"name": "Tính toán song song", "skills": {"du_lieu_lon": [0.5, "ten_mon"]}},
+    "2101691": {"name": "Khai phá đồ thị", "skills": {"khai_pha_du_lieu": [1.0, "ten_mon"]}},
+    "2101582": {"name": "Nhập môn dữ liệu lớn", "skills": {"du_lieu_lon": [1.0, "ten_mon"]}},
+    "2101650": {"name": "Học sâu", "skills": {"hoc_sau": [1.0, "iuh_goi_y"]}, "recommended_for": ["data_scientist", "ml_engineer"]},
+    "2101411": {"name": "Nhập môn an toàn thông tin", "skills": {"ky_thuat_phan_mem": [0.5, "ten_mon"]}},
+    "2101692": {"name": "Hệ khuyến nghị", "skills": {"hoc_may": [1.0, "ten_mon"]}},
+    "2101693": {"name": "Lý thuyết trò chơi", "skills": {"toan_nen_tang": [0.5, "ten_mon"]}},
+    "2101444": {"name": "Xử lý ngôn ngữ tự nhiên", "skills": {"nlp": [1.0, "ten_mon"]}},
+    "2101561": {"name": "Công nghệ mới trong phát triển ứng dụng CNTT", "skills": {"ky_thuat_phan_mem": [0.5, "ten_mon"]}},
+    "2101771": {"name": "Công nghệ mới trong phát triển ứng dụng CNTT Khoa học dữ liệu", "skills": {"ky_thuat_phan_mem": [0.5, "ten_mon"]}},
+    "2101694": {"name": "Thị giác máy tính", "skills": {"thi_giac": [1.0, "ten_mon"]}},
+    "2101724": {"name": "Các nền tảng dữ liệu", "skills": {"du_lieu_lon": [1.0, "iuh_goi_y"], "etl": [0.5, "ten_mon"]}, "recommended_for": ["data_engineer"]},
+    "2101772": {"name": "Chuyên đề Khoa học dữ liệu và ứng dụng", "skills": {"khai_pha_du_lieu": [0.5, "ten_mon"]}},
+    "2101634": {"name": "Đảm bảo chất lượng và Kiểm thử phần mềm", "skills": {"ky_thuat_phan_mem": [1.0, "ten_mon"]}},
+    "2101695": {"name": "Phân tích dữ liệu Bayesian", "skills": {"xac_suat_thong_ke": [1.0, "ten_mon"]}},
+    "2101696": {"name": "Phân tích kinh doanh", "skills": {"phan_tich_kinh_doanh": [1.0, "ten_mon"], "truc_quan_hoa": [0.5, "ten_mon"]}},
+    "2101697": {"name": "Giải tích ngẫu nhiên cho tài chính", "skills": {"xac_suat_thong_ke": [0.5, "ten_mon"]}},
+    "2101770": {"name": "Phân tích dữ liệu chuyên sâu", "skills": {"khai_pha_du_lieu": [1.0, "ten_mon"], "phan_tich_kinh_doanh": [0.5, "ten_mon"]}},
+    "2101521": {"name": "Thực tập doanh nghiệp", "skills": {"giao_tiep_nhom": [0.5, "ten_mon"]}}
+  }
+}

@@ -37,6 +37,8 @@ class APIConfig(Base):
     num_ctx: int = Field(default=8192)  # cửa sổ ngữ cảnh của Ollama
     # 8 x 1500 ký tự vừa ngân sách ngữ cảnh 12.000; đo bằng eval: k=6 -> 76%, k=8 -> 84% câu có tài liệu đúng
     top_k: int = Field(default=8)
+    # ADVISOR_IN_CHAT=1: câu hỏi lộ trình dùng lộ trình tính sẵn của advisor/recommend.py làm nguồn [1] (advisor/chat.py)
+    advisor_in_chat: bool = Field(default=False)
 
 
 class CrossEncoderConfig(Base):

@@ -5,6 +5,7 @@ Tìm kiếm hybrid trên Qdrant, sinh câu trả lời bằng Ollama. Cấu hìn
   NUM_CTX=8192              cửa sổ ngữ cảnh gửi cho Ollama (tăng nếu máy đủ RAM/VRAM)
   LLM_MODEL=qwen3.5:4b      model chat của Ollama (mặc định qwen3.5:4b, config.LLMConfig)
   TOP_K=8                   số chunk lấy về cho mỗi câu hỏi (lý do chọn 8: xem chú thích ở dòng TOP_K)
+  ADVISOR_IN_CHAT=1         câu hỏi lộ trình dùng lộ trình tính sẵn của advisor/ làm nguồn [1] (mặc định tắt)
   AUTH_REQUIRED, APP_DB, AUTH_SECRET, TOKEN_DAYS: xem api/auth.py
 Chạy:  uv run uvicorn api.main:app --reload   rồi mở http://localhost:8000
 
@@ -13,7 +14,9 @@ Luồng một câu hỏi (agent/agent.py):
                                     -> gọi tool (RAG): tìm kiếm query -> chọn chunk -> dựng prompt -> stream token
                                     -> gọi ask_user: câu hỏi chưa rõ, dừng (interrupt) chờ người dùng trả lời
 Sự kiện SSE: conversation (id hội thoại đã lưu) · route (small_talk | rag | clarify) · query (câu hỏi đã viết lại)
-             · sources · token · clarify (câu hỏi lại + thread_id) · done · error
+             · advisor? (hồ sơ + lộ trình tính sẵn, khi ADVISOR_IN_CHAT=1) · sources · token · clarify (câu hỏi lại
+             + thread_id) · done · error
+Tư vấn cá nhân hoá không qua LLM: /careers, /profile/parse, /recommend (api/recommend.py).
 
 Đăng nhập: /chat cần header "Authorization: Bearer <token>" (lấy từ /auth/login), trừ khi AUTH_REQUIRED=0.
 Người đã đăng nhập: câu hỏi và câu trả lời được lưu theo conversation_id (api/auth.py), lịch sử lấy từ máy chủ.
@@ -45,7 +48,7 @@ if TYPE_CHECKING:
     from api.types import Conversation
 
 _api = APIConfig()
-RERANK, NUM_CTX, TOP_K = _api.rerank, _api.num_ctx, _api.top_k
+RERANK, NUM_CTX, TOP_K, ADVISOR = _api.rerank, _api.num_ctx, _api.top_k, _api.advisor_in_chat
 # Đo lại trên Qdrant (10 câu đầu, 23/11): k=6 recall ý 0,80 / tổng 39 s; k=8 recall 0,89 / tổng 51 s -> giữ 8.
 
 _cfg = LLMConfig()
@@ -57,7 +60,7 @@ reranker = None
 if RERANK:
     from rag.rerank import Reranker
     reranker = Reranker()
-agent = Agent(generator, retrieve, top_k=TOP_K, reranker=reranker)
+agent = Agent(generator, retrieve, top_k=TOP_K, reranker=reranker, advisor=ADVISOR)
 
 ANON_THREAD = re.compile(r"anon-[0-9a-f]{32}")  # thread_id hợp lệ của người chưa đăng nhập
 
@@ -173,8 +176,10 @@ async def chat(req: ChatRequest, user: dict | None = Depends(chat_user)):
 
 
 from api.feedback import router as feedback_router  # noqa: E402
+from api.recommend import router as recommend_router  # noqa: E402
 
 app.include_router(feedback_router)
+app.include_router(recommend_router)
 app.include_router(auth_router)
 
 app.mount("/", StaticFiles(directory="frontend", html=True), name="frontend")
