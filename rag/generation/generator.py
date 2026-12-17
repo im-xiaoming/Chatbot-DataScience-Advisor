@@ -244,7 +244,7 @@ class Generator:
         """Thêm mục tiêu nghề nghiệp vào câu tìm kiếm khi câu hỏi liên quan tới nghề/môn học
         mà chưa nhắc tới mục tiêu. Câu hỏi chung (quy chế, học phí...) giữ nguyên, vì thêm tên nghề
         vào đó chỉ kéo về tài liệu nghề nghiệp không liên quan."""
-        if goal and (topic or detect_intent(question)) != "general" and goal.lower() not in question.lower():
+        if goal and (topic or detect_intent(question)) in {"career", "course_plan"} and goal.lower() not in question.lower():
             return f"{question} ({goal})"
         return question
 

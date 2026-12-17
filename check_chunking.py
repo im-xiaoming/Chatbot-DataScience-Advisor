@@ -4,7 +4,7 @@ from config import RecursiveCharacterTextSplitterConfig
 from rag.ingestion.loaders import Splitter
 
 
-splitter = Splitter(recursive_config=RecursiveCharacterTextSplitterConfig(chunk_size=1024, chunk_overlap=200))
+splitter = Splitter(recursive_config=RecursiveCharacterTextSplitterConfig())
 documents, chunks = splitter.split_documents("data/normalized", checked_only=True)
 
 document_ids = {chunk.metadata["doc_id"] for chunk in chunks}
