@@ -98,6 +98,7 @@ class State(TypedDict, total=False):
     history: list[Message]        # lịch sử (vai, nội dung)
     filters: dict[str, Any] | None  # metadata dạng JSON để lưu trong checkpoint
     goal: str | None              # mục tiêu nghề nghiệp
+    profile: dict[str, str | None] | None  # hồ sơ đã lưu (cohort, notes), nhớ giữa các cuộc trò chuyện
     route: Route                  # do node agent chọn
     reply: str                    # câu trả lời thẳng (route small_talk)
     general_chat: bool            # trả lời bằng model, không dùng tool truy xuất
@@ -124,7 +125,7 @@ _ACADEMIC_TERMS = re.compile(
 )
 
 
-def _verification(answer: str, points: list[Point], question: str) -> dict[str, Any] | None:
+def _verification(answer: str, points: list[Point], question: str, cohort: str | None = None) -> dict[str, Any] | None:
     """Kiểm chứng câu trả lời RAG cho khoá "verification" của sự kiện done.
 
     Gộp hai phần: rag/verification (mệnh đề có trích dẫn, mã môn; khoá đoán từ câu hỏi, mặc định 2023) và
@@ -133,7 +134,7 @@ def _verification(answer: str, points: list[Point], question: str) -> dict[str, 
     """
     out: dict[str, Any] = {}
     try:
-        out.update(verify_answer(answer, points, detect_cohort(question), question))
+        out.update(verify_answer(answer, points, detect_cohort(question, cohort or "2023"), question))
     except Exception:
         logger.exception("Verification failed; bỏ qua kiểm chứng mệnh đề.")
     try:
@@ -180,7 +181,8 @@ class Agent:
         return g.compile(checkpointer=self.checkpointer)
 
     async def run(self, question: str, history: Sequence[Message], *, filters: MetadataFilter | None = None,
-                  goal: str | None = None, thread_id: str | None = None) -> AsyncIterator[Event]:
+                  goal: str | None = None, thread_id: str | None = None,
+                  profile: dict[str, str | None] | None = None) -> AsyncIterator[Event]:
         """Chạy graph, trả lần lượt các sự kiện của node; tự thêm thời gian (first_token_ms, total_ms) vào done.
 
         Args:
@@ -195,7 +197,7 @@ class Agent:
         else:
             inp = State(question=question, history=list(history),
                         filters=filters.model_dump(mode="json") if filters else None,
-                        goal=goal, clarify_rounds=0)
+                        goal=goal, profile=profile, clarify_rounds=0)
         async for name, data in self.graph.astream(inp, config, stream_mode="custom"):
             if name == "token":
                 first = first or time.perf_counter()
@@ -317,7 +319,7 @@ class Agent:
         write, gen, points = get_stream_writer(), self.generator, state["points"]
         answer = ""
         messages = gen.build_messages(state["query"], points, goal=state.get("goal"), history=state["history"],
-                                      topic=state["topic"])
+                                      topic=state["topic"], profile=state.get("profile"))
         async for text in gen.stream(messages, n_sources=len(points)):
             answer += text
             write(("token", {"token": text}))
@@ -325,5 +327,5 @@ class Agent:
         catalog = default_catalog()
         write(("done", {"cited": cited, "invalid_citations": invalid,
                         "course_check": catalog.check(answer).as_dict() if catalog else None,
-                        "verification": _verification(answer, points, state["query"])}))
+                        "verification": _verification(answer, points, state["query"], (state.get("profile") or {}).get("cohort"))}))
         return {}

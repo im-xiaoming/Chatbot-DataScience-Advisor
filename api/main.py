@@ -216,7 +216,8 @@ async def direct_smalltalk_tokens(kind: str) -> AsyncIterator[str]:
     yield fallback
 
 
-async def demo_events(req: ChatRequest, history: list[tuple[str, str]]) -> AsyncIterator[tuple[str, dict[str, Any]]]:
+async def demo_events(req: ChatRequest, history: list[tuple[str, str]],
+                      profile: dict[str, str | None] | None = None) -> AsyncIterator[tuple[str, dict[str, Any]]]:
     """Run direct small talk or a direct RAG turn when the LangGraph agent is disabled."""
     started = time.perf_counter()
     question = req.question.strip()
@@ -268,7 +269,7 @@ async def demo_events(req: ChatRequest, history: list[tuple[str, str]]) -> Async
         "snippet": point["page_content"][:280],
     } for point in points]
     yield "sources", {"intent": intent, "sources": sources}
-    messages = generator.build_messages(question, points, goal=req.goal, history=history)
+    messages = generator.build_messages(question, points, goal=req.goal, history=history, profile=profile)
     answer = ""
     first_token = None
     async for chunk in generator.stream(
@@ -308,6 +309,12 @@ async def chat(req: ChatRequest, user: dict | None = Depends(chat_user)):
         history = store.history(conv["id"])
     else:
         history = [("human" if t.role == "user" else "ai", t.content) for t in req.history]
+    # Bộ nhớ giữa các cuộc trò chuyện: hồ sơ của người đã đăng nhập; mục tiêu chọn trên giao diện được nhớ lại.
+    profile = store.get_profile(user["id"]) if user else None
+    if profile is not None:
+        if req.goal and req.goal != profile["goal"]:
+            profile = store.update_profile(user["id"], goal=req.goal)  # type: ignore[index]  # user khác None ở đây
+        req = req.model_copy(update={"goal": req.goal or profile["goal"]})
     if user and not conv:
         conv = store.create_conversation(user["id"], req.question, req.goal)
     if conv:
@@ -324,8 +331,8 @@ async def chat(req: ChatRequest, user: dict | None = Depends(chat_user)):
         if conv:
             yield sse({"id": conv["id"], "title": conv["title"]}, "conversation")
         try:
-            events = demo_events(req, history) if DEMO_MODE or DIRECT_CHAT else agent.run(
-                req.question, history, filters=req.filters, goal=req.goal, thread_id=thread_id
+            events = demo_events(req, history, profile) if DEMO_MODE or DIRECT_CHAT else agent.run(
+                req.question, history, filters=req.filters, goal=req.goal, thread_id=thread_id, profile=profile
             )
             async for event, data in events:
                 if event == "token":  # token gửi không kèm dòng "event:" cho gọn

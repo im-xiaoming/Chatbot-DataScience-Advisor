@@ -51,6 +51,20 @@
       <h3>Mục tiêu nghề nghiệp</h3>
       <div class="goals" id="goals"></div>
     </section>
+    <section class="profile" id="profileBox" hidden>
+      <h3>Hồ sơ của bạn</h3>
+      <form id="profileForm">
+        <label for="profileCohort">Khoá</label>
+        <select id="profileCohort" name="cohort">
+          <option value="">Chưa chọn</option>
+          <option value="2023">2023 (K19)</option>
+          <option value="2026">2026 (K22)</option>
+        </select>
+        <label for="profileNotes">Điều bot nên nhớ về bạn</label>
+        <textarea id="profileNotes" name="notes" rows="3" maxlength="500" placeholder="Ví dụ: đã học xong Python, đang học kỳ 5, muốn đi thực tập sớm"></textarea>
+        <button class="btn-ghost" type="submit">Lưu hồ sơ</button>
+      </form>
+    </section>
     <section>
       <h3>Phạm vi tìm kiếm</h3>
       <select id="category">

@@ -14,6 +14,7 @@ Biến môi trường:
 
 Endpoint: POST /auth/register · POST /auth/login · GET /auth/me
           GET /conversations · GET /conversations/{id} · DELETE /conversations/{id}
+          GET /profile · PUT /profile (mục tiêu, khoá, ghi chú: nhớ giữa các cuộc trò chuyện)
 api/main.py dùng chat_user (bảo vệ /chat) và Store (lấy lịch sử, lưu câu hỏi/câu trả lời).
 """
 from __future__ import annotations
@@ -31,7 +32,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
 from threading import Lock
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
@@ -68,7 +69,15 @@ CREATE TABLE IF NOT EXISTS messages (
     created_at REAL NOT NULL
 );
 CREATE INDEX IF NOT EXISTS ix_msg_conv ON messages(conversation_id, id);
+CREATE TABLE IF NOT EXISTS profiles (
+    user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    goal TEXT,
+    cohort TEXT,
+    notes TEXT,
+    updated_at REAL NOT NULL
+);
 """
+PROFILE_FIELDS = ("goal", "cohort", "notes")
 
 
 def auth_required() -> bool:
@@ -160,6 +169,23 @@ class Store:
         with self.conn() as c:
             row = c.execute("SELECT id, username, display_name FROM users WHERE id = ?", (uid,)).fetchone()
         return dict(row) if row else None  # type: ignore[return-value]  # dict từ sqlite3.Row đúng các cột của User
+
+    # -- hồ sơ (bộ nhớ giữa các cuộc trò chuyện)
+    def get_profile(self, uid: int) -> dict[str, str | None]:
+        """Hồ sơ của uid: goal, cohort, notes; chưa có thì mọi trường là None."""
+        with self.conn() as c:
+            row = c.execute("SELECT goal, cohort, notes FROM profiles WHERE user_id = ?", (uid,)).fetchone()
+        return dict(row) if row else dict.fromkeys(PROFILE_FIELDS)
+
+    def update_profile(self, uid: int, **fields: str | None) -> dict[str, str | None]:
+        """Ghi đè các trường được truyền (chuỗi rỗng = xoá), giữ nguyên các trường khác."""
+        profile = {**self.get_profile(uid), **{k: (v or None) for k, v in fields.items() if k in PROFILE_FIELDS}}
+        with self.conn() as c:
+            c.execute("INSERT INTO profiles(user_id, goal, cohort, notes, updated_at) VALUES (?,?,?,?,?) "
+                      "ON CONFLICT(user_id) DO UPDATE SET goal=excluded.goal, cohort=excluded.cohort, "
+                      "notes=excluded.notes, updated_at=excluded.updated_at",
+                      (uid, profile["goal"], profile["cohort"], profile["notes"], time.time()))
+        return profile
 
     # -- hội thoại
     def create_conversation(self, uid: int, title: str, goal: str | None) -> Conversation:
@@ -413,6 +439,26 @@ async def login(body: LoginIn, request: Request):
 async def me(user: dict = Depends(current_user)):
     """Người dùng của token hiện tại; giao diện gọi khi tải lại trang để biết token còn dùng được không."""
     return user
+
+
+class ProfileIn(BaseModel):
+    """Body của PUT /profile: chỉ các trường được gửi mới bị ghi đè; chuỗi rỗng = xoá."""
+
+    goal: str | None = Field(default=None, max_length=64)
+    cohort: Literal["2023", "2026", ""] | None = None  # khoá theo năm chương trình đào tạo
+    notes: str | None = Field(default=None, max_length=500)
+
+
+@router.get("/profile")
+async def get_profile(user: dict = Depends(current_user)):
+    """Hồ sơ dùng chung cho mọi cuộc trò chuyện của người dùng."""
+    return get_store().get_profile(user["id"])
+
+
+@router.put("/profile")
+async def put_profile(body: ProfileIn, user: dict = Depends(current_user)):
+    """Cập nhật hồ sơ; trả hồ sơ sau khi lưu."""
+    return get_store().update_profile(user["id"], **body.model_dump(exclude_unset=True))
 
 
 @router.get("/conversations")

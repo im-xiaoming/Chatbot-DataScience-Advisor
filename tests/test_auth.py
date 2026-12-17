@@ -104,3 +104,22 @@ def test_feedback_records_username_as_tester(client, monkeypatch, tmp_path):
     h = signup(client)
     client.post("/feedback", json={"rating": 1, "question": "q", "answer": "a"}, headers=h)
     assert '"tester": "sv01"' in (tmp_path / "fb.jsonl").read_text(encoding="utf-8")
+
+
+def test_profile_is_saved_and_remembered_across_conversations(client):
+    h = signup(client)
+    assert client.get("/profile").status_code == 401
+    assert client.get("/profile", headers=h).json() == {"goal": None, "cohort": None, "notes": None}
+    assert client.put("/profile", json={"cohort": "2019"}, headers=h).status_code == 422
+    p = client.put("/profile", json={"cohort": "2026", "notes": "đã học Python"}, headers=h).json()
+    assert p == {"goal": None, "cohort": "2026", "notes": "đã học Python"}
+
+    # mục tiêu gửi kèm câu hỏi được nhớ; cuộc trò chuyện sau không gửi mục tiêu vẫn dùng lại
+    next(events(client.post("/chat", json={"question": "học phí", "goal": "Data Analyst"}, headers=h).text))
+    cid = next(events(client.post("/chat", json={"question": "học bổng"}, headers=h).text))[1]["id"]
+    assert client.get(f"/conversations/{cid}", headers=h).json()["goal"] == "Data Analyst"
+    assert client.get("/profile", headers=h).json() == {"goal": "Data Analyst", "cohort": "2026", "notes": "đã học Python"}
+
+    assert client.put("/profile", json={"notes": ""}, headers=h).json()["notes"] is None  # rỗng = xoá
+    other = signup(client, "sv_khac")
+    assert client.get("/profile", headers=other).json()["goal"] is None

@@ -128,6 +128,15 @@ def test_build_messages_numbers_context_and_adds_rules():
     assert "[2] Tài liệu 2" in last[1] and "Data Engineer" in last[1]
 
 
+
+def test_build_messages_includes_saved_profile():
+    g = Generator(ScriptedLLM())
+    last = g.build_messages("Điều kiện tốt nghiệp?", [pt(1)], goal="Data Engineer",
+                            profile={"goal": "Data Engineer", "cohort": "2026", "notes": "đã học xong Python"})[-1][1]
+    assert "Khoá (năm chương trình đào tạo): 2026." in last and "đã học xong Python" in last
+    assert "Data Engineer" not in last  # mục tiêu chỉ thêm cho câu nghề nghiệp/chọn môn
+    assert "THÔNG TIN ƯU TIÊN" not in g.build_messages("Điều kiện tốt nghiệp?", [pt(1)])[-1][1]
+
 def test_system_prompt_has_anti_hallucination_rules():
     # lỗi thật từ eval 23/11: ghép mã 2101685 với tên môn khác, làm tròn 17,8 -> ~18 triệu,
     # và thêm cả mục "không có dữ liệu" khiến câu trả lời đúng bị coi là từ chối

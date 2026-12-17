@@ -168,6 +168,23 @@ function renderGoals() {
 $('goals').onclick = (e) => {
   const b = e.target.closest('.goal'); if (!b) return;
   state.goal = b.dataset.goal; save(); renderGoals(); closeMenu();
+  if (me) api('/profile', { method: 'PUT', body: JSON.stringify({ goal: state.goal }) }).catch(() => {});
+};
+// ---------- hồ sơ: lưu ở máy chủ, bot nhớ qua mọi cuộc trò chuyện ----------
+async function loadProfile() {
+  try {
+    const r = await api('/profile'); if (!r.ok) return;
+    const p = await r.json();
+    if (p.goal) { state.goal = p.goal; save(); renderGoals(); }
+    $('profileCohort').value = p.cohort || ''; $('profileNotes').value = p.notes || '';
+  } catch {}
+}
+$('profileForm').onsubmit = async (e) => {
+  e.preventDefault();
+  try {
+    const r = await api('/profile', { method: 'PUT', body: JSON.stringify({ cohort: $('profileCohort').value, notes: $('profileNotes').value.trim() }) });
+    toast(r.ok ? 'Đã lưu hồ sơ' : await errorText(r));
+  } catch {}
 };
 function renderRecent() {
   if (!token) { $('recent').innerHTML = '<li class="empty">Đăng nhập để lưu lịch sử trò chuyện</li>'; return; }
@@ -687,7 +704,7 @@ authForm.onsubmit = async (e) => {
     const data = await res.json();
     token = data.token; me = data.user; store.set('khdl-token', token);
     authForm.reset(); authBox.hidden = true;
-    renderUser(); await loadConvs(); renderThread();
+    renderUser(); await loadConvs(); await loadProfile(); renderThread();
     toast(authTab === 'login' ? `Chào mừng ${me.display_name} quay lại!` : 'Tạo tài khoản thành công!');
     input.focus();
   } catch { err.textContent = 'Không kết nối được máy chủ.'; err.hidden = false; }
@@ -695,6 +712,8 @@ authForm.onsubmit = async (e) => {
 };
 function renderUser() {
   $('userMenu').hidden = !me && !(!authRequired);
+  $('profileBox').hidden = !me;
+  if (!me) $('profileForm').reset();
   if (me) {
     $('userName').textContent = me.display_name; $('userInitial').textContent = me.display_name.trim()[0]?.toUpperCase() || '?';
     $('popName').textContent = me.display_name; $('popUser').textContent = '@' + me.username;
@@ -745,7 +764,7 @@ async function boot() {
   }
   renderUser();
   if (me) {
-    await loadConvs();
+    await loadConvs(); await loadProfile();
     const last = store.get('khdl-current', null);
     if (last && convs.some((c) => c.id === last)) await openConv(last); else renderThread();
   } else {

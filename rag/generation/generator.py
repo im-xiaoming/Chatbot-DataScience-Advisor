@@ -11,7 +11,7 @@ from __future__ import annotations
 import logging
 import re
 import unicodedata
-from collections.abc import AsyncIterator, Sequence
+from collections.abc import AsyncIterator, Mapping, Sequence
 from typing import Any
 
 from .prompts import (
@@ -222,12 +222,12 @@ class Generator:
         except Exception:
             logger.exception("Condense question failed; dùng câu hỏi gốc.")
             return question
-        return normalize_query(text) if valid_rewrite(question, text, history[-self.max_history_turns:]) else question
+        return normalize_query(text) if valid_rewrite(question, text, self.recent_history(history)) else question
 
     async def standalone_query(self, question: str, proposed: str, history: Sequence[Message]) -> str:
         """Dùng query của tool nếu bảo toàn chi tiết, viết lại dự phòng khi cần."""
         question, proposed = normalize_query(question), normalize_query(proposed)
-        if not valid_rewrite(question, proposed, history[-self.max_history_turns:]):
+        if not valid_rewrite(question, proposed, self.recent_history(history)):
             proposed = await self.condense(question, history)
         # Lịch đăng ký, thi và học phí thường được hỏi nối tiếp cho cùng một kỳ.
         if re.match(r"^(vậy|thế|còn)\b", question, re.I) and re.search(
@@ -278,6 +278,7 @@ class Generator:
         goal: str | None = None,
         history: Sequence[Message] = (),
         topic: str | None = None,
+        profile: Mapping[str, str | None] | None = None,
     ) -> list[Message]:
         """Dựng danh sách tin nhắn gửi LLM: system (nguyên tắc chung + hướng dẫn theo loại câu hỏi),
         lịch sử gần nhất, rồi tin nhắn cuối chứa mục tiêu nghề nghiệp nếu liên quan, NGỮ CẢNH đánh số [1..n] và câu hỏi.
@@ -287,19 +288,22 @@ class Generator:
             points: các chunk đã qua select_points; thứ tự quyết định số trích dẫn.
             goal: mục tiêu nghề nghiệp sinh viên chọn trên giao diện.
             history: lịch sử hội thoại dạng (vai, nội dung).
+            profile: hồ sơ đã lưu của sinh viên (cohort, notes), nhớ giữa các cuộc trò chuyện.
         """
         intent = topic or detect_intent(question)
         system = SYSTEM_PROMPT + "\n\nHƯỚNG DẪN CHO CÂU HỎI NÀY:\n" + INTENT_RULES[intent]
         context = "\n\n".join(format_point(i, p) for i, p in enumerate(points, 1))
-        use_goal = goal and intent in {"career", "course_plan"}
-        profile = (
-            "THÔNG TIN ƯU TIÊN DO SINH VIÊN CUNG CẤP (không phải nguồn dữ kiện):\n"
-            f"Mục tiêu nghề nghiệp: {goal}.\n\n"
-            if use_goal else ""
+        facts = [f"Mục tiêu nghề nghiệp: {goal}." if goal and intent in {"career", "course_plan"} else "",
+                 f"Khoá (năm chương trình đào tạo): {profile['cohort']}." if profile and profile.get("cohort") else "",
+                 f"Ghi chú về bản thân: {profile['notes']}" if profile and profile.get("notes") else ""]
+        facts = [f for f in facts if f]
+        profile_text = (
+            "THÔNG TIN ƯU TIÊN DO SINH VIÊN CUNG CẤP (không phải nguồn dữ kiện):\n" + "\n".join(facts) + "\n\n"
+            if facts else ""
         )
         msgs: list[Message] = [("system", system)]
         msgs += self.recent_history(history)
-        msgs.append(("human", f"{profile}NGỮ CẢNH:\n{context}\n\nCÂU HỎI: {question}"))
+        msgs.append(("human", f"{profile_text}NGỮ CẢNH:\n{context}\n\nCÂU HỎI: {question}"))
         return msgs
 
     # ---------- sinh câu trả lời ----------
