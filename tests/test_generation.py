@@ -219,3 +219,33 @@ async def test_stream_removes_thinking():
     llm = ScriptedLLM(pieces=["<think>", "suy nghĩ", "</think>", "Trả lời [1]"])
     out = "".join([t async for t in Generator(llm).stream([("human", "q")], n_sources=1)])
     assert out == "Trả lời [1]"
+
+
+def test_remember_extracts_validated_profile_updates():
+    import asyncio
+    empty = {"goal": None, "cohort": None, "notes": None}
+    llm = ScriptedLLM(reply='<think>x</think>{"goal": "Data Engineer", "cohort": "2023", "notes": "Tên Lan; đã học Python"}')
+    got = asyncio.run(Generator(llm).remember("Mình tên Lan, khoá 2023, muốn làm Data Engineer", empty))
+    assert got == {"goal": "Data Engineer", "cohort": "2023", "notes": "Tên Lan; đã học Python"}
+    # không nói về bản thân thì không gọi LLM
+    quiet = ScriptedLLM(reply='{"goal": "X"}')
+    assert asyncio.run(Generator(quiet).remember("Học phí bao nhiêu?", empty)) == {} and quiet.seen == []
+    # khoá lạ, trả về rác, LLM lỗi, hay giá trị không đổi: không ghi gì
+    bad = ScriptedLLM(reply='{"goal": null, "cohort": "2019", "notes": null}')
+    assert asyncio.run(Generator(bad).remember("mình học K15", empty)) == {}
+    assert asyncio.run(Generator(ScriptedLLM(reply="không biết")).remember("tôi là ai", empty)) == {}
+    assert asyncio.run(Generator(ScriptedLLM(fail=True)).remember("tôi là Lan", empty)) == {}
+    same = ScriptedLLM(reply='{"goal": "Data Engineer", "cohort": null, "notes": null}')
+    assert asyncio.run(Generator(same).remember("em vẫn muốn làm Data Engineer", {**empty, "goal": "Data Engineer"})) == {}
+
+
+def test_general_chat_sees_saved_profile():
+    import asyncio
+    llm = ScriptedLLM(pieces=["ok"])
+
+    async def go():
+        return [t async for t in Generator(llm).stream_general(
+            "Mình tên gì?", profile={"cohort": "2023", "notes": "Tên Lan"}, goal="Data Engineer")]
+    asyncio.run(go())
+    system = llm.seen[0][0][1]
+    assert "Tên Lan" in system and "2023" in system and "Data Engineer" in system

@@ -244,7 +244,7 @@ async def demo_events(req: ChatRequest, history: list[tuple[str, str]],
         yield "route", {"route": "small_talk"}
         first_token = None
         async for token in generator.stream_general(
-            question, history, max_tokens=CHAT_MAX_OUTPUT_TOKENS
+            question, history, max_tokens=CHAT_MAX_OUTPUT_TOKENS, profile=profile, goal=req.goal
         ):
             first_token = first_token or time.perf_counter()
             yield "token", {"token": token}
@@ -350,6 +350,9 @@ async def chat(req: ChatRequest, user: dict | None = Depends(chat_user)):
                 elif event == "done":
                     meta.update(cited=data["cited"], courseCheck=data["course_check"], timing=data)  # type: ignore[call-arg, typeddict-item]  # mypy chưa hỗ trợ update(**kw) cho TypedDict
                 yield sse(data, event)
+            # Bộ nhớ: điều sinh viên kể về bản thân được lưu vào hồ sơ, sau khi câu trả lời đã gửi xong.
+            if user and profile is not None and (updates := await generator.remember(req.question, profile)):
+                store.update_profile(user["id"], **updates)
         except Exception as e:  # báo lỗi lên giao diện thay vì cắt kết nối
             meta["error"] = f"Có lỗi ở máy chủ: {type(e).__name__}: {e}"
             yield sse({"message": f"{type(e).__name__}: {e}"}, "error")

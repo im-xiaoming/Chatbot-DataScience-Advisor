@@ -123,3 +123,14 @@ def test_profile_is_saved_and_remembered_across_conversations(client):
     assert client.put("/profile", json={"notes": ""}, headers=h).json()["notes"] is None  # rỗng = xoá
     other = signup(client, "sv_khac")
     assert client.get("/profile", headers=other).json()["goal"] is None
+
+
+def test_chat_saves_facts_the_student_tells_about_themselves(client, monkeypatch):
+    from api import main
+
+    async def fake_remember(message, profile):
+        return {"notes": "Tên Lan"} if "Lan" in message else {}
+    monkeypatch.setattr(main.generator, "remember", fake_remember)
+    h = signup(client)
+    list(events(client.post("/chat", json={"question": "Chào, mình tên Lan"}, headers=h).text))
+    assert client.get("/profile", headers=h).json()["notes"] == "Tên Lan"

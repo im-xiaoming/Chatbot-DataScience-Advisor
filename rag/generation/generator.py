@@ -8,6 +8,7 @@ từ agent.models.load_llm_model; test dùng LLM giả có cùng hai phương th
 """
 from __future__ import annotations
 
+import json
 import logging
 import re
 import unicodedata
@@ -16,7 +17,7 @@ from typing import Any
 
 from .prompts import (
     CONDENSE_PROMPT, GENERAL_CHAT_PROMPT, INTENT_KEYWORDS, INTENT_RULES,
-    NO_CONTEXT_ANSWER, SYSTEM_PROMPT,
+    NO_CONTEXT_ANSWER, REMEMBER_PROMPT, SYSTEM_PROMPT,
 )
 from .types import Point
 
@@ -85,6 +86,18 @@ def detect_intent(question: str) -> str:
     hits = {name: sum(k in q for k in kws) for name, kws in INTENT_KEYWORDS.items()}
     best = max(hits, key=hits.get)  # type: ignore[arg-type]  # dict.get dùng làm key là hợp lệ, mypy không suy ra được overload
     return best if hits[best] else "general"
+
+
+_SELF_TALK = re.compile(r"\b(?:mình|tôi|em|tớ|tui|tao)\b", re.I)  # tin nhắn có nói về bản thân thì mới trích hồ sơ
+
+
+def profile_text(profile: Mapping[str, str | None] | None, goal: str | None = None) -> str:
+    """Hồ sơ đã lưu thành vài dòng cho prompt; rỗng nếu chưa có gì."""
+    p = profile or {}
+    lines = [f"Mục tiêu nghề nghiệp: {goal}." if goal else "",
+             f"Khoá (năm chương trình đào tạo): {p['cohort']}." if p.get("cohort") else "",
+             f"Ghi chú về bản thân: {p['notes']}" if p.get("notes") else ""]
+    return "\n".join(line for line in lines if line)
 
 
 def format_point(i: int, p: Point) -> str:
@@ -293,17 +306,13 @@ class Generator:
         intent = topic or detect_intent(question)
         system = SYSTEM_PROMPT + "\n\nHƯỚNG DẪN CHO CÂU HỎI NÀY:\n" + INTENT_RULES[intent]
         context = "\n\n".join(format_point(i, p) for i, p in enumerate(points, 1))
-        facts = [f"Mục tiêu nghề nghiệp: {goal}." if goal and intent in {"career", "course_plan"} else "",
-                 f"Khoá (năm chương trình đào tạo): {profile['cohort']}." if profile and profile.get("cohort") else "",
-                 f"Ghi chú về bản thân: {profile['notes']}" if profile and profile.get("notes") else ""]
-        facts = [f for f in facts if f]
-        profile_text = (
-            "THÔNG TIN ƯU TIÊN DO SINH VIÊN CUNG CẤP (không phải nguồn dữ kiện):\n" + "\n".join(facts) + "\n\n"
-            if facts else ""
+        facts = profile_text(profile, goal if intent in {"career", "course_plan"} else None)
+        profile_block = (
+            f"THÔNG TIN ƯU TIÊN DO SINH VIÊN CUNG CẤP (không phải nguồn dữ kiện):\n{facts}\n\n" if facts else ""
         )
         msgs: list[Message] = [("system", system)]
         msgs += self.recent_history(history)
-        msgs.append(("human", f"{profile_text}NGỮ CẢNH:\n{context}\n\nCÂU HỎI: {question}"))
+        msgs.append(("human", f"{profile_block}NGỮ CẢNH:\n{context}\n\nCÂU HỎI: {question}"))
         return msgs
 
     # ---------- sinh câu trả lời ----------
@@ -337,9 +346,13 @@ class Generator:
         history: Sequence[Message] = (),
         *,
         max_tokens: int | None = 512,
+        profile: Mapping[str, str | None] | None = None,
+        goal: str | None = None,
     ) -> AsyncIterator[str]:
         """Generate a conversational answer without document retrieval or citations."""
-        messages: list[Message] = [("system", GENERAL_CHAT_PROMPT)]
+        facts = profile_text(profile, goal)
+        system = GENERAL_CHAT_PROMPT + (f"\n\nHỒ SƠ SINH VIÊN (sinh viên tự kể ở các lần trò chuyện trước):\n{facts}" if facts else "")
+        messages: list[Message] = [("system", system)]
         messages.extend(self.recent_history(history))
         messages.append(("human", question))
         model = self.llm.bind(options={"num_predict": max_tokens}) if max_tokens and hasattr(self.llm, "bind") else self.llm
@@ -351,3 +364,34 @@ class Generator:
         tail = flt.flush()
         if tail:
             yield tail
+
+    async def remember(self, message: str, profile: Mapping[str, str | None]) -> dict[str, str]:
+        """Trích điều sinh viên kể về bản thân trong tin nhắn thành các trường hồ sơ cần cập nhật.
+
+        Chỉ gọi LLM khi tin nhắn có đại từ ngôi thứ nhất. LLM lỗi hoặc trả sai định dạng thì trả {} (không đổi gì).
+
+        Returns:
+            Các trường đổi giá trị trong goal, cohort ("2023" | "2026"), notes; {} nếu không có gì mới.
+        """
+        if not _SELF_TALK.search(message):
+            return {}
+        current = {k: profile.get(k) for k in ("goal", "cohort", "notes")}
+        prompt = REMEMBER_PROMPT.format(profile=json.dumps(current, ensure_ascii=False), message=message[:1000])
+        try:
+            res = await self.llm.ainvoke([("human", prompt)])
+            text = re.sub(r"<think>.*?</think>", "", str(res.content), flags=re.S)
+            data = json.loads(re.search(r"\{.*\}", text, re.S).group(0))  # type: ignore[union-attr]  # None -> AttributeError, bắt bên dưới
+        except Exception:
+            logger.exception("Remember profile failed; giữ nguyên hồ sơ.")
+            return {}
+        if not isinstance(data, dict):
+            return {}
+        out: dict[str, str] = {}
+        goal, cohort, notes = data.get("goal"), data.get("cohort"), data.get("notes")
+        if isinstance(goal, str) and 0 < len(goal.strip()) <= 64:
+            out["goal"] = goal.strip()
+        if str(cohort) in {"2023", "2026"}:
+            out["cohort"] = str(cohort)
+        if isinstance(notes, str) and notes.strip():
+            out["notes"] = notes.strip()[:500]
+        return {k: v for k, v in out.items() if v != current.get(k)}

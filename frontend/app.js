@@ -641,6 +641,7 @@ async function send(text) {
     cancelAnimationFrame(raf);
     if (!msg.content && !msg.error) msg.error = msg.stopped ? 'Đã dừng trước khi có câu trả lời.' : 'Không nhận được câu trả lời.';
     controller = null; composer.classList.remove('busy');
+    if (me) loadProfile();  // hiện điều bot vừa nhớ (mục tiêu, khoá, ghi chú)
     fillBot(el, msg, false); toBottom();
   }
 }

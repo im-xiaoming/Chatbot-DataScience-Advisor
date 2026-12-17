@@ -58,7 +58,7 @@ def test_small_talk_answers_without_search(app_client):
 def test_identity_question_answers_without_search(app_client, monkeypatch):
     import api.main as m
 
-    async def generated(question, history, *, max_tokens=None):
+    async def generated(question, history, *, max_tokens=None, **_):
         yield "Mình không biết danh tính thật của bạn nếu bạn chưa chia sẻ."
 
     monkeypatch.setattr(m.generator, "stream_general", generated)

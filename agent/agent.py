@@ -44,7 +44,7 @@ from langgraph.types import Command, interrupt
 
 from agent.prompt import AGENT_PROMPT
 from rag.generation import Generator, default_catalog, detect_intent, extract_citations, verify_facts
-from rag.generation.generator import Message, normalize_query
+from rag.generation.generator import Message, normalize_query, profile_text
 from rag.generation.scope import is_advisor_scope
 from rag.generation.types import Point
 from rag.retrieval import MetadataFilter
@@ -219,7 +219,7 @@ class Agent:
 
     # ---------- các node ----------
     async def decide(self, question: str, history: Sequence[Message], *,
-                     allow_clarify: bool = True) -> tuple[Route, str]:
+                     allow_clarify: bool = True, profile_facts: str = "") -> tuple[Route, str]:
         """Một lượt LLM có tool. Trả về ("small_talk", câu trả lời), ("rag", query của tool; rỗng nếu LLM lỗi)
         hoặc ("clarify", câu hỏi lại)."""
         normalized = normalize_query(question).casefold().rstrip(" ?!.")
@@ -229,7 +229,8 @@ class Agent:
             if normalized.startswith("điều kiện"):
                 return "clarify", "Bạn hỏi điều kiện của việc gì: nhận học bổng hay xét tốt nghiệp?"
             return "clarify", "Bạn đang hỏi về thủ tục nào?"
-        msgs: list[Message] = [("system", AGENT_PROMPT)]
+        msgs: list[Message] = [("system", AGENT_PROMPT + (f"\n\nHỒ SƠ SINH VIÊN (sinh viên tự kể ở các lần trò chuyện trước):\n"
+                                                          f"{profile_facts}" if profile_facts else ""))]
         msgs += self.generator.recent_history(history)
         msgs.append(("human", question))
         try:
@@ -256,7 +257,8 @@ class Agent:
             get_stream_writer()(("route", {"route": "small_talk"}))
             return {"route": "small_talk", "query": question, "general_chat": True}
         route, text = await self.decide(question, state["history"],
-                                        allow_clarify=state.get("clarify_rounds", 0) < MAX_CLARIFY)
+                                        allow_clarify=state.get("clarify_rounds", 0) < MAX_CLARIFY,
+                                        profile_facts=profile_text(state.get("profile"), state.get("goal")))
         get_stream_writer()(("route", {"route": route}))
         if route == "small_talk":
             return {"route": route, "reply": text}
@@ -280,7 +282,8 @@ class Agent:
         write = get_stream_writer()
         if state.get("general_chat"):
             question = state.get("query") or state["question"]
-            async for token in self.generator.stream_general(question, state["history"]):
+            async for token in self.generator.stream_general(question, state["history"], profile=state.get("profile"),
+                                                             goal=state.get("goal")):
                 write(("token", {"token": token}))
             write(("done", {"cited": [], "invalid_citations": [], "course_check": None}))
             return {}

@@ -90,7 +90,7 @@ def test_general_chat_answers_from_history_without_search(monkeypatch):
     history = [("human", "Mình là Minh."), ("ai", "Chào Minh!")]
     seen = []
 
-    async def general(question, messages, *, max_tokens=512):
+    async def general(question, messages, *, max_tokens=512, **_):
         seen.append((question, messages))
         yield "Bạn đã nói tên là Minh."
 
