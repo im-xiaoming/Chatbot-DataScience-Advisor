@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import torch
 import logging
 
 from typing import Literal

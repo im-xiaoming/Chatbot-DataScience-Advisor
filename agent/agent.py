@@ -45,6 +45,7 @@ from langgraph.types import Command, interrupt
 from agent.prompt import AGENT_PROMPT
 from rag.generation import Generator, default_catalog, detect_intent, extract_citations, verify_facts
 from rag.generation.generator import Message, normalize_query
+from rag.generation.scope import is_advisor_scope
 from rag.generation.types import Point
 from rag.retrieval import MetadataFilter
 from rag.verification import detect_cohort, verify_answer
@@ -99,6 +100,7 @@ class State(TypedDict, total=False):
     goal: str | None              # mục tiêu nghề nghiệp
     route: Route                  # do node agent chọn
     reply: str                    # câu trả lời thẳng (route small_talk)
+    general_chat: bool            # trả lời bằng model, không dùng tool truy xuất
     query: str                    # câu hỏi độc lập dùng để tìm kiếm (route rag)
     points: list[Point]           # chunk đã chọn cho prompt RAG
     topic: str                    # chủ đề của câu độc lập trước khi thêm mục tiêu
@@ -226,7 +228,7 @@ class Agent:
                 return "clarify", "Bạn hỏi điều kiện của việc gì: nhận học bổng hay xét tốt nghiệp?"
             return "clarify", "Bạn đang hỏi về thủ tục nào?"
         msgs: list[Message] = [("system", AGENT_PROMPT)]
-        msgs += list(history[-self.generator.max_history_turns:])
+        msgs += self.generator.recent_history(history)
         msgs.append(("human", question))
         try:
             res = await (self.tool_llm if allow_clarify else self.no_ask_llm).ainvoke(msgs)
@@ -245,7 +247,13 @@ class Agent:
 
     async def _agent(self, state: State) -> State:
         """Node agent: LLM chọn tra tài liệu, hỏi lại hay trả lời thẳng."""
-        route, text = await self.decide(state["question"], state["history"],
+        question = state["question"]
+        if not is_advisor_scope(question):
+            question = await self.generator.condense(question, state["history"])
+        if not is_advisor_scope(question):
+            get_stream_writer()(("route", {"route": "small_talk"}))
+            return {"route": "small_talk", "query": question, "general_chat": True}
+        route, text = await self.decide(question, state["history"],
                                         allow_clarify=state.get("clarify_rounds", 0) < MAX_CLARIFY)
         get_stream_writer()(("route", {"route": route}))
         if route == "small_talk":
@@ -268,6 +276,12 @@ class Agent:
     async def _respond(self, state: State) -> State:
         """Node respond: gửi câu trả lời thẳng của LLM (không tra tài liệu, không trích dẫn)."""
         write = get_stream_writer()
+        if state.get("general_chat"):
+            question = state.get("query") or state["question"]
+            async for token in self.generator.stream_general(question, state["history"]):
+                write(("token", {"token": token}))
+            write(("done", {"cited": [], "invalid_citations": [], "course_check": None}))
+            return {}
         write(("token", {"token": state["reply"]}))
         write(("done", {"cited": [], "invalid_citations": [], "course_check": None, "verification": None}))
         return {}
@@ -283,6 +297,8 @@ class Agent:
         search_q = gen.search_query(query, state.get("goal"), topic=topic)
         saved_filters = state.get("filters")
         filters = MetadataFilter.model_validate(saved_filters) if saved_filters is not None else None
+        if filters is None and topic == "graduation":
+            filters = MetadataFilter(category=["regulation", "academic_notice", "curriculum"])
         if self.reranker:  # lấy nhiều hơn rồi để cross-encoder chọn lại (chạy trong thread vì nặng CPU/GPU)
             found = await self.retrieve(search_q, filters, k=self.top_k * 2)
             found = await asyncio.to_thread(self.reranker.rerank, query, found, self.top_k)

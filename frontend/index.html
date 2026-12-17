@@ -8,7 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="vendor/marked.min.js"></script>
 <script src="vendor/purify.min.js"></script>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <div class="stripe"></div>
@@ -26,6 +26,7 @@
     </div>
   </div>
   <div class="top-actions">
+    <button class="btn-ghost recommend-open" id="recommendOpen" type="button"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h3M8 17h6"/></svg><span>Gợi ý môn học</span></button>
     <span class="mode" id="mode" title="Nguồn đang dùng">Đang kết nối…</span>
     <button class="btn-ghost" id="newChat">
       <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Cuộc trò chuyện mới</span>
@@ -99,6 +100,47 @@
     </form>
   </main>
 </div>
+<dialog class="recommend-dialog" id="recommendDialog" aria-labelledby="recommendTitle">
+  <form id="recommendForm" class="recommend-form">
+    <div class="recommend-head">
+      <div><h2 id="recommendTitle">Gợi ý môn học theo chương trình</h2><p>Điền học kỳ hiện tại và các môn bạn đã hoàn thành để API đối chiếu điều kiện.</p></div>
+      <button type="button" class="recommend-close" id="recommendCancel" aria-label="Đóng">×</button>
+    </div>
+    <label class="field">Chương trình đào tạo
+      <select name="program_id" required>
+        <option value="iuh-khdl-ke-hoach-dao-tao-2026-163tc">Chương trình 2026 · 163 tín chỉ</option>
+        <option value="iuh-khdl-ke-hoach-dao-tao-2023">Khóa 2023 · 162 tín chỉ</option>
+      </select>
+    </label>
+    <div class="recommend-fields">
+      <label class="field">Học kỳ cần gợi ý
+        <select name="current_semester" required>
+          <option value="" disabled selected>Chọn học kỳ</option>
+          <option value="1">Học kỳ 1</option><option value="2">Học kỳ 2</option><option value="3">Học kỳ 3</option>
+          <option value="4">Học kỳ 4</option><option value="5">Học kỳ 5</option><option value="6">Học kỳ 6</option>
+          <option value="7">Học kỳ 7</option><option value="8">Học kỳ 8</option><option value="9">Học kỳ 9</option>
+        </select>
+      </label>
+      <label class="field">Giới hạn tín chỉ (không bắt buộc)
+        <input name="max_credits" type="number" min="1" max="40" placeholder="Ví dụ: 24">
+      </label>
+    </div>
+    <label class="field">Mã môn đã hoàn thành
+      <textarea name="completed_course_codes" rows="3" placeholder="Ví dụ: 2111108, 2101622 (phân cách bằng dấu phẩy hoặc xuống dòng)"></textarea>
+    </label>
+    <label class="field">Bạn muốn ưu tiên điều gì? (không bắt buộc)
+      <textarea name="preference" rows="2" placeholder="Ví dụ: Ưu tiên môn hữu ích cho Machine Learning, hoặc giúp tôi cân bằng số tín chỉ."></textarea>
+    </label>
+    <label class="field">Mục tiêu nghề nghiệp (không bắt buộc)
+      <select name="target_role" id="recommendRole">
+        <option value="">Chưa chọn</option><option>Data Analyst</option><option>Data Scientist</option>
+        <option>ML Engineer</option><option>Data Engineer</option>
+      </select>
+    </label>
+    <div class="recommend-actions"><button type="button" class="recommend-secondary" id="recommendCancel2">Huỷ</button><button type="submit" class="recommend-primary" id="recommendSubmit">Tạo gợi ý</button></div>
+    <small class="recommend-note">AI xếp hạng các môn tự chọn theo mục tiêu và ưu tiên của bạn. Mã môn, học kỳ, tín chỉ và điều kiện vẫn được kiểm tra bằng niên giám.</small>
+  </form>
+</dialog>
 <div class="auth" id="auth" hidden>
   <div class="auth-card" role="dialog" aria-modal="true" aria-labelledby="authTitle">
     <div class="auth-side">
@@ -147,6 +189,6 @@
   </div>
 </div>
 <div class="toast" id="toast" role="status"></div>
-<script src="app.js"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

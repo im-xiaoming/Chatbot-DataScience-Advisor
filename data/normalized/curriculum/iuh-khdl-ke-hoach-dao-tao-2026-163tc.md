@@ -11,6 +11,9 @@ cohort: '2026'
 doc_id: iuh-khdl-ke-hoach-dao-tao-2026-163tc
 chunk_mode: section
 structured_data: structured/iuh-khdl-ke-hoach-dao-tao-2026-163tc.json
+license: Not documented in the source metadata
+normalized_at: '2026-11-26T06:34:10+00:00'
+pipeline_version: 1.0.0
 ---
 
 # Kế hoạch đào tạo IUH K22 Khoa học máy tính – Khoa học dữ liệu bản 163 tín chỉ

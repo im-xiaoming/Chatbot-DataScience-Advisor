@@ -1,0 +1,10 @@
+"""Small helpers for deciding whether dense retrieval found usable evidence."""
+from __future__ import annotations
+
+
+DEFAULT_MIN_DENSE_SCORE = 0.70
+
+
+def passes_dense_relevance(score: float | None, minimum: float = DEFAULT_MIN_DENSE_SCORE) -> bool:
+    """Return whether a Qdrant cosine score clears the configured evidence floor."""
+    return score is not None and score >= minimum

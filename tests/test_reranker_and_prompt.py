@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import math
 import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -28,13 +29,11 @@ class FakeTokenizer:
 
 
 class FakeSequenceModel:
+    def to(self, device):
+        return self
+
     def __call__(self, **kwargs):
         return SimpleNamespace(logits=torch.tensor([[0.0], [1.0], [-1.0]]))
-
-
-class FakeEmptySequenceModel:
-    def __call__(self, **kwargs):
-        return SimpleNamespace(logits=torch.empty((0, 1)))
 
 
 class CrossEncoderTests(unittest.TestCase):
@@ -51,13 +50,13 @@ class CrossEncoderTests(unittest.TestCase):
             patch("rag.rerank.cross_encoder.torch.cuda.is_available", return_value=False),
         ):
             reranker = CrossEncoder(SimpleNamespace(model_name="test-reranker"), device="cpu")
-            scores = reranker(pairs)
+            scores = reranker(pairs).tolist()
 
-        self.assertEqual(scores.shape, (3,))
-        self.assertTrue(torch.isfinite(scores).all().item())
-        self.assertAlmostEqual(scores[0].item(), 0.5)
-        self.assertGreater(scores[1].item(), scores[0].item())
-        self.assertLess(scores[2].item(), scores[0].item())
+        self.assertEqual(len(scores), 3)
+        self.assertTrue(all(math.isfinite(score) for score in scores))
+        self.assertAlmostEqual(scores[0], 0.5)
+        self.assertGreater(scores[1], scores[0])
+        self.assertLess(scores[2], scores[0])
         self.assertEqual(tokenizer.received_pairs, pairs)
         self.assertTrue(tokenizer.options["truncation"])
         self.assertEqual(tokenizer.options["max_length"], 512)
@@ -67,14 +66,15 @@ class CrossEncoderTests(unittest.TestCase):
         with (
             patch(
                 "rag.rerank.cross_encoder.load_cross_encoder_model",
-                return_value=(tokenizer, FakeEmptySequenceModel()),
+                return_value=(tokenizer, FakeSequenceModel()),
             ),
             patch("rag.rerank.cross_encoder.torch.cuda.is_available", return_value=False),
         ):
             reranker = CrossEncoder(SimpleNamespace(model_name="test-reranker"), device="cpu")
-            scores = reranker([])
+            scores = reranker([]).tolist()
 
-        self.assertEqual(scores.numel(), 0)
+        self.assertEqual(scores, [])
+        self.assertIsNone(tokenizer.received_pairs)
 
 
 class PromptTemplateTests(unittest.TestCase):

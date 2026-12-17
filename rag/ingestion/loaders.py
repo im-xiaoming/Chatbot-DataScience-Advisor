@@ -180,7 +180,7 @@ class Splitter:
             def _generate_id(doc_id, index: int) -> str:
                 return doc_id + '+' + str(index).zfill(15)
 
-            documents: dict[str, list[str]] = {}
+            documents: dict[str, list[Document]] = {}
             for doc in docs:
                 documents.setdefault(doc.metadata['doc_id'], []).extend(self._recursive_character_splitter([doc]))
                 
@@ -259,6 +259,7 @@ class Splitter:
 
         chunks: list[Document] = []
         docs: list[Document] = []
+        chunks: list[Document] = []
         for file, text, doc_id, _ in sources:
             if file in skipped:
                 logger.info(
@@ -277,7 +278,7 @@ class Splitter:
             chunks.extend(file_chunks)
         logger.info(
             "Processed %d documents, skipped %d duplicates.",
-            len(sources) - len(skipped),
+            len(docs),
             len(skipped),
         )
         return docs, chunks
