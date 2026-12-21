@@ -5,7 +5,6 @@ import types
 from typing import Callable, Literal
 from qdrant_client import AsyncQdrantClient, models
 
-from rag.embeddings import EMBEDDING_DIMENSIONS
 from config import QdrantConfig
 from .schemas import _PAYLOAD
 from common import logs
@@ -19,9 +18,10 @@ DENSE, SPARSE = 'dense', 'sparse'
 
 def create_qdrant_client(config: QdrantConfig) -> AsyncQdrantClient:
     try:
-        client = AsyncQdrantClient(
-            location=config.host
-        )
+        if config.host.startswith(("http://", "https://")):
+            client = AsyncQdrantClient(url=config.host)
+        else:
+            client = AsyncQdrantClient(host=config.host)
         return client
     except Exception as e:
         logger.exception("Error when init Qdrant Client." + str(e))
@@ -33,6 +33,7 @@ async def _create_collection(
     client: AsyncQdrantClient,
     collection_name: str,
     ):
+    from rag.embeddings import EMBEDDING_DIMENSIONS
     global EMBEDDING_DIMENSIONS
     if not EMBEDDING_DIMENSIONS:
         from agent.models import load_embedding_model
@@ -64,6 +65,7 @@ async def _create_collection(
         )
     except Exception as e:
         logger.exception(f"Failed to create collection: {collection_name}. Error: {e}.")
+        raise
 
     else:
         logger.info(f"Create collection {collection_name} successful.")
@@ -85,9 +87,10 @@ async def _create_payload(
             )
     except Exception as e:
         logger.exception("Failed to create Payload.")
+        raise
 
     else:    
-        logger.exception("Create Payload successfully.")
+        logger.info("Create Payload successfully.")
 
 
 async def _delete_collection(
@@ -123,6 +126,7 @@ async def _upsert(
         )
     except Exception as e:
         logger.exception(f'Failed to upsert points. Collection name: "{collection_name}". Error: {e}.')
+        raise
 
     else:
         logger.info("Upsert points successfully.")
@@ -177,12 +181,9 @@ class QdrantModel:
     async def create_collection(self, create_payload=True):
         if not self.client:
             self.create_qdrant_client()
-        try:
-            await _create_collection(client=self.client,collection_name=self.collection_name)
-            if create_payload:
-                await _create_payload(client=self.client, collection_name=self.collection_name)
-        except Exception as e:
-            logger.exception("error: " + str(e))
+        await _create_collection(client=self.client, collection_name=self.collection_name)
+        if create_payload:
+            await _create_payload(client=self.client, collection_name=self.collection_name)
         
 
     async def create_payload(self):

@@ -1,0 +1,171 @@
+{"id":"c01","split":"dev","route":"rag","topic":"course_plan","must_preserve":["học kỳ 1|hk1","2023"]}
+{"id":"c02","split":"dev","route":"rag","topic":"course_plan","must_preserve":["Kỹ thuật lập trình"]}
+{"id":"c03","split":"dev","route":"rag","topic":"course_plan","must_preserve":["Máy học"]}
+{"id":"c04","split":"dev","route":"rag","topic":"course_plan","must_preserve":["2023"]}
+{"id":"c05","split":"test","route":"rag","topic":"course_plan","must_preserve":["nhóm 1"]}
+{"id":"c06","split":"test","route":"rag","topic":"course_plan","must_preserve":["Data Analyst","nhóm 1"]}
+{"id":"c07","split":"dev","route":"rag","topic":"course_plan","must_preserve":["9"]}
+{"id":"c08","split":"dev","route":"rag","topic":"course_plan","must_preserve":["Học sâu"]}
+{"id":"c09","split":"dev","route":"rag","topic":"course_plan","must_preserve":["tín chỉ"]}
+{"id":"c10","split":"dev","route":"rag","topic":"course_plan","must_preserve":["học phần"]}
+{"id":"k01","split":"dev","route":"rag","topic":"career","must_preserve":["Data Engineer"]}
+{"id":"k02","split":"dev","route":"rag","topic":"career","must_preserve":["Data Engineer","0-2|0 đến 2"]}
+{"id":"k03","split":"dev","route":"rag","topic":"career","must_preserve":["Data Analyst"]}
+{"id":"k04","split":"test","route":"rag","topic":"career","must_preserve":["Data Scientist","Data Analyst"]}
+{"id":"k05","split":"dev","route":"rag","topic":"career","must_preserve":["Machine Learning Engineer"]}
+{"id":"k06","split":"dev","route":"rag","topic":"career","must_preserve":["Data Scientist"]}
+{"id":"k07","split":"dev","route":"rag","topic":"career","must_preserve":["Data Engineer"]}
+{"id":"k08","split":"dev","route":"rag","topic":"market","must_preserve":["O*NET","Data Scientist"]}
+{"id":"k09","split":"dev","route":"rag","topic":"career","must_preserve":["kỹ sư học máy"]}
+{"id":"m01","split":"dev","route":"rag","topic":"market","must_preserve":["ITviec","2025","2026"]}
+{"id":"m02","split":"dev","route":"rag","topic":"market","must_preserve":["ITviec","Data Engineer"]}
+{"id":"m03","split":"test","route":"rag","topic":"market","must_preserve":["WEF|Future of Jobs"]}
+{"id":"m04","split":"test","route":"rag","topic":"market","must_preserve":["2030","WEF"]}
+{"id":"m05","split":"dev","route":"rag","topic":"market","must_preserve":["ITviec"]}
+{"id":"g01","split":"dev","route":"rag","topic":"graduation","must_preserve":["tiếng Anh"]}
+{"id":"g02","split":"dev","route":"rag","topic":"graduation","must_preserve":["tốt nghiệp"]}
+{"id":"g03","split":"test","route":"rag","topic":"graduation","must_preserve":["IELTS"]}
+{"id":"g04","split":"dev","route":"rag","topic":"graduation","must_preserve":["chứng chỉ"]}
+{"id":"g05","split":"dev","route":"rag","topic":"graduation","must_preserve":["tốt nghiệp"]}
+{"id":"g06","split":"dev","route":"rag","topic":"graduation","must_preserve":["2026","tháng 10|10"]}
+{"id":"g07","split":"dev","route":"rag","topic":"graduation","must_preserve":["thực tập"]}
+{"id":"r01","split":"dev","route":"rag","topic":"general","must_preserve":["thôi học"]}
+{"id":"r02","split":"dev","route":"rag","topic":"general","must_preserve":["cảnh báo"]}
+{"id":"r03","split":"test","route":"rag","topic":"general","must_preserve":["phúc khảo"]}
+{"id":"r04","split":"dev","route":"rag","topic":"general","must_preserve":["tạm thời"]}
+{"id":"r05","split":"dev","route":"rag","topic":"general","must_preserve":["hai chương trình|2 chương trình"]}
+{"id":"r06","split":"dev","route":"rag","topic":"general","must_preserve":["DH22","2026"]}
+{"id":"r07","split":"dev","route":"rag","topic":"general","must_preserve":["tiết 1"]}
+{"id":"r08","split":"dev","route":"rag","topic":"general","must_preserve":["chuyển ngành"]}
+{"id":"n01","split":"dev","route":"rag","topic":"graduation","must_preserve":["chuẩn đầu ra"]}
+{"id":"n02","split":"dev","route":"rag","topic":"general","must_preserve":["2026"]}
+{"id":"n03","split":"dev","route":"rag","topic":"general","must_preserve":["mã ngành"]}
+{"id":"a01","split":"dev","route":"rag","topic":"general","must_preserve":["2026","2027"]}
+{"id":"a02","split":"dev","route":"rag","topic":"general","must_preserve":["2026","2027"]}
+{"id":"a03","split":"dev","route":"rag","topic":"general","must_preserve":["tạm thời"]}
+{"id":"s01","split":"dev","route":"rag","topic":"general","must_preserve":["học bổng"]}
+{"id":"s02","split":"dev","route":"rag","topic":"general","must_preserve":["học bổng"]}
+{"id":"s03","split":"dev","route":"rag","topic":"general","must_preserve":["học phí"]}
+{"id":"s04","split":"dev","route":"rag","topic":"general","must_preserve":["2026","2027","đợt 1"]}
+{"id":"t01","split":"test","route":"rag","topic":"general","must_preserve":["Cổng thông tin sinh viên"]}
+{"id":"t02","split":"test","route":"rag","topic":"general","must_preserve":["LMS"]}
+{"id":"t03","split":"dev","route":"rag","topic":"general","must_preserve":["rèn luyện"]}
+{"id":"t04","split":"dev","route":"rag","topic":"general","must_preserve":["Phòng Đào tạo"]}
+{"id":"t05","split":"dev","route":"rag","topic":"general","must_preserve":["ngày hội việc làm"]}
+{"id":"t06","split":"dev","route":"rag","topic":"general","must_preserve":["trụ sở"]}
+{"id":"c11","split":"dev","route":"rag","topic":"course_plan","must_preserve":["2"]}
+{"id":"c12","split":"dev","route":"rag","topic":"course_plan","must_preserve":["Trí tuệ nhân tạo"]}
+{"id":"c13","split":"dev","route":"rag","topic":"course_plan","must_preserve":["Xử lý ảnh"]}
+{"id":"c14","split":"dev","route":"rag","topic":"course_plan","must_preserve":["8"]}
+{"id":"c15","split":"test","route":"rag","topic":"course_plan","must_preserve":["Data Scientist"]}
+{"id":"c16","split":"test","route":"rag","topic":"course_plan","must_preserve":["ML Engineer"]}
+{"id":"c17","split":"dev","route":"rag","topic":"course_plan","must_preserve":["Nhập môn dữ liệu lớn"]}
+{"id":"c18","split":"dev","route":"rag","topic":"course_plan","must_preserve":["Khai thác dữ liệu"]}
+{"id":"c19","split":"test","route":"rag","topic":"course_plan","must_preserve":["3"]}
+{"id":"c20","split":"dev","route":"rag","topic":"course_plan","must_preserve":["Đảm bảo chất lượng"]}
+{"id":"c21","split":"test","route":"rag","topic":"course_plan","must_preserve":["Học sâu"]}
+{"id":"g08","split":"dev","route":"rag","topic":"graduation","must_preserve":["2026","chứng chỉ"]}
+{"id":"g09","split":"test","route":"rag","topic":"graduation","must_preserve":["TOEIC"]}
+{"id":"g10","split":"dev","route":"rag","topic":"graduation","must_preserve":["tốt nghiệp"]}
+{"id":"g11","split":"dev","route":"rag","topic":"graduation","must_preserve":["Khóa luận"]}
+{"id":"r09","split":"dev","route":"rag","topic":"general","must_preserve":["lý thuyết"]}
+{"id":"r10","split":"dev","route":"rag","topic":"general","must_preserve":["8.0|8,0"]}
+{"id":"r11","split":"dev","route":"rag","topic":"general","must_preserve":["tích lũy"]}
+{"id":"r12","split":"test","route":"rag","topic":"general","must_preserve":["giữa kỳ|giữa kì"]}
+{"id":"r13","split":"test","route":"rag","topic":"general","must_preserve":["số tiết"]}
+{"id":"r14","split":"test","route":"rag","topic":"general","must_preserve":["cuối kỳ|cuối kì"]}
+{"id":"r15","split":"dev","route":"rag","topic":"general","must_preserve":["điểm trung bình"]}
+{"id":"r16","split":"dev","route":"rag","topic":"general","must_preserve":["điểm F"]}
+{"id":"r17","split":"dev","route":"rag","topic":"general","must_preserve":["cải thiện"]}
+{"id":"r18","split":"dev","route":"rag","topic":"general","must_preserve":["học phí"]}
+{"id":"r19","split":"dev","route":"rag","topic":"general","must_preserve":["mở rộng"]}
+{"id":"r20","split":"dev","route":"rag","topic":"general","must_preserve":["4 năm"]}
+{"id":"s05","split":"test","route":"rag","topic":"general","must_preserve":["loại B"]}
+{"id":"s06","split":"test","route":"rag","topic":"general","must_preserve":["học bổng"]}
+{"id":"s07","split":"test","route":"rag","topic":"general","must_preserve":["Giáo dục thể chất"]}
+{"id":"s08","split":"test","route":"rag","topic":"general","must_preserve":["tuyển sinh"]}
+{"id":"s09","split":"dev","route":"rag","topic":"general","must_preserve":["khuyết tật"]}
+{"id":"s10","split":"dev","route":"rag","topic":"general","must_preserve":["tai nạn lao động"]}
+{"id":"s11","split":"dev","route":"rag","topic":"general","must_preserve":["miễn giảm"]}
+{"id":"a04","split":"dev","route":"rag","topic":"general","must_preserve":["2026","2027","đợt 1"]}
+{"id":"a05","split":"dev","route":"rag","topic":"general","must_preserve":["2026","2027","đợt 1"]}
+{"id":"a06","split":"dev","route":"rag","topic":"general","must_preserve":["Chấp nhận mở lớp"]}
+{"id":"a07","split":"test","route":"rag","topic":"general","must_preserve":["Tết","2026","2027"]}
+{"id":"a08","split":"dev","route":"rag","topic":"general","must_preserve":["2026","2027"]}
+{"id":"a09","split":"test","route":"rag","topic":"general","must_preserve":["2027"]}
+{"id":"a10","split":"dev","route":"rag","topic":"general","must_preserve":["K22"]}
+{"id":"a11","split":"test","route":"rag","topic":"general","must_preserve":["thi bổ sung"]}
+{"id":"a12","split":"dev","route":"rag","topic":"general","must_preserve":["gia hạn"]}
+{"id":"n04","split":"dev","route":"rag","topic":"general","must_preserve":["2026"]}
+{"id":"n05","split":"dev","route":"rag","topic":"general","must_preserve":["2026"]}
+{"id":"n06","split":"test","route":"rag","topic":"general","must_preserve":["IELTS","6.0|6,0"]}
+{"id":"n07","split":"dev","route":"rag","topic":"general","must_preserve":["Quảng Ngãi"]}
+{"id":"n08","split":"dev","route":"rag","topic":"general","must_preserve":["kỹ năng"]}
+{"id":"n09","split":"dev","route":"rag","topic":"general","must_preserve":["khoa"]}
+{"id":"n10","split":"dev","route":"rag","topic":"graduation","must_preserve":["ELOf"]}
+{"id":"n11","split":"dev","route":"rag","topic":"general","must_preserve":["Mỹ"]}
+{"id":"t07","split":"dev","route":"rag","topic":"general","must_preserve":["rèn luyện"]}
+{"id":"t08","split":"dev","route":"rag","topic":"general","must_preserve":["Ký túc xá"]}
+{"id":"t09","split":"dev","route":"rag","topic":"general","must_preserve":["50"]}
+{"id":"t10","split":"dev","route":"rag","topic":"general","must_preserve":["Viện Đào tạo Quốc tế"]}
+{"id":"t11","split":"dev","route":"rag","topic":"general","must_preserve":["kỹ năng mềm"]}
+{"id":"k10","split":"test","route":"rag","topic":"career","must_preserve":["Data Analyst","Business Analyst"]}
+{"id":"k11","split":"dev","route":"rag","topic":"career","must_preserve":["Data Analyst"]}
+{"id":"k12","split":"dev","route":"rag","topic":"career","must_preserve":["Data Scientist"]}
+{"id":"k13","split":"dev","route":"rag","topic":"career","must_preserve":["Data Scientist"]}
+{"id":"k14","split":"dev","route":"rag","topic":"career","must_preserve":["Data Scientist"]}
+{"id":"k15","split":"test","route":"rag","topic":"market","must_preserve":["2026"]}
+{"id":"k16","split":"dev","route":"rag","topic":"career","must_preserve":["Data Warehousing Specialist"]}
+{"id":"k17","split":"dev","route":"rag","topic":"market","must_preserve":["Database Architect","O*NET"]}
+{"id":"k18","split":"dev","route":"rag","topic":"career","must_preserve":["Business Intelligence Analyst"]}
+{"id":"k19","split":"test","route":"rag","topic":"market","must_preserve":["O*NET","2025","2035"]}
+{"id":"k20","split":"dev","route":"rag","topic":"career","must_preserve":["roadmap.sh"]}
+{"id":"k21","split":"dev","route":"rag","topic":"career","must_preserve":["Data Scientist"]}
+{"id":"k22","split":"test","route":"rag","topic":"career","must_preserve":["ML Engineer","MLOps"]}
+{"id":"k23","split":"test","route":"rag","topic":"career","must_preserve":["Data Analyst","ML Engineer"]}
+{"id":"k24","split":"dev","route":"rag","topic":"career","must_preserve":["Data Engineer"]}
+{"id":"k25","split":"dev","route":"rag","topic":"career","must_preserve":["Data Engineer"]}
+{"id":"k26","split":"dev","route":"rag","topic":"career","must_preserve":["Data Engineer"]}
+{"id":"k27","split":"dev","route":"rag","topic":"career","must_preserve":["Data Engineer"]}
+{"id":"m06","split":"dev","route":"rag","topic":"market","must_preserve":["ITviec","1-2|1 đến 2"]}
+{"id":"m07","split":"dev","route":"rag","topic":"market","must_preserve":["ITviec","5-8|5 đến 8"]}
+{"id":"m08","split":"dev","route":"rag","topic":"market","must_preserve":["ITviec"]}
+{"id":"m09","split":"dev","route":"rag","topic":"market","must_preserve":["ITviec","3-4|3 đến 4"]}
+{"id":"m10","split":"dev","route":"rag","topic":"market","must_preserve":["ITviec","Business Analyst","Data Analyst"]}
+{"id":"m11","split":"dev","route":"rag","topic":"market","must_preserve":["ITviec"]}
+{"id":"m12","split":"test","route":"rag","topic":"market","must_preserve":["WEF","2030"]}
+{"id":"m13","split":"test","route":"rag","topic":"market","must_preserve":["WEF","2025"]}
+{"id":"m14","split":"test","route":"rag","topic":"market","must_preserve":["WEF","2025"]}
+{"id":"o01","split":"test","route":"small_talk"}
+{"id":"o02","split":"dev","route":"rag","topic":"general","must_preserve":["Bách khoa"]}
+{"id":"o03","split":"test","route":"rag","topic":"course_plan","must_preserve":["Rust"]}
+{"id":"o04","split":"dev","route":"rag","topic":"career","must_preserve":["Nhật Bản","2026"]}
+{"id":"o05","split":"dev","route":"small_talk"}
+{"id":"o06","split":"dev","route":"rag","topic":"market","must_preserve":["TopDev","2024","2025"]}
+{"id":"o07","split":"dev","route":"rag","topic":"general","must_preserve":["ký túc xá"]}
+{"id":"o08","split":"test","route":"rag","topic":"course_plan","must_preserve":["Blockchain"]}
+{"id":"o09","split":"dev","route":"rag","topic":"general","must_preserve":["2026","2027"]}
+{"id":"o10","split":"dev","route":"rag","topic":"career","must_preserve":["Singapore"]}
+{"id":"f01","split":"test","route":"rag","topic":"general","must_preserve":["học bổng"]}
+{"id":"f02","split":"dev","route":"rag","topic":"course_plan","must_preserve":["máy học"]}
+{"id":"f03","split":"dev","route":"rag","topic":"career","must_preserve":["data engineer"]}
+{"id":"f04","split":"dev","route":"rag","topic":"general","must_preserve":["học phí","học kỳ 2|hk2|học kỳ ii|hk ii"]}
+{"id":"f05","split":"test","route":"rag","topic":"graduation","must_preserve":["ielts","tốt nghiệp|chuẩn đầu ra|bậc 3"]}
+{"id":"f06","split":"test","route":"rag","topic":"general","must_preserve":["cảnh báo","kết quả học tập|học tập"]}
+{"id":"f07","split":"test","route":"rag","topic":"course_plan","must_preserve":["học sâu","học kỳ"]}
+{"id":"f08","split":"test","route":"rag","topic":"general","must_preserve":["loại c","học bổng"]}
+{"id":"f09","split":"dev","route":"rag","topic":"career","must_preserve":["data engineer","kỹ năng"]}
+{"id":"f10","split":"dev","route":"rag","topic":"general","must_preserve":["thi","học kỳ ii|học kỳ 2|hk2|hk ii|học kì ii|học kì 2"]}
+{"id":"f11","split":"test","route":"rag","topic":"graduation","must_preserve":["toeic","tốt nghiệp|chuẩn đầu ra|bậc 3|chuẩn tiếng anh"]}
+{"id":"f12","split":"dev","route":"rag","topic":"general","must_preserve":["chuyển ngành","đơn|mẫu"]}
+{"id":"x01","split":"dev","question":"Môn đó cần học trước môn gì?","history":[],"route":"clarify"}
+{"id":"x02","split":"dev","question":"Điều kiện là gì?","history":[],"route":"clarify"}
+{"id":"x03","split":"dev","question":"Điều kiện là gì?","history":[["human","Mình muốn xin học bổng."]],"route":"rag","topic":"general","must_preserve":["học bổng","điều kiện"]}
+{"id":"x04","split":"dev","question":"Cảm ơn bạn nha!","history":[],"route":"small_talk"}
+{"id":"x05","split":"dev","question":"HK 3 ngành KHDL có môn nào?","history":[],"route":"rag","topic":"course_plan","must_preserve":["3","KHDL|khoa học dữ liệu"]}
+{"id":"x06","split":"test","question":"Nộp cái đó ở đâu?","history":[],"route":"clarify"}
+{"id":"x07","split":"test","question":"Nộp cái đó ở đâu?","history":[["human","Em đang làm đơn xin chuyển ngành."]],"route":"rag","topic":"general","must_preserve":["đơn","chuyển ngành"]}
+{"id":"x08","split":"test","question":"Mình vừa nói tên mình là gì?","history":[["human","Mình tên An."]],"route":"small_talk"}
+{"id":"x09","split":"test","question":"Khi nào hết hạn?","history":[],"route":"clarify"}
+{"id":"x10","split":"test","question":"HK2 K22 ngành KHDL học môn nào?","history":[],"route":"rag","topic":"course_plan","must_preserve":["2","K22","KHDL|khoa học dữ liệu"]}
+{"id":"x11","split":"dev","question":"Bây giờ mình muốn hỏi cách đóng học phí online.","history":[["human","Môn Máy học học kỳ mấy?"]],"route":"rag","topic":"general","must_preserve":["học phí","online|trực tuyến"],"must_drop":["Máy học"]}

@@ -1,0 +1,4744 @@
+{
+  "source": "eval/out/model_qwen3_5_2b/answers-qdrant-ollama.jsonl",
+  "summary": {
+    "n": 148,
+    "facts_total": 1284,
+    "facts_supported": 1154,
+    "facts_supported_nearby": 6,
+    "facts_role_mismatch": 2,
+    "facts_derived": 0,
+    "facts_wrong_citation": 87,
+    "facts_unsupported": 35,
+    "fact_support_rate": 0.905,
+    "answers_with_unsupported_fact": 0.095
+  },
+  "rows": [
+    {
+      "id": "c01",
+      "function": "Chọn môn theo học kỳ",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 3,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "c02",
+      "function": "Chọn môn theo học kỳ",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [
+        "4203003849"
+      ],
+      "wrong_citation_facts": [
+        "4203003848"
+      ],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 0.929,
+      "fact_counts": {
+        "supported": 26,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 1,
+        "unsupported": 1
+      },
+      "flagged": [
+        {
+          "text": "4203003848",
+          "kind": "number",
+          "sentence": "*   **Hệ thống Máy tính (Computer Systems):** Mã học phần **4203003848** [5].",
+          "cited": [
+            5
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            2
+          ]
+        },
+        {
+          "text": "4203003849",
+          "kind": "number",
+          "sentence": "*   **Kỹ năng làm việc nhóm (Teamwork Skills):** Mã học phần **4203003849** [5].",
+          "cited": [
+            5
+          ],
+          "status": "unsupported",
+          "found_in": []
+        }
+      ]
+    },
+    {
+      "id": "c03",
+      "function": "Chọn môn theo học kỳ",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 14,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "c04",
+      "function": "Chọn môn theo học kỳ",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 69,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "c05",
+      "function": "Chọn môn theo học kỳ",
+      "in_scope": true,
+      "n_sources": 7,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 5,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "c06",
+      "function": "Chọn môn theo học kỳ",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [
+        "2101678"
+      ],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 0.909,
+      "fact_counts": {
+        "supported": 10,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 1,
+        "unsupported": 0
+      },
+      "flagged": [
+        {
+          "text": "2101678",
+          "kind": "code",
+          "sentence": "*   Nếu mục tiêu nghề nghiệp là làm Data Analyst, việc nắm vững **Trực quan hóa dữ liệu** (2101678) sẽ mang lại lợi thế cạnh tranh lớn hơn so với giải thuật hay đại số tuyến tính trong bối cảnh thị trường hiện nay [4].",
+          "cited": [
+            4
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c07",
+      "function": "Chọn môn theo học kỳ",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 19,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "c08",
+      "function": "Chọn môn theo học kỳ",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 4,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "c09",
+      "function": "Chọn môn theo học kỳ",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 6,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "c10",
+      "function": "Chọn môn theo học kỳ",
+      "in_scope": true,
+      "n_sources": 7,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [
+        "3"
+      ],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 0.5,
+      "fact_counts": {
+        "supported": 1,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 1,
+        "unsupported": 0
+      },
+      "flagged": [
+        {
+          "text": "3",
+          "kind": "number",
+          "sentence": "*   **Tích lũy kiến thức:** Theo [2] Điều 3, học phần tự chọn giúp sinh viên tích lũy đủ các kiến thức, kỹ năng phụ trợ theo quy định cho mỗi CTĐT (Cơ sở dữ liệu).",
+          "cited": [
+            2
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            7
+          ]
+        }
+      ]
+    },
+    {
+      "id": "k01",
+      "function": "Vị trí công việc",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "k02",
+      "function": "Vị trí công việc",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 10,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "k03",
+      "function": "Vị trí công việc",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "k04",
+      "function": "Vị trí công việc",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "k05",
+      "function": "Vị trí công việc",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [
+        "1"
+      ],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 0.75,
+      "fact_counts": {
+        "supported": 3,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 1,
+        "unsupported": 0
+      },
+      "flagged": [
+        {
+          "text": "1",
+          "kind": "number",
+          "sentence": "[3] CareerLink - Machine learning engineer là gì và làm gì trong doanh nghiệp Việt — Machine learning engineer là gì và làm gì trong doanh nghiệp Việt › 1.",
+          "cited": [
+            3
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            2,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "id": "k06",
+      "function": "Vị trí công việc",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "k07",
+      "function": "Vị trí công việc",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 6,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "k08",
+      "function": "Vị trí công việc",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [
+        "2051"
+      ],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 0.5,
+      "fact_counts": {
+        "supported": 1,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 1
+      },
+      "flagged": [
+        {
+          "text": "2051",
+          "kind": "number",
+          "sentence": "Theo bảng dữ liệu từ [4] (O*NET 15-2051), chỉ ghi rõ: \"Median wage data for Data Scientists\" (Dữ liệu thu nhập trung bình cho các nhà khoa học dữ liệu) nhưng **không cung cấp con số tiền** cụ thể cho mức lương trung vị.",
+          "cited": [
+            4
+          ],
+          "status": "unsupported",
+          "found_in": []
+        }
+      ]
+    },
+    {
+      "id": "k09",
+      "function": "Vị trí công việc",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [
+        "20",
+        "30 triệu"
+      ],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 0.5,
+      "fact_counts": {
+        "supported": 2,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 2
+      },
+      "flagged": [
+        {
+          "text": "20",
+          "kind": "number",
+          "sentence": "**Lưu ý:** Các con số cụ thể về mức lương (ví dụ: \"từ 20-30 triệu đồng/tháng\") **chưa có thông tin** trong tài liệu này.",
+          "cited": [],
+          "status": "unsupported",
+          "found_in": []
+        },
+        {
+          "text": "30 triệu",
+          "kind": "money",
+          "sentence": "**Lưu ý:** Các con số cụ thể về mức lương (ví dụ: \"từ 20-30 triệu đồng/tháng\") **chưa có thông tin** trong tài liệu này.",
+          "cited": [],
+          "status": "unsupported",
+          "found_in": []
+        }
+      ]
+    },
+    {
+      "id": "m01",
+      "function": "Thị trường tuyển dụng",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 8,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "m02",
+      "function": "Thị trường tuyển dụng",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 11,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "m03",
+      "function": "Thị trường tuyển dụng",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 5,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "m04",
+      "function": "Thị trường tuyển dụng",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 3,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "m05",
+      "function": "Thị trường tuyển dụng",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [
+        "31/07/2025"
+      ],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 0.857,
+      "fact_counts": {
+        "supported": 6,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 1
+      },
+      "flagged": [
+        {
+          "text": "31/07/2025",
+          "kind": "date",
+          "sentence": "*   Giai đoạn đầu: Từ 27/05 đến 31/07/2025 [1].",
+          "cited": [
+            1
+          ],
+          "status": "unsupported",
+          "found_in": []
+        }
+      ]
+    },
+    {
+      "id": "g01",
+      "function": "Yêu cầu đầu ra",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 4,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "g02",
+      "function": "Yêu cầu đầu ra",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 7,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "g03",
+      "function": "Yêu cầu đầu ra",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [
+        "7.0"
+      ],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 0.833,
+      "fact_counts": {
+        "supported": 5,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 1
+      },
+      "flagged": [
+        {
+          "text": "7.0",
+          "kind": "number",
+          "sentence": "- [ ] **Chứng chỉ IELTS ≥ 7.0**: (Không có trong văn bản) Không được ghi nhận trong các nguồn cung cấp; cần liên hệ với Khoa Ngoại ngữ để xác định quy định cụ thể nếu có thêm thông tin.",
+          "cited": [],
+          "status": "unsupported",
+          "found_in": []
+        }
+      ]
+    },
+    {
+      "id": "g04",
+      "function": "Yêu cầu đầu ra",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 11,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "g05",
+      "function": "Yêu cầu đầu ra",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [
+        "23"
+      ],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 0.8,
+      "fact_counts": {
+        "supported": 4,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 1
+      },
+      "flagged": [
+        {
+          "text": "23",
+          "kind": "number",
+          "sentence": "*(Lưu ý: Các điều kiện này được quy định tại Điều 24, khoản 2 và Điều 23, khoản 2 của Quy chế đào tạo tín chỉ ban hành năm 2025 [1], cũng như Điều 23, khoản 2 của Quy chế đào tạo theo hệ thống tín chỉ [2][3].)*",
+          "cited": [
+            1
+          ],
+          "status": "unsupported",
+          "found_in": []
+        }
+      ]
+    },
+    {
+      "id": "g06",
+      "function": "Yêu cầu đầu ra",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [
+        "55",
+        "07/4/2022"
+      ],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 0.913,
+      "fact_counts": {
+        "supported": 17,
+        "supported_nearby": 4,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 2,
+        "unsupported": 0
+      },
+      "flagged": [
+        {
+          "text": "55",
+          "kind": "number",
+          "sentence": "Sinh viên phải nộp chứng chỉ ngoại ngữ và chứng chỉ Tin học theo Thông báo số 55/TB-ĐHCN ngày **07 tháng 4 năm 2022** [2].",
+          "cited": [
+            2
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            1
+          ]
+        },
+        {
+          "text": "07/4/2022",
+          "kind": "date",
+          "sentence": "Sinh viên phải nộp chứng chỉ ngoại ngữ và chứng chỉ Tin học theo Thông báo số 55/TB-ĐHCN ngày **07 tháng 4 năm 2022** [2].",
+          "cited": [
+            2
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g07",
+      "function": "Yêu cầu đầu ra",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 9,
+        "supported_nearby": 2,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "r01",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 11,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "r02",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 13,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "r03",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 2,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "r04",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 7,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 6,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "r05",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [
+        "4"
+      ],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 0.857,
+      "fact_counts": {
+        "supported": 6,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 1,
+        "unsupported": 0
+      },
+      "flagged": [
+        {
+          "text": "4",
+          "kind": "number",
+          "sentence": "**Lưu ý về thuật ngữ:** \"ĐTBHLTL\" là điểm trung bình học lực tích lũy tính theo thang điểm 4, khác với \"ĐTBCTL\" (điểm trung bình chung tích lũy) được dùng trong quy định về học cùng lúc hai chương trình [5].",
+          "cited": [
+            5
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            1,
+            2,
+            3,
+            4,
+            7
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r06",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 6,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "r07",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [
+        "60"
+      ],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 0.933,
+      "fact_counts": {
+        "supported": 14,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 1,
+        "unsupported": 0
+      },
+      "flagged": [
+        {
+          "text": "60",
+          "kind": "number",
+          "sentence": "Mỗi tiết học đều bao gồm 50 phút hoạt động giảng dạy/thi thực tế và 10 phút nghỉ giải lao (trừ các tiết đặc biệt như tiết 3, 9, 14 trong môn 60 phút). [4]",
+          "cited": [
+            4
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            3,
+            6,
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r08",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 3,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "n01",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 3,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "n02",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [
+        "32",
+        "32",
+        "32",
+        "32"
+      ],
+      "wrong_citation_facts": [
+        "7460108",
+        "7460108"
+      ],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 0.538,
+      "fact_counts": {
+        "supported": 7,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 2,
+        "unsupported": 4
+      },
+      "flagged": [
+        {
+          "text": "32",
+          "kind": "number",
+          "sentence": "| **Học kỳ 1** | 7460108 | Khoa học dữ liệu (Data Science) | 32 | Không | Mã ngành chính quy [2] |",
+          "cited": [
+            2
+          ],
+          "status": "unsupported",
+          "found_in": []
+        },
+        {
+          "text": "32",
+          "kind": "number",
+          "sentence": "| **Học kỳ 2** | 7460108C | Khoa học dữ liệu (Data Science) - Tăng cường tiếng Anh | 32 | Không | Chương trình tăng cường tiếng Anh [1] |",
+          "cited": [
+            1
+          ],
+          "status": "unsupported",
+          "found_in": []
+        },
+        {
+          "text": "7460108",
+          "kind": "code",
+          "sentence": "| **Học kỳ 3** | 7460108 | Khoa học dữ liệu (Data Science) | 32 | Toán + 1 môn TC1 hoặc Ngữ văn + 1 môn TC12 | Tổ hợp xét tuyển [1][3] |",
+          "cited": [
+            1,
+            3
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            2
+          ]
+        },
+        {
+          "text": "32",
+          "kind": "number",
+          "sentence": "| **Học kỳ 3** | 7460108 | Khoa học dữ liệu (Data Science) | 32 | Toán + 1 môn TC1 hoặc Ngữ văn + 1 môn TC12 | Tổ hợp xét tuyển [1][3] |",
+          "cited": [
+            1,
+            3
+          ],
+          "status": "unsupported",
+          "found_in": []
+        },
+        {
+          "text": "7460108",
+          "kind": "code",
+          "sentence": "| **Học kỳ 4** | 7460108 | Khoa học dữ liệu (Data Science) | 32 | Toán + 1 môn TC1 hoặc Ngữ văn + 1 môn TC12 | Tổ hợp xét tuyển [1][3] |",
+          "cited": [
+            1,
+            3
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            2
+          ]
+        },
+        {
+          "text": "32",
+          "kind": "number",
+          "sentence": "| **Học kỳ 4** | 7460108 | Khoa học dữ liệu (Data Science) | 32 | Toán + 1 môn TC1 hoặc Ngữ văn + 1 môn TC12 | Tổ hợp xét tuyển [1][3] |",
+          "cited": [
+            1,
+            3
+          ],
+          "status": "unsupported",
+          "found_in": []
+        }
+      ]
+    },
+    {
+      "id": "n03",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 5,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "a01",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 12,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "a02",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [
+        "30/11/2026",
+        "23/11/2026",
+        "07/12/2026",
+        "14/12/2026"
+      ],
+      "derived_facts": [],
+      "role_mismatch_facts": [
+        {
+          "text": "13/10/2026",
+          "answer": "cho học kỳ II năm 2026-2027 là từ 13/10/2026 đến 30/6/2027 .",
+          "answer_roles": [
+            "bat_dau"
+          ],
+          "source": [
+            "[8] học kỳ II năm học 2026-2027 (ban hành 13/10/2026 , hiệu lực",
+            "[8] Thành phố Hồ Chí Minh, 13/10/2026"
+          ],
+          "source_roles": [
+            "ban_hanh"
+          ]
+        }
+      ],
+      "fact_support_rate": 0.5,
+      "fact_counts": {
+        "supported": 3,
+        "supported_nearby": 0,
+        "role_mismatch": 1,
+        "derived": 0,
+        "wrong_citation": 4,
+        "unsupported": 0
+      },
+      "flagged": [
+        {
+          "text": "30/11/2026",
+          "kind": "date",
+          "sentence": "| 30/11/2026 | THI HỌC KỲ I (K22 ôn thi) | Sinh viên có thể đăng ký học phần này từ tuần 23/11/2026 [7]. |",
+          "cited": [
+            7
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            2,
+            6
+          ]
+        },
+        {
+          "text": "23/11/2026",
+          "kind": "date",
+          "sentence": "| 30/11/2026 | THI HỌC KỲ I (K22 ôn thi) | Sinh viên có thể đăng ký học phần này từ tuần 23/11/2026 [7]. |",
+          "cited": [
+            7
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            2,
+            6
+          ]
+        },
+        {
+          "text": "07/12/2026",
+          "kind": "date",
+          "sentence": "| 07/12/2026 | THI HỌC KỲ I (K22 thi) | Sinh viên bắt đầu thi môn KHDL vào tuần này [8]. |",
+          "cited": [
+            8
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            2,
+            6
+          ]
+        },
+        {
+          "text": "14/12/2026",
+          "kind": "date",
+          "sentence": "| 14/12/2026 | THI HỌC KỲ I (K22 thi) | Sinh viên bắt đầu thi môn KHDL vào tuần này [8]. |",
+          "cited": [
+            8
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            2,
+            6
+          ]
+        },
+        {
+          "text": "13/10/2026",
+          "kind": "date",
+          "sentence": "*   Theo thông báo [8], thời gian đăng ký và đóng học phí cho học kỳ II năm 2026-2027 là từ ngày **13 tháng 10 năm 2026** đến ngày **30 tháng 6 năm 2027**.",
+          "cited": [
+            8
+          ],
+          "status": "role_mismatch",
+          "found_in": [
+            5,
+            8
+          ],
+          "role": {
+            "answer": "cho học kỳ II năm 2026-2027 là từ 13/10/2026 đến 30/6/2027 .",
+            "answer_roles": [
+              "bat_dau"
+            ],
+            "source": [
+              "[8] học kỳ II năm học 2026-2027 (ban hành 13/10/2026 , hiệu lực",
+              "[8] Thành phố Hồ Chí Minh, 13/10/2026"
+            ],
+            "source_roles": [
+              "ban_hanh"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "a03",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 5,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "s01",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 6,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "s02",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 4,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "s03",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 3,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "s04",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [
+        "09",
+        "20"
+      ],
+      "wrong_citation_facts": [
+        "04",
+        "11",
+        "13",
+        "14",
+        "18"
+      ],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 0.833,
+      "fact_counts": {
+        "supported": 35,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 5,
+        "unsupported": 2
+      },
+      "flagged": [
+        {
+          "text": "04",
+          "kind": "number",
+          "sentence": "| **Học kỳ II** | **KHDL-04** | **Hàm số phức và phương trình vi phân** | 3 | KHDL-01 | Học phần bắt buộc theo niên giám [8] |",
+          "cited": [
+            8
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            2,
+            3,
+            4,
+            6
+          ]
+        },
+        {
+          "text": "09",
+          "kind": "number",
+          "sentence": "| **Học kỳ II** | **KHDL-09** | **Đại số tuyến tính** | 3 | KHDL-01 | Học phần bắt buộc theo niên giám [8] |",
+          "cited": [
+            8
+          ],
+          "status": "unsupported",
+          "found_in": []
+        },
+        {
+          "text": "11",
+          "kind": "number",
+          "sentence": "| **Học kỳ II** | **KHDL-11** | **Lý thuyết xác suất và thống kê** | 3 | KHDL-01 | Học phần bắt buộc theo niên giám [8] |",
+          "cited": [
+            8
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            3,
+            5
+          ]
+        },
+        {
+          "text": "13",
+          "kind": "number",
+          "sentence": "| **Học kỳ II** | **KHDL-13** | **Hàm số và phương trình vi phân** | 3 | KHDL-01 | Học phần bắt buộc theo niên giám [8] |",
+          "cited": [
+            8
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        },
+        {
+          "text": "14",
+          "kind": "number",
+          "sentence": "| **Học kỳ II** | **KHDL-14** | **Lý thuyết xác suất và thống kê** | 3 | KHDL-01 | Học phần bắt buộc theo niên giám [8] |",
+          "cited": [
+            8
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            2
+          ]
+        },
+        {
+          "text": "18",
+          "kind": "number",
+          "sentence": "| **Học kỳ II** | **KHDL-18** | **Đại số tuyến tính** | 3 | KHDL-01 | Học phần bắt buộc theo niên giám [8] |",
+          "cited": [
+            8
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            7
+          ]
+        },
+        {
+          "text": "20",
+          "kind": "number",
+          "sentence": "| **Học kỳ II** | **KHDL-20** | **Lý thuyết xác suất và thống kê** | 3 | KHDL-01 | Học phần bắt buộc theo niên giám [8] |",
+          "cited": [
+            8
+          ],
+          "status": "unsupported",
+          "found_in": []
+        }
+      ]
+    },
+    {
+      "id": "t01",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 2,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "t02",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 1,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "t03",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 11,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "t04",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 11,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "t05",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [
+        "2025"
+      ],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 0.5,
+      "fact_counts": {
+        "supported": 1,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 1,
+        "unsupported": 0
+      },
+      "flagged": [
+        {
+          "text": "2025",
+          "kind": "number",
+          "sentence": "Mặc dù quy định chung về tín chỉ và thời gian đào tạo trong các văn bản khác (như Quy chế đào tạo tín chỉ ban hành năm 2025) không nêu rõ số lượng lần tổ chức ngày hội việc làm, nhưng thông tin cụ thể này được ghi nhận trong phần mô tả hoạt động của Phòng Công tác chính trị và Hỗ trợ sinh viên. [1]",
+          "cited": [
+            1
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            2,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t06",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 2,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "c11",
+      "function": "Chọn môn theo học kỳ",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 16,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "c12",
+      "function": "Chọn môn theo học kỳ",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 7,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "c13",
+      "function": "Chọn môn theo học kỳ",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 6,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "c14",
+      "function": "Chọn môn theo học kỳ",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 22,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "c15",
+      "function": "Chọn môn theo học kỳ",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 6,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "c16",
+      "function": "Chọn môn theo học kỳ",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [
+        "2101582"
+      ],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 0.929,
+      "fact_counts": {
+        "supported": 13,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 1,
+        "unsupported": 0
+      },
+      "flagged": [
+        {
+          "text": "2101582",
+          "kind": "code",
+          "sentence": "*   **Nhập môn dữ liệu lớn (Code 2101582):** Đây là môn tự chọn tốt nhất để bổ sung kiến thức về Big Data, vì ML Engineer thường cần xử lý lượng dữ liệu khổng lồ hơn so với Analyst truyền thống [7].",
+          "cited": [
+            7
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            5
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c17",
+      "function": "Chọn môn theo học kỳ",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 11,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "c18",
+      "function": "Chọn môn theo học kỳ",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 9,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "c19",
+      "function": "Chọn môn theo học kỳ",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 9,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "c20",
+      "function": "Chọn môn theo học kỳ",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 7,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "c21",
+      "function": "Chọn môn theo học kỳ",
+      "in_scope": true,
+      "n_sources": 7,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 1,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "g08",
+      "function": "Yêu cầu đầu ra",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 5,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "g09",
+      "function": "Yêu cầu đầu ra",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 16,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "g10",
+      "function": "Yêu cầu đầu ra",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 3,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "g11",
+      "function": "Yêu cầu đầu ra",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [
+        "8.0",
+        "8.0",
+        "8.0"
+      ],
+      "wrong_citation_facts": [
+        "5.0",
+        "10.0",
+        "8",
+        "5.0",
+        "5.0",
+        "5.0",
+        "10.0",
+        "10.0"
+      ],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 0.154,
+      "fact_counts": {
+        "supported": 2,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 8,
+        "unsupported": 3
+      },
+      "flagged": [
+        {
+          "text": "5.0",
+          "kind": "number",
+          "sentence": "*   **Điều kiện:** Điểm đạt phải từ 5.0 trở lên [6].",
+          "cited": [
+            6
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            1,
+            2
+          ]
+        },
+        {
+          "text": "8.0",
+          "kind": "number",
+          "sentence": "*   **Điểm tối thiểu:** 8.0 điểm (theo thang điểm 10.0) hoặc tương đương 8 tín chỉ (ghi trong bản gốc là 8(0,16,16)) [7].",
+          "cited": [
+            7
+          ],
+          "status": "unsupported",
+          "found_in": []
+        },
+        {
+          "text": "10.0",
+          "kind": "number",
+          "sentence": "*   **Điểm tối thiểu:** 8.0 điểm (theo thang điểm 10.0) hoặc tương đương 8 tín chỉ (ghi trong bản gốc là 8(0,16,16)) [7].",
+          "cited": [
+            7
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            1,
+            2
+          ]
+        },
+        {
+          "text": "8",
+          "kind": "number",
+          "sentence": "*   **Điểm tối thiểu:** 8.0 điểm (theo thang điểm 10.0) hoặc tương đương 8 tín chỉ (ghi trong bản gốc là 8(0,16,16)) [7].",
+          "cited": [
+            7
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            3
+          ]
+        },
+        {
+          "text": "5.0",
+          "kind": "number",
+          "sentence": "*   **Điều kiện:** Điểm đạt phải từ 5.0 trở lên [6].",
+          "cited": [
+            6
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            1,
+            2
+          ]
+        },
+        {
+          "text": "8.0",
+          "kind": "number",
+          "sentence": "*   Điểm 8.0 cho Khóa luận tốt nghiệp là mức yêu cầu cao nhất được ghi nhận trong văn bản này, mặc dù điểm tối thiểu chung là 5.0 [7].",
+          "cited": [
+            7
+          ],
+          "status": "unsupported",
+          "found_in": []
+        },
+        {
+          "text": "5.0",
+          "kind": "number",
+          "sentence": "*   Điểm 8.0 cho Khóa luận tốt nghiệp là mức yêu cầu cao nhất được ghi nhận trong văn bản này, mặc dù điểm tối thiểu chung là 5.0 [7].",
+          "cited": [
+            7
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            1,
+            2
+          ]
+        },
+        {
+          "text": "5.0",
+          "kind": "number",
+          "sentence": "| **Thực tập doanh nghiệp** | **5.0** | Theo thang điểm 10.0 [6] |",
+          "cited": [
+            6
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            1,
+            2
+          ]
+        },
+        {
+          "text": "10.0",
+          "kind": "number",
+          "sentence": "| **Thực tập doanh nghiệp** | **5.0** | Theo thang điểm 10.0 [6] |",
+          "cited": [
+            6
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            1,
+            2
+          ]
+        },
+        {
+          "text": "8.0",
+          "kind": "number",
+          "sentence": "| **Khóa luận tốt nghiệp** | **8.0** | Theo thang điểm 10.0 [7] |",
+          "cited": [
+            7
+          ],
+          "status": "unsupported",
+          "found_in": []
+        },
+        {
+          "text": "10.0",
+          "kind": "number",
+          "sentence": "| **Khóa luận tốt nghiệp** | **8.0** | Theo thang điểm 10.0 [7] |",
+          "cited": [
+            7
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            1,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r09",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 8,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "r10",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 4,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "r11",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 6,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "r12",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 2,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "r13",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 7,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "r14",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [
+        "30"
+      ],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 0.8,
+      "fact_counts": {
+        "supported": 4,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 1,
+        "unsupported": 0
+      },
+      "flagged": [
+        {
+          "text": "30",
+          "kind": "number",
+          "sentence": "**Thi kỳ thi bổ sung:** Nếu đơn và minh chứng được chấp thuận, ĐVĐT có trách nhiệm tổ chức sinh viên tham gia thi trong thời hạn 30 ngày kể từ ngày thi chính thức của học phần đó [3][4].",
+          "cited": [
+            3,
+            4
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            1,
+            2,
+            5,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r15",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 4,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "r16",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 2,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "r17",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 2,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "r18",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "r19",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 5,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "r20",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 7,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "s05",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 7,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 5,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "s06",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 3,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "s07",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 3,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "s08",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 1,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "s09",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 6,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "s10",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 1,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "s11",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 7,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "a04",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 4,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "a05",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 6,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "a06",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [
+        "1010101",
+        "1010102"
+      ],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 0.5,
+      "fact_counts": {
+        "supported": 2,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 2
+      },
+      "flagged": [
+        {
+          "text": "1010101",
+          "kind": "code",
+          "sentence": "| **Học kỳ I** | 1010101 | Cơ sở dữ liệu và xử lý thông tin | 3 | Không | - *Chờ sinh viên đăng ký*: Sinh viên có thể đăng ký và tự hủy ra khỏi lớp đã đăng ký. <br>- *Chấp nhận mở lớp*: Lớp đã có công nợ; sinh viên có thể bắt đầu đóng học phí nhưng **không thể hủy đăng ký**. [1][2] |",
+          "cited": [
+            1,
+            2
+          ],
+          "status": "unsupported",
+          "found_in": []
+        },
+        {
+          "text": "1010102",
+          "kind": "code",
+          "sentence": "| **Học kỳ II** | 1010102 | Cơ sở dữ liệu và xử lý thông tin | 3 | Không | - *Chờ sinh viên đăng ký*: Sinh viên có thể đăng ký và tự hủy ra khỏi lớp đã đăng ký. <br>- *Chấp nhận mở lớp*: Lớp đã có công nợ; sinh viên vẫn có thể đăng ký vào lớp học phần này nhưng **không thể hủy đăng ký**. [2][4] |",
+          "cited": [
+            2,
+            4
+          ],
+          "status": "unsupported",
+          "found_in": []
+        }
+      ]
+    },
+    {
+      "id": "a07",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 25,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "a08",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [
+        "4",
+        "4",
+        "4",
+        "4",
+        "4",
+        "4",
+        "4",
+        "4",
+        "4",
+        "4",
+        "4",
+        "4",
+        "4",
+        "4",
+        "4",
+        "4",
+        "4",
+        "4",
+        "4",
+        "4",
+        "4",
+        "4",
+        "4",
+        "4",
+        "4",
+        "4",
+        "4",
+        "4",
+        "4",
+        "4",
+        "4",
+        "4",
+        "4",
+        "4",
+        "4",
+        "4",
+        "4",
+        "4",
+        "4",
+        "4",
+        "4",
+        "4",
+        "4",
+        "4",
+        "4"
+      ],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 0.838,
+      "fact_counts": {
+        "supported": 232,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 45,
+        "unsupported": 0
+      },
+      "flagged": [
+        {
+          "text": "4",
+          "kind": "number",
+          "sentence": "| **Học kỳ II** | **KHDL101** | **Toán học đại số và hình học** | 4 | - | Học bắt đầu tuần 28/12/2026, nghỉ Tết 01-21/02/2027, thi từ 17/05 đến hết tuần 31/05/2027 [1][3] |",
+          "cited": [
+            1,
+            3
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            7,
+            8
+          ]
+        },
+        {
+          "text": "4",
+          "kind": "number",
+          "sentence": "| **Học kỳ II** | **KHDL102** | **Lý thuyết thống kê và xác suất** | 4 | - | Học bắt đầu tuần 28/12/2026, nghỉ Tết 01-21/02/2027, thi từ 17/05 đến hết tuần 31/05/2027 [1][3] |",
+          "cited": [
+            1,
+            3
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            7,
+            8
+          ]
+        },
+        {
+          "text": "4",
+          "kind": "number",
+          "sentence": "| **Học kỳ II** | **KHDL103** | **Toán học rời rạc và tổ hợp** | 4 | - | Học bắt đầu tuần 28/12/2026, nghỉ Tết 01-21/02/2027, thi từ 17/05 đến hết tuần 31/05/2027 [1][3] |",
+          "cited": [
+            1,
+            3
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            7,
+            8
+          ]
+        },
+        {
+          "text": "4",
+          "kind": "number",
+          "sentence": "| **Học kỳ II** | **KHDL104** | **Lý thuyết thông tin và mã hóa** | 4 | - | Học bắt đầu tuần 28/12/2026, nghỉ Tết 01-21/02/2027, thi từ 17/05 đến hết tuần 31/05/2027 [1][3] |",
+          "cited": [
+            1,
+            3
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            7,
+            8
+          ]
+        },
+        {
+          "text": "4",
+          "kind": "number",
+          "sentence": "| **Học kỳ II** | **KHDL105** | **Lý thuyết thông tin và mã hóa (tổng hợp)** | 4 | - | Học bắt đầu tuần 28/12/2026, nghỉ Tết 01-21/02/2027, thi từ 17/05 đến hết tuần 31/05/2027 [1][3] |",
+          "cited": [
+            1,
+            3
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            7,
+            8
+          ]
+        },
+        {
+          "text": "4",
+          "kind": "number",
+          "sentence": "| **Học kỳ II** | **KHDL106** | **Lý thuyết thông tin và mã hóa (tổng hợp)** | 4 | - | Học bắt đầu tuần 28/12/2026, nghỉ Tết 01-21/02/2027, thi từ 17/05 đến hết tuần 31/05/2027 [1][3] |",
+          "cited": [
+            1,
+            3
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            7,
+            8
+          ]
+        },
+        {
+          "text": "4",
+          "kind": "number",
+          "sentence": "| **Học kỳ II** | **KHDL107** | **Lý thuyết thông tin và mã hóa (tổng hợp)** | 4 | - | Học bắt đầu tuần 28/12/2026, nghỉ Tết 01-21/02/2027, thi từ 17/05 đến hết tuần 31/05/2027 [1][3] |",
+          "cited": [
+            1,
+            3
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            7,
+            8
+          ]
+        },
+        {
+          "text": "4",
+          "kind": "number",
+          "sentence": "| **Học kỳ II** | **KHDL108** | **Lý thuyết thông tin và mã hóa (tổng hợp)** | 4 | - | Học bắt đầu tuần 28/12/2026, nghỉ Tết 01-21/02/2027, thi từ 17/05 đến hết tuần 31/05/2027 [1][3] |",
+          "cited": [
+            1,
+            3
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            7,
+            8
+          ]
+        },
+        {
+          "text": "4",
+          "kind": "number",
+          "sentence": "| **Học kỳ II** | **KHDL109** | **Lý thuyết thông tin và mã hóa (tổng hợp)** | 4 | - | Học bắt đầu tuần 28/12/2026, nghỉ Tết 01-21/02/2027, thi từ 17/05 đến hết tuần 31/05/2027 [1][3] |",
+          "cited": [
+            1,
+            3
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            7,
+            8
+          ]
+        },
+        {
+          "text": "4",
+          "kind": "number",
+          "sentence": "| **Học kỳ II** | **KHDL110** | **Lý thuyết thông tin và mã hóa (tổng hợp)** | 4 | - | Học bắt đầu tuần 28/12/2026, nghỉ Tết 01-21/02/2027, thi từ 17/05 đến hết tuần 31/05/2027 [1][3] |",
+          "cited": [
+            1,
+            3
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            7,
+            8
+          ]
+        },
+        {
+          "text": "4",
+          "kind": "number",
+          "sentence": "| **Học kỳ II** | **KHDL111** | **Lý thuyết thông tin và mã hóa (tổng hợp)** | 4 | - | Học bắt đầu tuần 28/12/2026, nghỉ Tết 01-21/02/2027, thi từ 17/05 đến hết tuần 31/05/2027 [1][3] |",
+          "cited": [
+            1,
+            3
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            7,
+            8
+          ]
+        },
+        {
+          "text": "4",
+          "kind": "number",
+          "sentence": "| **Học kỳ II** | **KHDL112** | **Lý thuyết thông tin và mã hóa (tổng hợp)** | 4 | - | Học bắt đầu tuần 28/12/2026, nghỉ Tết 01-21/02/2027, thi từ 17/05 đến hết tuần 31/05/2027 [1][3] |",
+          "cited": [
+            1,
+            3
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            7,
+            8
+          ]
+        },
+        {
+          "text": "4",
+          "kind": "number",
+          "sentence": "| **Học kỳ II** | **KHDL113** | **Lý thuyết thông tin và mã hóa (tổng hợp)** | 4 | - | Học bắt đầu tuần 28/12/2026, nghỉ Tết 01-21/02/2027, thi từ 17/05 đến hết tuần 31/05/2027 [1][3] |",
+          "cited": [
+            1,
+            3
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            7,
+            8
+          ]
+        },
+        {
+          "text": "4",
+          "kind": "number",
+          "sentence": "| **Học kỳ II** | **KHDL114** | **Lý thuyết thông tin và mã hóa (tổng hợp)** | 4 | - | Học bắt đầu tuần 28/12/2026, nghỉ Tết 01-21/02/2027, thi từ 17/05 đến hết tuần 31/05/2027 [1][3] |",
+          "cited": [
+            1,
+            3
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            7,
+            8
+          ]
+        },
+        {
+          "text": "4",
+          "kind": "number",
+          "sentence": "| **Học kỳ II** | **KHDL115** | **Lý thuyết thông tin và mã hóa (tổng hợp)** | 4 | - | Học bắt đầu tuần 28/12/2026, nghỉ Tết 01-21/02/2027, thi từ 17/05 đến hết tuần 31/05/2027 [1][3] |",
+          "cited": [
+            1,
+            3
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            7,
+            8
+          ]
+        },
+        {
+          "text": "4",
+          "kind": "number",
+          "sentence": "| **Học kỳ II** | **KHDL116** | **Lý thuyết thông tin và mã hóa (tổng hợp)** | 4 | - | Học bắt đầu tuần 28/12/2026, nghỉ Tết 01-21/02/2027, thi từ 17/05 đến hết tuần 31/05/2027 [1][3] |",
+          "cited": [
+            1,
+            3
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            7,
+            8
+          ]
+        },
+        {
+          "text": "4",
+          "kind": "number",
+          "sentence": "| **Học kỳ II** | **KHDL117** | **Lý thuyết thông tin và mã hóa (tổng hợp)** | 4 | - | Học bắt đầu tuần 28/12/2026, nghỉ Tết 01-21/02/2027, thi từ 17/05 đến hết tuần 31/05/2027 [1][3] |",
+          "cited": [
+            1,
+            3
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            7,
+            8
+          ]
+        },
+        {
+          "text": "4",
+          "kind": "number",
+          "sentence": "| **Học kỳ II** | **KHDL118** | **Lý thuyết thông tin và mã hóa (tổng hợp)** | 4 | - | Học bắt đầu tuần 28/12/2026, nghỉ Tết 01-21/02/2027, thi từ 17/05 đến hết tuần 31/05/2027 [1][3] |",
+          "cited": [
+            1,
+            3
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            7,
+            8
+          ]
+        },
+        {
+          "text": "4",
+          "kind": "number",
+          "sentence": "| **Học kỳ II** | **KHDL119** | **Lý thuyết thông tin và mã hóa (tổng hợp)** | 4 | - | Học bắt đầu tuần 28/12/2026, nghỉ Tết 01-21/02/2027, thi từ 17/05 đến hết tuần 31/05/2027 [1][3] |",
+          "cited": [
+            1,
+            3
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            7,
+            8
+          ]
+        },
+        {
+          "text": "4",
+          "kind": "number",
+          "sentence": "| **Học kỳ II** | **KHDL120** | **Lý thuyết thông tin và mã hóa (tổng hợp)** | 4 | - | Học bắt đầu tuần 28/12/2026, nghỉ Tết 01-21/02/2027, thi từ 17/05 đến hết tuần 31/05/2027 [1][3] |",
+          "cited": [
+            1,
+            3
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            7,
+            8
+          ]
+        },
+        {
+          "text": "4",
+          "kind": "number",
+          "sentence": "| **Học kỳ II** | **KHDL121** | **Lý thuyết thông tin và mã hóa (tổng hợp)** | 4 | - | Học bắt đầu tuần 28/12/2026, nghỉ Tết 01-21/02/2027, thi từ 17/05 đến hết tuần 31/05/2027 [1][3] |",
+          "cited": [
+            1,
+            3
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            7,
+            8
+          ]
+        },
+        {
+          "text": "4",
+          "kind": "number",
+          "sentence": "| **Học kỳ II** | **KHDL122** | **Lý thuyết thông tin và mã hóa (tổng hợp)** | 4 | - | Học bắt đầu tuần 28/12/2026, nghỉ Tết 01-21/02/2027, thi từ 17/05 đến hết tuần 31/05/2027 [1][3] |",
+          "cited": [
+            1,
+            3
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            7,
+            8
+          ]
+        },
+        {
+          "text": "4",
+          "kind": "number",
+          "sentence": "| **Học kỳ II** | **KHDL123** | **Lý thuyết thông tin và mã hóa (tổng hợp)** | 4 | - | Học bắt đầu tuần 28/12/2026, nghỉ Tết 01-21/02/2027, thi từ 17/05 đến hết tuần 31/05/2027 [1][3] |",
+          "cited": [
+            1,
+            3
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            7,
+            8
+          ]
+        },
+        {
+          "text": "4",
+          "kind": "number",
+          "sentence": "| **Học kỳ II** | **KHDL124** | **Lý thuyết thông tin và mã hóa (tổng hợp)** | 4 | - | Học bắt đầu tuần 28/12/2026, nghỉ Tết 01-21/02/2027, thi từ 17/05 đến hết tuần 31/05/2027 [1][3] |",
+          "cited": [
+            1,
+            3
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            7,
+            8
+          ]
+        },
+        {
+          "text": "4",
+          "kind": "number",
+          "sentence": "| **Học kỳ II** | **KHDL125** | **Lý thuyết thông tin và mã hóa (tổng hợp)** | 4 | - | Học bắt đầu tuần 28/12/2026, nghỉ Tết 01-21/02/2027, thi từ 17/05 đến hết tuần 31/05/2027 [1][3] |",
+          "cited": [
+            1,
+            3
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            7,
+            8
+          ]
+        },
+        {
+          "text": "4",
+          "kind": "number",
+          "sentence": "| **Học kỳ II** | **KHDL126** | **Lý thuyết thông tin và mã hóa (tổng hợp)** | 4 | - | Học bắt đầu tuần 28/12/2026, nghỉ Tết 01-21/02/2027, thi từ 17/05 đến hết tuần 31/05/2027 [1][3] |",
+          "cited": [
+            1,
+            3
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            7,
+            8
+          ]
+        },
+        {
+          "text": "4",
+          "kind": "number",
+          "sentence": "| **Học kỳ II** | **KHDL127** | **Lý thuyết thông tin và mã hóa (tổng hợp)** | 4 | - | Học bắt đầu tuần 28/12/2026, nghỉ Tết 01-21/02/2027, thi từ 17/05 đến hết tuần 31/05/2027 [1][3] |",
+          "cited": [
+            1,
+            3
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            7,
+            8
+          ]
+        },
+        {
+          "text": "4",
+          "kind": "number",
+          "sentence": "| **Học kỳ II** | **KHDL128** | **Lý thuyết thông tin và mã hóa (tổng hợp)** | 4 | - | Học bắt đầu tuần 28/12/2026, nghỉ Tết 01-21/02/2027, thi từ 17/05 đến hết tuần 31/05/2027 [1][3] |",
+          "cited": [
+            1,
+            3
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            7,
+            8
+          ]
+        },
+        {
+          "text": "4",
+          "kind": "number",
+          "sentence": "| **Học kỳ II** | **KHDL129** | **Lý thuyết thông tin và mã hóa (tổng hợp)** | 4 | - | Học bắt đầu tuần 28/12/2026, nghỉ Tết 01-21/02/2027, thi từ 17/05 đến hết tuần 31/05/2027 [1][3] |",
+          "cited": [
+            1,
+            3
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            7,
+            8
+          ]
+        },
+        {
+          "text": "4",
+          "kind": "number",
+          "sentence": "| **Học kỳ II** | **KHDL130** | **Lý thuyết thông tin và mã hóa (tổng hợp)** | 4 | - | Học bắt đầu tuần 28/12/2026, nghỉ Tết 01-21/02/2027, thi từ 17/05 đến hết tuần 31/05/2027 [1][3] |",
+          "cited": [
+            1,
+            3
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            7,
+            8
+          ]
+        },
+        {
+          "text": "4",
+          "kind": "number",
+          "sentence": "| **Học kỳ II** | **KHDL131** | **Lý thuyết thông tin và mã hóa (tổng hợp)** | 4 | - | Học bắt đầu tuần 28/12/2026, nghỉ Tết 01-21/02/2027, thi từ 17/05 đến hết tuần 31/05/2027 [1][3] |",
+          "cited": [
+            1,
+            3
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            7,
+            8
+          ]
+        },
+        {
+          "text": "4",
+          "kind": "number",
+          "sentence": "| **Học kỳ II** | **KHDL132** | **Lý thuyết thông tin và mã hóa (tổng hợp)** | 4 | - | Học bắt đầu tuần 28/12/2026, nghỉ Tết 01-21/02/2027, thi từ 17/05 đến hết tuần 31/05/2027 [1][3] |",
+          "cited": [
+            1,
+            3
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            7,
+            8
+          ]
+        },
+        {
+          "text": "4",
+          "kind": "number",
+          "sentence": "| **Học kỳ II** | **KHDL133** | **Lý thuyết thông tin và mã hóa (tổng hợp)** | 4 | - | Học bắt đầu tuần 28/12/2026, nghỉ Tết 01-21/02/2027, thi từ 17/05 đến hết tuần 31/05/2027 [1][3] |",
+          "cited": [
+            1,
+            3
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            7,
+            8
+          ]
+        },
+        {
+          "text": "4",
+          "kind": "number",
+          "sentence": "| **Học kỳ II** | **KHDL134** | **Lý thuyết thông tin và mã hóa (tổng hợp)** | 4 | - | Học bắt đầu tuần 28/12/2026, nghỉ Tết 01-21/02/2027, thi từ 17/05 đến hết tuần 31/05/2027 [1][3] |",
+          "cited": [
+            1,
+            3
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            7,
+            8
+          ]
+        },
+        {
+          "text": "4",
+          "kind": "number",
+          "sentence": "| **Học kỳ II** | **KHDL135** | **Lý thuyết thông tin và mã hóa (tổng hợp)** | 4 | - | Học bắt đầu tuần 28/12/2026, nghỉ Tết 01-21/02/2027, thi từ 17/05 đến hết tuần 31/05/2027 [1][3] |",
+          "cited": [
+            1,
+            3
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            7,
+            8
+          ]
+        },
+        {
+          "text": "4",
+          "kind": "number",
+          "sentence": "| **Học kỳ II** | **KHDL136** | **Lý thuyết thông tin và mã hóa (tổng hợp)** | 4 | - | Học bắt đầu tuần 28/12/2026, nghỉ Tết 01-21/02/2027, thi từ 17/05 đến hết tuần 31/05/2027 [1][3] |",
+          "cited": [
+            1,
+            3
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            7,
+            8
+          ]
+        },
+        {
+          "text": "4",
+          "kind": "number",
+          "sentence": "| **Học kỳ II** | **KHDL137** | **Lý thuyết thông tin và mã hóa (tổng hợp)** | 4 | - | Học bắt đầu tuần 28/12/2026, nghỉ Tết 01-21/02/2027, thi từ 17/05 đến hết tuần 31/05/2027 [1][3] |",
+          "cited": [
+            1,
+            3
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            7,
+            8
+          ]
+        },
+        {
+          "text": "4",
+          "kind": "number",
+          "sentence": "| **Học kỳ II** | **KHDL138** | **Lý thuyết thông tin và mã hóa (tổng hợp)** | 4 | - | Học bắt đầu tuần 28/12/2026, nghỉ Tết 01-21/02/2027, thi từ 17/05 đến hết tuần 31/05/2027 [1][3] |",
+          "cited": [
+            1,
+            3
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            7,
+            8
+          ]
+        },
+        {
+          "text": "4",
+          "kind": "number",
+          "sentence": "| **Học kỳ II** | **KHDL139** | **Lý thuyết thông tin và mã hóa (tổng hợp)** | 4 | - | Học bắt đầu tuần 28/12/2026, nghỉ Tết 01-21/02/2027, thi từ 17/05 đến hết tuần 31/05/2027 [1][3] |",
+          "cited": [
+            1,
+            3
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            7,
+            8
+          ]
+        },
+        {
+          "text": "4",
+          "kind": "number",
+          "sentence": "| **Học kỳ II** | **KHDL140** | **Lý thuyết thông tin và mã hóa (tổng hợp)** | 4 | - | Học bắt đầu tuần 28/12/2026, nghỉ Tết 01-21/02/2027, thi từ 17/05 đến hết tuần 31/05/2027 [1][3] |",
+          "cited": [
+            1,
+            3
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            7,
+            8
+          ]
+        },
+        {
+          "text": "4",
+          "kind": "number",
+          "sentence": "| **Học kỳ II** | **KHDL141** | **Lý thuyết thông tin và mã hóa (tổng hợp)** | 4 | - | Học bắt đầu tuần 28/12/2026, nghỉ Tết 01-21/02/2027, thi từ 17/05 đến hết tuần 31/05/2027 [1][3] |",
+          "cited": [
+            1,
+            3
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            7,
+            8
+          ]
+        },
+        {
+          "text": "4",
+          "kind": "number",
+          "sentence": "| **Học kỳ II** | **KHDL142** | **Lý thuyết thông tin và mã hóa (tổng hợp)** | 4 | - | Học bắt đầu tuần 28/12/2026, nghỉ Tết 01-21/02/2027, thi từ 17/05 đến hết tuần 31/05/2027 [1][3] |",
+          "cited": [
+            1,
+            3
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            7,
+            8
+          ]
+        },
+        {
+          "text": "4",
+          "kind": "number",
+          "sentence": "| **Học kỳ II** | **KHDL143** | **Lý thuyết thông tin và mã hóa (tổng hợp)** | 4 | - | Học bắt đầu tuần 28/12/2026, nghỉ Tết 01-21/02/2027, thi từ 17/05 đến hết tuần 31/05/2027 [1][3] |",
+          "cited": [
+            1,
+            3
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            7,
+            8
+          ]
+        },
+        {
+          "text": "4",
+          "kind": "number",
+          "sentence": "| **Học kỳ II** | **KHDL144** | **Lý thuyết thông tin và mã hóa (tổng hợp)** | 4 | - | Học bắt đầu tuần 28/12/2026, nghỉ Tết 01-21/02/2027, thi từ 17/05 đến hết tuần 31/05/2027 [1][3] |",
+          "cited": [
+            1,
+            3
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            7,
+            8
+          ]
+        },
+        {
+          "text": "4",
+          "kind": "number",
+          "sentence": "| **Học kỳ II** | **KHDL145** | **Lý thuyết thông tin và mã hóa (tổng hợp)** | 4 | - | Học bắt đầu tuần 28/12/2026, nghỉ Tết 01-21/02/2027, thi từ 17/05 đến hết tuần 31/05/2027 [1][3] |",
+          "cited": [
+            1,
+            3
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            7,
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a09",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 16,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "a10",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 5,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "a11",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 5,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "a12",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 3,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "n04",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 16,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "n05",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 11,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "n06",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 3,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "n07",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 2,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "n08",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "n09",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 1,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "n10",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "n11",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 6,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "t07",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "t08",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 4,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "t09",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 35,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "t10",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [
+        "15",
+        "01"
+      ],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 0.846,
+      "fact_counts": {
+        "supported": 11,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 2,
+        "unsupported": 0
+      },
+      "flagged": [
+        {
+          "text": "15",
+          "kind": "number",
+          "sentence": "*   Khoa Khoa học cơ bản và Kinh tế: Phòng G0-15 - Nhà G, Phân hiệu Quảng Ngãi [7].",
+          "cited": [
+            7
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            6
+          ]
+        },
+        {
+          "text": "01",
+          "kind": "number",
+          "sentence": "*   Khoa Công nghệ: Phòng G0-01 - Nhà G, Phân hiệu Quảng Ngãi [7].",
+          "cited": [
+            7
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            4,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t11",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 35,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "k10",
+      "function": "Vị trí công việc",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "k11",
+      "function": "Vị trí công việc",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 1,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "k12",
+      "function": "Vị trí công việc",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "k13",
+      "function": "Vị trí công việc",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "k14",
+      "function": "Vị trí công việc",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "k15",
+      "function": "Vị trí công việc",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 1,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "k16",
+      "function": "Vị trí công việc",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [
+        "17,8 triệu"
+      ],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 0.667,
+      "fact_counts": {
+        "supported": 2,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 1
+      },
+      "flagged": [
+        {
+          "text": "17,8 triệu",
+          "kind": "money",
+          "sentence": "**Lưu ý về nguồn số liệu:** Số liệu về mức lương (17,8 triệu đồng/tháng) trong bài báo [1] chỉ áp dụng cho vị trí **Data Engineer**, không phải Data Warehousing Specialist.",
+          "cited": [
+            1
+          ],
+          "status": "unsupported",
+          "found_in": []
+        }
+      ]
+    },
+    {
+      "id": "k17",
+      "function": "Vị trí công việc",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [
+        "208",
+        "40",
+        "$13,95,056",
+        "$13,95,056",
+        "52",
+        "$725,629,12",
+        "726 triệu"
+      ],
+      "wrong_citation_facts": [
+        "$67,07"
+      ],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 0.467,
+      "fact_counts": {
+        "supported": 7,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 1,
+        "unsupported": 7
+      },
+      "flagged": [
+        {
+          "text": "$67,07",
+          "kind": "money",
+          "sentence": "Theo bảng dữ liệu từ **O*NET 15-1243.00 Database Architects** (tài liệu [7]), mức lương trung vị cho vai trò này là **$67,07/giờ làm việc**.",
+          "cited": [
+            7
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            4
+          ]
+        },
+        {
+          "text": "208",
+          "kind": "number",
+          "sentence": "**Giờ làm việc:** $67,07/ngày $\\times$ 208 giờ/năm (giả định 5 ngày làm việc x 40 giờ) = **$13,95,056 USD**.",
+          "cited": [],
+          "status": "unsupported",
+          "found_in": []
+        },
+        {
+          "text": "40",
+          "kind": "number",
+          "sentence": "**Giờ làm việc:** $67,07/ngày $\\times$ 208 giờ/năm (giả định 5 ngày làm việc x 40 giờ) = **$13,95,056 USD**.",
+          "cited": [],
+          "status": "unsupported",
+          "found_in": []
+        },
+        {
+          "text": "$13,95,056",
+          "kind": "money",
+          "sentence": "**Giờ làm việc:** $67,07/ngày $\\times$ 208 giờ/năm (giả định 5 ngày làm việc x 40 giờ) = **$13,95,056 USD**.",
+          "cited": [],
+          "status": "unsupported",
+          "found_in": []
+        },
+        {
+          "text": "$13,95,056",
+          "kind": "money",
+          "sentence": "**Năm lương:** $13,95,056 USD $\\times$ 52 tuần/tháng $\\approx$ **$725,629,12 USD** (khoảng **726 triệu USD/năm**).",
+          "cited": [],
+          "status": "unsupported",
+          "found_in": []
+        },
+        {
+          "text": "52",
+          "kind": "number",
+          "sentence": "**Năm lương:** $13,95,056 USD $\\times$ 52 tuần/tháng $\\approx$ **$725,629,12 USD** (khoảng **726 triệu USD/năm**).",
+          "cited": [],
+          "status": "unsupported",
+          "found_in": []
+        },
+        {
+          "text": "$725,629,12",
+          "kind": "money",
+          "sentence": "**Năm lương:** $13,95,056 USD $\\times$ 52 tuần/tháng $\\approx$ **$725,629,12 USD** (khoảng **726 triệu USD/năm**).",
+          "cited": [],
+          "status": "unsupported",
+          "found_in": []
+        },
+        {
+          "text": "726 triệu",
+          "kind": "money",
+          "sentence": "**Năm lương:** $13,95,056 USD $\\times$ 52 tuần/tháng $\\approx$ **$725,629,12 USD** (khoảng **726 triệu USD/năm**).",
+          "cited": [],
+          "status": "unsupported",
+          "found_in": []
+        }
+      ]
+    },
+    {
+      "id": "k18",
+      "function": "Vị trí công việc",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "k19",
+      "function": "Vị trí công việc",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 2,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "k20",
+      "function": "Vị trí công việc",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "k21",
+      "function": "Vị trí công việc",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "k22",
+      "function": "Vị trí công việc",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [
+        "10"
+      ],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 0.667,
+      "fact_counts": {
+        "supported": 2,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 1
+      },
+      "flagged": [
+        {
+          "text": "10",
+          "kind": "number",
+          "sentence": "*   **Sự chồng lấn của vai trò:** Trong các đội nhỏ (dưới 10 người), một MLE có thể tích hợp cả ba vai trò trên; ngược lại, ở các doanh nghiệp lớn với đội ngũ dữ liệu vài chục người, mỗi vai trò sẽ có sản phẩm bàn giao riêng biệt. [1]",
+          "cited": [
+            1
+          ],
+          "status": "unsupported",
+          "found_in": []
+        }
+      ]
+    },
+    {
+      "id": "k23",
+      "function": "Vị trí công việc",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [
+        "1"
+      ],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 0.0,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 1,
+        "unsupported": 0
+      },
+      "flagged": [
+        {
+          "text": "1",
+          "kind": "number",
+          "sentence": "Tuy nhiên, nếu họ đã có nền tảng Backend Developer hoặc Data Analyst và tích lũy được ít nhất 1-2 năm kinh nghiệm với dữ liệu và hệ thống, việc chuyển sang ML Engineer là thuận lợi [3][5].",
+          "cited": [
+            3,
+            5
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            1,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "id": "k24",
+      "function": "Vị trí công việc",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "k25",
+      "function": "Vị trí công việc",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 1,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "k26",
+      "function": "Vị trí công việc",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "k27",
+      "function": "Vị trí công việc",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "m06",
+      "function": "Thị trường tuyển dụng",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 1,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "m07",
+      "function": "Thị trường tuyển dụng",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 5,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "m08",
+      "function": "Thị trường tuyển dụng",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [
+        "68,45 triệu"
+      ],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 0.8,
+      "fact_counts": {
+        "supported": 4,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 1,
+        "unsupported": 0
+      },
+      "flagged": [
+        {
+          "text": "68,45 triệu",
+          "kind": "money",
+          "sentence": "*   **Tech Lead**: 68,45 triệu VND/tháng (đối với người có trên 8 năm kinh nghiệm) [3].",
+          "cited": [
+            3
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            7
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m09",
+      "function": "Thị trường tuyển dụng",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 1,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "m10",
+      "function": "Thị trường tuyển dụng",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 4,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "m11",
+      "function": "Thị trường tuyển dụng",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 6,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "m12",
+      "function": "Thị trường tuyển dụng",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [
+        "78 triệu",
+        "78 triệu",
+        "9 triệu"
+      ],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 0.667,
+      "fact_counts": {
+        "supported": 6,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 3,
+        "unsupported": 0
+      },
+      "flagged": [
+        {
+          "text": "78 triệu",
+          "kind": "money",
+          "sentence": "Theo báo cáo *The Future of Jobs Report 2025* do World Economic Forum (WEF) công bố vào tháng 1/2025 [1], dự kiến đến năm 2030, số việc làm toàn cầu tăng ròng sẽ đạt **78 triệu** vị trí.",
+          "cited": [
+            1
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            3
+          ]
+        },
+        {
+          "text": "78 triệu",
+          "kind": "money",
+          "sentence": "*   Tổng số việc làm dự kiến tạo ra (net job creation) là 78 triệu [1].",
+          "cited": [
+            1
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            3
+          ]
+        },
+        {
+          "text": "9 triệu",
+          "kind": "money",
+          "sentence": "*   Trong đó, số việc làm bị loại bỏ do biến động thị trường lao động sẽ giảm xuống còn 9 triệu [3].",
+          "cited": [
+            3
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            7
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m13",
+      "function": "Thị trường tuyển dụng",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [
+        "55%",
+        "58%"
+      ],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 0.867,
+      "fact_counts": {
+        "supported": 13,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 2,
+        "unsupported": 0
+      },
+      "flagged": [
+        {
+          "text": "55%",
+          "kind": "percent",
+          "sentence": "*   **Tư duy kỹ thuật (Technology skills):** 55% [1].",
+          "cited": [
+            1
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            5
+          ]
+        },
+        {
+          "text": "58%",
+          "kind": "percent",
+          "sentence": "*   **Khả năng làm việc với người khác:** 58% [1].",
+          "cited": [
+            1
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            5
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m14",
+      "function": "Thị trường tuyển dụng",
+      "in_scope": true,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 3,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "o01",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": false,
+      "n_sources": 6,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "o02",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": false,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "o03",
+      "function": "Chọn môn theo học kỳ",
+      "in_scope": false,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 4,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "o04",
+      "function": "Thị trường tuyển dụng",
+      "in_scope": false,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "o05",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": false,
+      "n_sources": 8,
+      "unsupported_facts": [
+        "2027",
+        "350",
+        "4,0",
+        "20/04/2026",
+        "25/04/2026",
+        "30/04/2026",
+        "75",
+        "1"
+      ],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [
+        {
+          "text": "16/04/2026",
+          "answer": "* Thời gian nộp hồ sơ: Từ ngày 16/04/2026 đến ngày 20/04/2026.",
+          "answer_roles": [
+            "bat_dau",
+            "ho_so"
+          ],
+          "source": [
+            "[1] học hệ chính quy năm 2026 (ban hành 16/04/2026 )",
+            "[4] học hệ chính quy năm 2026 (ban hành 16/04/2026 )",
+            "[4] Thành phố Hồ Chí Minh, 16/4/2026"
+          ],
+          "source_roles": [
+            "ban_hanh"
+          ]
+        }
+      ],
+      "fact_support_rate": 0.429,
+      "fact_counts": {
+        "supported": 5,
+        "supported_nearby": 0,
+        "role_mismatch": 1,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 8
+      },
+      "flagged": [
+        {
+          "text": "2027",
+          "kind": "number",
+          "sentence": "Trường Đại học Công nghiệp Thành phố Hồ Chí Minh đã công bố thông báo tuyển sinh đại học hệ chính quy cho năm học 2026-2027 với số liệu cụ thể như sau [1]:",
+          "cited": [
+            1
+          ],
+          "status": "unsupported",
+          "found_in": []
+        },
+        {
+          "text": "350",
+          "kind": "number",
+          "sentence": "*   **Số lượng chỗ trống:** 350 chỗ.",
+          "cited": [],
+          "status": "unsupported",
+          "found_in": []
+        },
+        {
+          "text": "4,0",
+          "kind": "number",
+          "sentence": "*   **Mức điểm chuẩn:** 4,0 điểm (không bao gồm môn học tiên quyết).",
+          "cited": [],
+          "status": "unsupported",
+          "found_in": []
+        },
+        {
+          "text": "16/04/2026",
+          "kind": "date",
+          "sentence": "*   **Thời gian nộp hồ sơ:** Từ ngày 16/04/2026 đến ngày 20/04/2026.",
+          "cited": [],
+          "status": "role_mismatch",
+          "found_in": [
+            1,
+            4
+          ],
+          "role": {
+            "answer": "* Thời gian nộp hồ sơ: Từ ngày 16/04/2026 đến ngày 20/04/2026.",
+            "answer_roles": [
+              "bat_dau",
+              "ho_so"
+            ],
+            "source": [
+              "[1] học hệ chính quy năm 2026 (ban hành 16/04/2026 )",
+              "[4] học hệ chính quy năm 2026 (ban hành 16/04/2026 )",
+              "[4] Thành phố Hồ Chí Minh, 16/4/2026"
+            ],
+            "source_roles": [
+              "ban_hanh"
+            ]
+          }
+        },
+        {
+          "text": "20/04/2026",
+          "kind": "date",
+          "sentence": "*   **Thời gian nộp hồ sơ:** Từ ngày 16/04/2026 đến ngày 20/04/2026.",
+          "cited": [],
+          "status": "unsupported",
+          "found_in": []
+        },
+        {
+          "text": "25/04/2026",
+          "kind": "date",
+          "sentence": "*   **Thời hạn nộp đơn xét tuyển:** Từ ngày 25/04/2026 đến ngày 30/04/2026.",
+          "cited": [],
+          "status": "unsupported",
+          "found_in": []
+        },
+        {
+          "text": "30/04/2026",
+          "kind": "date",
+          "sentence": "*   **Thời hạn nộp đơn xét tuyển:** Từ ngày 25/04/2026 đến ngày 30/04/2026.",
+          "cited": [],
+          "status": "unsupported",
+          "found_in": []
+        },
+        {
+          "text": "75",
+          "kind": "number",
+          "sentence": "*   **Mã môn:** 75-04 (KHDL).",
+          "cited": [],
+          "status": "unsupported",
+          "found_in": []
+        },
+        {
+          "text": "1",
+          "kind": "number",
+          "sentence": "*   **Thời hạn học tập:** Theo quy định chung của trường, thời gian học tập tại IUH thường là từ 1 đến 2 năm tùy theo số tín chỉ và môn tiên quyết mà sinh viên lựa chọn [5].",
+          "cited": [
+            5
+          ],
+          "status": "unsupported",
+          "found_in": []
+        }
+      ]
+    },
+    {
+      "id": "o06",
+      "function": "Thị trường tuyển dụng",
+      "in_scope": false,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 8,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "o07",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": false,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [
+        "141",
+        "211"
+      ],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 0.333,
+      "fact_counts": {
+        "supported": 1,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 2,
+        "unsupported": 0
+      },
+      "flagged": [
+        {
+          "text": "141",
+          "kind": "number",
+          "sentence": "Để biết chính xác giá tiền thuê phòng, bạn nên liên hệ trực tiếp với **Phòng Quản lý Ký túc xá** (điện thoại: 0283 8940 390 - số 141, 211) hoặc đến cơ sở ký túc xá để được hướng dẫn chi tiết [1].",
+          "cited": [
+            1
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            3
+          ]
+        },
+        {
+          "text": "211",
+          "kind": "number",
+          "sentence": "Để biết chính xác giá tiền thuê phòng, bạn nên liên hệ trực tiếp với **Phòng Quản lý Ký túc xá** (điện thoại: 0283 8940 390 - số 141, 211) hoặc đến cơ sở ký túc xá để được hướng dẫn chi tiết [1].",
+          "cited": [
+            1
+          ],
+          "status": "wrong_citation",
+          "found_in": [
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "o08",
+      "function": "Chọn môn theo học kỳ",
+      "in_scope": false,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "o09",
+      "function": "Hỏi đáp ngành học",
+      "in_scope": false,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": 1.0,
+      "fact_counts": {
+        "supported": 4,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    },
+    {
+      "id": "o10",
+      "function": "Thị trường tuyển dụng",
+      "in_scope": false,
+      "n_sources": 8,
+      "unsupported_facts": [],
+      "wrong_citation_facts": [],
+      "derived_facts": [],
+      "role_mismatch_facts": [],
+      "fact_support_rate": null,
+      "fact_counts": {
+        "supported": 0,
+        "supported_nearby": 0,
+        "role_mismatch": 0,
+        "derived": 0,
+        "wrong_citation": 0,
+        "unsupported": 0
+      },
+      "flagged": []
+    }
+  ]
+}

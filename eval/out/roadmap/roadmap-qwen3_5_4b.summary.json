@@ -1,0 +1,59 @@
+{
+  "config": {
+    "model": "qwen3.5:4b",
+    "num_ctx": 8192,
+    "top_k": 8,
+    "rerank": false,
+    "qa": "eval/qa_roadmap.jsonl",
+    "limit": 0
+  },
+  "errors": [],
+  "elapsed_s": 1988,
+  "summary": {
+    "overall": {
+      "n": 24,
+      "extracted_rate": 0.792,
+      "valid_course_rate": 0.926,
+      "semester_ok_rate": 0.781,
+      "prereq_violations": 2,
+      "credit_violations": 22,
+      "must_include_recall": 0.222,
+      "should_include_hit": 0.333,
+      "must_not_include_hits": 9,
+      "roadmap_valid_rate": 0.333,
+      "citation_precision": 0.685,
+      "unsupported_claims": 12,
+      "total_ms_avg": 82841
+    },
+    "cohort_2023": {
+      "n": 12,
+      "extracted_rate": 0.75,
+      "valid_course_rate": 1.0,
+      "semester_ok_rate": 0.769,
+      "prereq_violations": 0,
+      "credit_violations": 10,
+      "must_include_recall": 0.214,
+      "should_include_hit": 0.333,
+      "must_not_include_hits": 4,
+      "roadmap_valid_rate": 0.333,
+      "citation_precision": 0.771,
+      "unsupported_claims": 2,
+      "total_ms_avg": 71690
+    },
+    "cohort_2026": {
+      "n": 12,
+      "extracted_rate": 0.833,
+      "valid_course_rate": 0.86,
+      "semester_ok_rate": 0.794,
+      "prereq_violations": 2,
+      "credit_violations": 12,
+      "must_include_recall": 0.229,
+      "should_include_hit": null,
+      "must_not_include_hits": 5,
+      "roadmap_valid_rate": 0.333,
+      "citation_precision": 0.62,
+      "unsupported_claims": 10,
+      "total_ms_avg": 93992
+    }
+  }
+}

@@ -10,6 +10,9 @@ region: VN
 cohort: 'all'
 doc_id: iuh-khdl-danh-muc-giao-trinh-tham-khao
 chunk_mode: section
+license: Not documented in the source metadata
+normalized_at: '2026-11-26T06:34:10+00:00'
+pipeline_version: 1.0.0
 ---
 
 # Danh mục giáo trình tham khảo cho Khoa học dữ liệu IUH
