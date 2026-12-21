@@ -20,3 +20,5 @@ pipeline.py
 
 # Local report images
 /report_assets/
+
+AGENTS.md

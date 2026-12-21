@@ -43,7 +43,8 @@ class CurriculumRecommendationEngine:
         self.programs: dict[str, dict[str, Any]] = {}
         for path in sorted(self.data_dir.glob("*.json")):
             program = json.loads(path.read_text(encoding="utf-8"))
-            self.programs[program["doc_id"]] = program
+            if isinstance(program, dict) and "doc_id" in program and "semesters" in program:
+                self.programs[program["doc_id"]] = program
 
     async def recommend(self, request: RecommendationRequest) -> RecommendationResponse:
         program = self.programs.get(request.program_id)

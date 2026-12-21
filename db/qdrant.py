@@ -15,6 +15,7 @@ logger = logging.getLogger(__name__)
 
 
 DENSE, SPARSE = 'dense', 'sparse'
+EMBEDDING_DIMENSIONS: int | None = None
 
 def create_qdrant_client(config: QdrantConfig) -> AsyncQdrantClient:
     try:
@@ -33,8 +34,10 @@ async def _create_collection(
     client: AsyncQdrantClient,
     collection_name: str,
     ):
-    from rag.embeddings import EMBEDDING_DIMENSIONS
     global EMBEDDING_DIMENSIONS
+    if not EMBEDDING_DIMENSIONS:
+        from rag.embeddings import EMBEDDING_DIMENSIONS as _embedding_dimensions
+        EMBEDDING_DIMENSIONS = _embedding_dimensions
     if not EMBEDDING_DIMENSIONS:
         from agent.models import load_embedding_model
         from config import EmbeddingsConfig
@@ -151,7 +154,7 @@ class QdrantModel:
             
     
     def create_qdrant_client(self):
-        if isinstance(self.client, AsyncQdrantClient):
+        if isinstance(self.client_instance, AsyncQdrantClient):
             self.client = self.client_instance
         elif isinstance(self.client_instance, types.FunctionType):
             self.client = self.client_instance(self.config)

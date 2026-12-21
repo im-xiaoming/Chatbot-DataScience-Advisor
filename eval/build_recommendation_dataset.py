@@ -23,6 +23,8 @@ def build_cases() -> list[dict[str, Any]]:
     cases: list[dict[str, Any]] = []
     for source_path in sorted(SOURCE_DIR.glob("*.json")):
         program = json.loads(source_path.read_text(encoding="utf-8"))
+        if not isinstance(program, dict) or "doc_id" not in program or "semesters" not in program:
+            continue
         completed_required: list[str] = []
         for semester in sorted(program["semesters"], key=lambda row: row["semester"]):
             current = int(semester["semester"])

@@ -152,10 +152,15 @@ Các biến môi trường được mã nguồn đọc (qua `config/config.py`, 
 | `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | *(bắt buộc khi chạy DB/Alembic)* | Thông tin cơ sở dữ liệu PostgreSQL |
 | `HOST` | `localhost` | Địa chỉ hoặc URL máy chủ Qdrant (vd. `http://127.0.0.1:6333`) |
 | `OLLAMA_HOST` | `http://127.0.0.1:11434` | Địa chỉ máy chủ Ollama |
+| `RETRIEVER` | `qdrant` | `qdrant`: tìm hybrid trên Qdrant; `fake`: tìm từ khóa cục bộ (chế độ demo) |
+| `LLM` | `ollama` | `ollama`: dùng model Ollama; `fake`: câu trả lời mẫu để test giao diện |
 | `LLM_MODEL` | `qwen3.5:4b` | Tên model chat Ollama |
+| `DIRECT_CHAT` | `0` | `1`: bỏ qua LangGraph Agent, chạy thẳng định tuyến nhẹ + RAG |
+| `ADVISOR_IN_CHAT` | `0` | `1`: đưa lộ trình tính sẵn của `advisor/` làm nguồn `[1]` khi hỏi lộ trình |
 | `EMBED_CPU` | `1` | `1`: chạy embedding câu hỏi trên CPU (`num_gpu=0, num_ctx=512`) để giữ VRAM cho model chat; `0`: theo cấu hình mặc định |
 | `TOP_K` | `8` | Số chunk tối đa đưa vào ngữ cảnh sinh câu trả lời |
 | `NUM_CTX` | `8192` | Cửa sổ ngữ cảnh gửi cho Ollama |
+| `CHAT_MIN_DENSE_SCORE` | `0.48` | Ngưỡng điểm cosine tối thiểu của dense retrieval để loại ngữ cảnh không liên quan |
 | `RERANK` | `0` | `1`: bật xếp hạng lại bằng cross-encoder `BAAI/bge-reranker-v2-m3` |
 | `AUTH_REQUIRED` | `1` | `1`: bắt buộc đăng nhập JWT cho `/chat`; `0`: cho phép chat không cần đăng nhập |
 | `APP_DB` | `data/app.db` | Đường dẫn file SQLite lưu tài khoản và lịch sử hội thoại |
@@ -168,10 +173,13 @@ Các biến môi trường được mã nguồn đọc (qua `config/config.py`, 
 | Method & Path | Mô tả |
 | :--- | :--- |
 | `GET /` | Giao diện web tĩnh (`frontend/`) |
-| `GET /health` | Trả về chế độ hiện tại (`retriever`, `llm`, `rerank`, `auth`) |
-| `POST /chat` | Gửi câu hỏi (kèm `filters`, `goal`, `history`, `conversation_id`, `thread_id`), trả luồng SSE (`conversation`, `route`, `query`, `sources`, token, `clarify`, `done`, `error`) |
+| `GET /health` | Trả về chế độ hiện tại (`retriever`, `llm`, `rerank`, `auth`, `chat_mode`) |
+| `POST /chat` | Gửi câu hỏi (kèm `filters`, `goal`, `history`, `conversation_id`, `thread_id`), trả luồng SSE (`conversation`, `route`, `query`, `advisor`, `sources`, token, `clarify`, `done`, `error`) |
 | `POST /auth/register` · `POST /auth/login` · `GET /auth/me` | Đăng ký, đăng nhập (JWT) và lấy thông tin tài khoản hiện tại |
+| `GET /profile` · `PUT /profile` | Đọc và cập nhật hồ sơ sinh viên (mục tiêu nghề, khóa học, ghi chú cá nhân) |
 | `GET /conversations` · `GET /conversations/{cid}` · `DELETE /conversations/{cid}` | Quản lý lịch sử hội thoại theo người dùng |
+| `GET /careers` · `GET /careers/{id}` · `POST /profile/parse` · `POST /recommend` | Tư vấn cá nhân hóa từ `advisor/` (không cần Ollama/Qdrant) |
+| `POST /api/v1/recommendations/study-plan` | Gợi ý học phần theo học kỳ dựa trên kế hoạch đào tạo JSON (`api/recommendation.py`) |
 | `POST /feedback` | Lưu đánh giá 👍/👎 và nhận xét vào `FEEDBACK_FILE` |
 
 ## Ví dụ truy xuất có bộ lọc
@@ -228,13 +236,13 @@ Cả `search()` và `hybrid_search()` mặc định trả về `QueryResponse` c
 ### Kiểm thử tự động (`tests/` và `check_chunking.py`)
 
 ```powershell
-# Kiểm tra chia đoạn (51 tài liệu -> 870 chunk với chunk_size=1024)
+# Kiểm tra chia đoạn (51 tài liệu -> 693 chunk với chunk_size=1500 mặc định)
 uv run --locked python check_chunking.py
 
-# Chạy nhanh toàn bộ unit test (không cần Qdrant/Ollama đang chạy)
-uv run --locked pytest --ignore=tests/test_api.py --ignore=tests/test_auth.py -q
+# Chạy nhanh toàn bộ test ở chế độ demo (không cần Qdrant/Ollama)
+$env:RETRIEVER = 'fake'; $env:LLM = 'fake'; uv run --locked pytest -q
 
-# Chạy toàn bộ 171 test cases (bao gồm tích hợp API/Auth với Qdrant và Ollama thật)
+# Chạy toàn bộ test suite với Qdrant và Ollama thật
 uv run --locked pytest -q
 ```
 

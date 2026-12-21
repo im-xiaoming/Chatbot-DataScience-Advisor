@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 
-DEFAULT_MIN_DENSE_SCORE = 0.70
+DEFAULT_MIN_DENSE_SCORE = 0.48
 
 
 def passes_dense_relevance(score: float | None, minimum: float = DEFAULT_MIN_DENSE_SCORE) -> bool:

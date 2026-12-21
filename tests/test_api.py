@@ -39,7 +39,11 @@ def test_unknown_filter_field_is_rejected(app_client):
 def test_health_reports_modes(app_client):
     import api.main as m
     assert app_client.get("/health").json() == {
-        "retriever": m.RETRIEVER, "llm": m.LLM, "rerank": m.RERANK, "auth": False
+        "retriever": m.RETRIEVER,
+        "llm": m.LLM,
+        "rerank": m.RERANK,
+        "auth": False,
+        "chat_mode": "agent" if m.AGENT_ENABLED else "direct_rag",
     }
 
 
@@ -52,7 +56,8 @@ def test_done_event_reports_citations(app_client):
 def test_small_talk_answers_without_search(app_client):
     evs = list(events(app_client.post("/chat", json={"question": "xin chào"}).text))
     assert evs[0] == ("route", {"route": "small_talk"})  # agent không gọi tool
-    assert [e for e, _ in evs[1:]] == ["token", "done"] and evs[-1][1]["cited"] == []
+    assert evs[-1][0] == "done" and evs[-1][1]["cited"] == []
+    assert len(evs) >= 3 and all(e == "token" for e, _ in evs[1:-1])
 
 
 def test_identity_question_answers_without_search(app_client, monkeypatch):
@@ -88,6 +93,9 @@ def test_thread_id_from_clarify_never_causes_422(app_client):
 
 
 def test_clarification_resumes_with_ranked_curriculum_sources(app_client):
+    import api.main as m
+    if m.DEMO_MODE or m.DIRECT_CHAT:
+        pytest.skip("clarification requires LangGraph agent")
     from eval.common import load_qa
 
     case = next(r for r in load_qa("eval/qa_followup.jsonl") if r["id"] == "f02")
