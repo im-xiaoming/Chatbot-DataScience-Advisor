@@ -152,13 +152,17 @@ class Agent:
         retrieve: hàm tìm kiếm async, gọi dạng retrieve(câu, filters, k=k).
         top_k: số chunk lấy về cho mỗi câu hỏi.
         reranker: có thì lấy 2 x top_k rồi để cross-encoder chọn lại top_k.
+        advisor: True thì với câu hỏi xin lộ trình / chọn môn, đặt lộ trình do advisor/recommend.py tính sẵn làm nguồn
+            [1] của NGỮ CẢNH (advisor/chat.py) và gửi sự kiện "advisor". Mặc định tắt (ADVISOR_IN_CHAT=1 để bật).
     """
 
-    def __init__(self, generator: Generator, retrieve: Retrieve, *, top_k: int = 8, reranker: Any = None) -> None:
+    def __init__(self, generator: Generator, retrieve: Retrieve, *, top_k: int = 8, reranker: Any = None,
+                 advisor: bool = False) -> None:
         self.generator = generator
         self.retrieve = retrieve
         self.top_k = top_k
         self.reranker = reranker
+        self.advisor = advisor
         self.tool_llm = generator.llm.bind_tools([search_documents, ask_user, reply])
         self.no_ask_llm = generator.llm.bind_tools([search_documents, reply])  # khi đã hỏi lại đủ MAX_CLARIFY lần
         self.checkpointer = InMemorySaver()  # lưu graph đang chờ người dùng trả lời; mất khi khởi động lại API
@@ -309,6 +313,13 @@ class Agent:
             found = await asyncio.to_thread(self.reranker.rerank, query, found, self.top_k)
         else:
             found = await self.retrieve(search_q, filters, k=self.top_k)
+        if self.advisor:  # lộ trình tính sẵn từ kế hoạch đào tạo đứng đầu NGỮ CẢNH (nguồn [1])
+            point, info = await asyncio.to_thread(self._advisor_context, state["question"], state["history"],
+                                                  state.get("goal"))
+            if info is not None:
+                write(("advisor", info))
+            if point is not None:
+                found, topic = [point, *found], "course_plan"
         points = gen.select_points(found)
         write(("sources", {"intent": topic, "sources": [{
             "title": p["title"], "url": p["url"], "category": p["category"],
@@ -316,6 +327,16 @@ class Agent:
             "snippet": p["page_content"][:280],
         } for p in points]}))
         return {"query": query, "points": points, "topic": topic}
+
+    @staticmethod
+    def _advisor_context(question: str, history: Sequence[Message], goal: str | None) -> tuple[Any, Any]:
+        """advisor.chat.advisor_context, nuốt lỗi (bộ gợi ý lỗi thì chỉ ghi log, lượt chat vẫn chạy như cũ)."""
+        try:
+            from advisor.chat import advisor_context
+            return advisor_context(question, history, goal)
+        except Exception:
+            logger.exception("Advisor failed; bỏ qua lộ trình tính sẵn.")
+            return None, None
 
     async def _generate(self, state: State) -> State:
         """Node generate: stream câu trả lời dựa trên tài liệu, có trích dẫn [n] và kiểm tra môn học."""

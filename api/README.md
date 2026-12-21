@@ -69,6 +69,7 @@ Có thể chạy `uv run --locked python -m api.doctor` để kiểm tra Python,
 | `RETRIEVER` | `fake` | `fake`: tìm theo từ khoá, không cần Qdrant. `qdrant`: tìm hybrid (dense + sparse) trên collection `QQ`. |
 | `LLM` | `ollama` | `ollama`: model chat trong config (`qwen3.5:4b`). `fake`: câu trả lời mẫu, dùng cho test và làm giao diện. |
 | `RERANK` | `0` | `1`: lấy 2 × TOP_K chunk rồi sắp xếp lại bằng cross-encoder `BAAI/bge-reranker-v2-m3` (lần đầu tải model khoảng 2 GB). |
+| `ADVISOR_IN_CHAT` | `0` | `1`: câu hỏi lộ trình / chọn môn dùng lộ trình tính sẵn của `advisor/` làm nguồn [1] (xem `advisor/README.md`). |
 | `TOP_K` | `8` | Số chunk đưa vào ngữ cảnh. Đo trên eval: k=8 đủ ý hơn k=6 nhưng chậm hơn (xem chú thích trong `api/main.py`). |
 | `NUM_CTX` | `8192` | Cửa sổ ngữ cảnh gửi Ollama. Mặc định 32.768 của loader làm Ollama hết RAM trên máy 16 GB. |
 | `CHAT_MAX_OUTPUT_TOKENS` | `512` | Giới hạn độ dài câu trả lời RAG do Ollama sinh để giảm thời gian tạo nội dung dài. |

@@ -257,14 +257,31 @@ uv run --locked python -m eval.run_answers --limit 5
 uv run --locked python -m eval.run_roadmap --limit 3
 ```
 
+## Tư vấn cá nhân hoá (mapping, hồ sơ sinh viên, gợi ý lộ trình)
+
+Module [`advisor/`](advisor/README.md) gồm ba phần:
+- bảng liên kết nghề – kỹ năng – môn học ([`data/structured/career_skill_course_map.json`](data/structured/career_skill_course_map.json));
+- xử lý hồ sơ sinh viên: trích từ câu chat, quy đổi điểm, tín chỉ nợ, mức thành thạo kỹ năng;
+- thuật toán gợi ý: chấm điểm môn theo khoảng trống kỹ năng, rồi xếp lộ trình theo môn bắt buộc, nhóm tự chọn, điều kiện học phần và giới hạn tín chỉ.
+
+Module không cần Ollama hay Qdrant:
+
+```powershell
+uv run --locked python -m advisor.recommend --text "Mình vừa học xong học kỳ 4 khóa 2026, muốn làm Data Engineer"
+uv run --locked python -m eval.run_recommender --compare eval/out/roadmap/roadmap-qwen3_5_4b.summary.json
+```
+
+Trên 24 câu của `eval/qa_roadmap.jsonl`, thuật toán cho 100% lộ trình hợp lệ, so với 33,3% của chatbot LLM. Nó cũng chọn đúng 100% môn tự chọn mà tài liệu IUH gợi ý cho từng nghề, so với 33,3%. API có thêm `/careers`, `/profile/parse` và `/recommend`. Đặt `ADVISOR_IN_CHAT=1` để đưa lộ trình tính sẵn vào ngữ cảnh khi chatbot trả lời câu hỏi lộ trình.
+
 ## Cấu trúc mã nguồn
 
 | Đường dẫn | Vai trò |
 | :--- | :--- |
 | [`pipline.py`](pipline.py) | Pipeline kiểm duyệt, chia đoạn, lưu PostgreSQL và nạp vector vào Qdrant |
 | [`check_chunking.py`](check_chunking.py) | Script kiểm tra nhanh số lượng tài liệu, chunk và đầu sách giáo trình |
+| [`advisor/`](advisor/) | Mapping nghề – kỹ năng – môn học, hồ sơ sinh viên, thuật toán gợi ý lộ trình |
 | [`agent/`](agent/) | LangGraph Agent (`agent.py`), trình nạp mô hình (`models/loaders.py`) và prompt (`prompt/prompt.py`) |
-| [`api/`](api/) | FastAPI SSE (`main.py`), dịch vụ truy xuất Qdrant (`rag_service.py`), xác thực/SQLite (`auth.py`), phản hồi (`feedback.py`) |
+| [`api/`](api/) | FastAPI SSE (`main.py`), dịch vụ truy xuất Qdrant (`rag_service.py`), tư vấn lộ trình (`recommend.py`, `recommendation.py`), xác thực/SQLite (`auth.py`), phản hồi (`feedback.py`) |
 | [`frontend/`](frontend/) | Giao diện web chat tĩnh (HTML/CSS/JS, Markdown + trích dẫn tương tác) |
 | [`rag/ingestion/`](rag/ingestion/) | Đọc Markdown, kiểm duyệt/lọc trùng, chia đoạn (`loaders.py`), tạo point (`indexer.py`), contextual injection (`injection.py`) |
 | [`rag/embeddings/`](rag/embeddings/) | Dense embedding qua Ollama (`embedding.py`) và Sparse BM25 tiếng Việt (`helper.py`) |
@@ -277,7 +294,7 @@ uv run --locked python -m eval.run_roadmap --limit 3
 | [`common/`](common/) & [`utils/`](utils/) | Tiện ích UUID, logging, wrapper bất đồng bộ và hàm lưu DB |
 | [`data/`](data/) | Dữ liệu thô (`raw/`), Markdown chuẩn hóa (`normalized/`), kế hoạch đào tạo JSON (`structured/`) |
 | [`eval/`](eval/) | Bộ câu hỏi có nhãn, script đo đạc và kết quả đánh giá |
-| [`tests/`](tests/) | Bộ kiểm thử tự động `pytest` (171 test cases) |
+| [`tests/`](tests/) | Bộ kiểm thử tự động `pytest` |
 
 ## Giấy phép
 
