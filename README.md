@@ -1,37 +1,81 @@
 # Chatbot Data Science Advisor
 
-Hệ thống lập chỉ mục và truy xuất tài liệu tiếng Việt phục vụ tư vấn ngành Khoa học dữ liệu và tra cứu thông tin học vụ tại Trường Đại học Công nghiệp TP. Hồ Chí Minh (IUH). Kho dữ liệu bao gồm tuyển sinh, chương trình đào tạo, nghề nghiệp, xu hướng thị trường, quy chế, học bổng, học phí và hỗ trợ sinh viên.
+Hệ thống chatbot RAG tư vấn học tập và định hướng nghề nghiệp tiếng Việt dành cho sinh viên ngành **Khoa học Dữ liệu (KHDL)** tại **Trường Đại học Công nghiệp TP. Hồ Chí Minh (IUH)**.
 
-Bản hiện tại có API FastAPI và giao diện chat web. API truy xuất tài liệu từ Qdrant, gửi các đoạn liên quan cho Ollama và trả dần câu trả lời kèm nguồn. SQLite lưu tài khoản và lịch sử hội thoại khi người dùng đăng nhập.
+Hệ thống kết hợp lưu trữ kép (**PostgreSQL** + **Qdrant**), tìm kiếm lai (**Dense + Sparse BM25/IDF + RRF**), điều phối hội thoại bằng **LangGraph Agent**, sinh câu trả lời stream qua **FastAPI (SSE)** với **Ollama**, kiểm chứng trích dẫn/số liệu/môn học tự động và giao diện web tĩnh trong `frontend/`.
 
-## Kiến trúc
+## Phạm vi dữ liệu
+
+Kho tri thức tại [`data/normalized/`](data/normalized/) gồm **60 tệp Markdown** đã chuẩn hóa metadata (khi kiểm duyệt bằng `pipline.py --review-only`: **51 tài liệu đạt kiểm tra**, **8 tài liệu chờ đối chiếu**, **1 bản trùng lặp**) thuộc 8 nhóm:
+
+- `curriculum`: chương trình đào tạo, danh mục ngành, giới thiệu ngành, giáo trình tham khảo
+- `regulation`: quy chế đào tạo tín chỉ, buộc thôi học, cảnh báo học tập, bảo lưu, chuẩn tiếng Anh, xét tốt nghiệp
+- `academic_notice`: thông báo học vụ, biểu mẫu, hướng dẫn đăng ký học phần, lịch thi/tốt nghiệp
+- `scholarship_tuition`: quy định học bổng, miễn giảm và nộp học phí
+- `admission`: thông báo tuyển sinh
+- `student_support`: hỗ trợ sinh viên, LMS, đánh giá rèn luyện, liên hệ đơn vị
+- `career_role`: mô tả vai trò Data Analyst, Data Engineer, Data Scientist, ML Engineer, BI Analyst và liên hệ môn học
+- `market_trend`: báo cáo lương và xu hướng tuyển dụng (ITviec, Adecco, TopDev, WEF)
+
+Ngoài ra, [`data/structured/`](data/structured/) chứa kế hoạch đào tạo dạng JSON cho **khóa 2023** và **khóa 2026 (163 tín chỉ)** phục vụ kiểm chứng mã môn, học kỳ, tín chỉ và môn học trước/tiên quyết/song hành.
+
+## Kiến trúc hệ thống
+
+### 1. Luồng lập chỉ mục ngoại tuyến
 
 ```mermaid
 flowchart LR
-    A["Markdown đã chuẩn hóa"] --> B["Chia đoạn và tạo metadata"]
-    B --> C["PostgreSQL<br/>docs và chunks"]
-    B --> D["Vector dense và sparse"]
-    D --> E["Qdrant<br/>Vector và payload"]
-    Q["Câu hỏi và bộ lọc"] --> F["Dense và sparse prefetch"]
-    E --> F
-    F --> G["Hợp nhất thứ hạng bằng RRF"]
-    G --> H["Đoạn trích và thông tin nguồn"]
+    A["Markdown trong data/normalized/"] --> B["Kiểm duyệt & lọc trùng (loaders.py)"]
+    B --> C["Chia đoạn theo Heading + RecursiveSplitter"]
+    C --> D["PostgreSQL (docs, chunks)"]
+    C --> E["Dense: qwen3-embedding:4b (Ollama)"]
+    C --> F["Sparse: underthesea + BM25-TF (CRC32)"]
+    E --> G["Qdrant collection QQ (named vectors + payload index)"]
+    F --> G
 ```
 
-- **PostgreSQL** lưu tài liệu và đoạn văn bản trong hai bảng `docs` và `chunks`. Alembic quản lý schema.
-- **Qdrant** lưu một point cho mỗi đoạn, cùng hai named vector `dense` và `sparse`. Payload liên kết với PostgreSQL qua `doc_id` và `chunk_id`, đồng thời chứa tiêu đề, nội dung, mục và URL nguồn.
-- **Dense retrieval** dùng `qwen3-embedding:4b` qua Ollama để tìm theo ngữ nghĩa. **Sparse retrieval** dùng trọng số từ khóa tính trong pipeline kết hợp với IDF của Qdrant. Hybrid search hợp nhất hai danh sách theo thứ hạng bằng Reciprocal Rank Fusion (RRF).
-- **Filtering** áp dụng điều kiện bắt buộc cho cả hai nhánh trước khi hợp nhất. Bộ lọc riêng của mỗi nhánh được kết hợp với bộ lọc chung bằng phép AND. Payload hỗ trợ các trường như `doc_id`, `category` và `published_date`.
+### 2. Luồng hỏi đáp trực tuyến
+
+```mermaid
+flowchart LR
+    U["Web UI / POST /chat (SSE)"] --> AG["LangGraph Agent (agent/agent.py)"]
+    AG -- "reply" --> R["Trả lời thẳng (small_talk)"]
+    AG -- "ask_user" --> CL["Tạm dừng interrupt() hỏi làm rõ"]
+    CL -. "Resume theo thread_id" .-> AG
+    AG -- "search_documents" --> Q["Viết lại truy vấn & phân loại 5 chủ đề"]
+    Q --> S["Qdrant Hybrid Search (RRF) + MetadataFilter"]
+    S --> RR["Tùy chọn Rerank (bge-reranker-v2-m3)"]
+    RR --> G["Generator + Ollama (qwen3.5:4b) stream SSE"]
+    G --> V["Kiểm chứng trích dẫn, số liệu, môn học"]
+    V --> U
+```
+
+### Các thành phần chính
+
+- **Lưu trữ kép ([`db/`](db/), [`alembic/`](alembic/))**:
+  - **PostgreSQL** lưu tài liệu gốc (`docs`) và đoạn văn bản (`chunks`) qua SQLAlchemy Async (`asyncpg`), quản lý schema bằng Alembic.
+  - **Qdrant** lưu mỗi đoạn thành một point với 2 named vector `dense` (Cosine) và `sparse` (`Modifier.IDF`). Payload liên kết với PostgreSQL qua `doc_id` và `chunk_id` (`<doc_id>+<15 chữ số>`), đánh index cho các trường lọc (`category`, `doc_id`, `publisher`, `authority`, `language`, `region`, `section_path`, `published_date`, `valid_until`...).
+- **Truy xuất, lọc & xếp hạng lại ([`rag/retrieval/`](rag/retrieval/), [`rag/rerank/`](rag/rerank/))**:
+  - `QdrantSearch` hỗ trợ tìm `dense`, `sparse` và `hybrid` (gộp bằng Reciprocal Rank Fusion — RRF).
+  - `MetadataFilter` dịch bộ lọc Pydantic sang `models.Filter` của Qdrant và áp dụng chung cho cả hai nhánh `dense`/`sparse` trước khi hợp nhất.
+  - `Reranker` tùy chọn (`RERANK=1`) lấy `2 * TOP_K` ứng viên và chấm lại bằng cross-encoder `BAAI/bge-reranker-v2-m3`.
+- **Agent & Generation ([`agent/`](agent/), [`rag/generation/`](rag/generation/))**:
+  - LangGraph `StateGraph` (`InMemorySaver`) định tuyến câu hỏi qua 3 tool: `search_documents` (RAG), `ask_user` (hỏi lại tối đa `MAX_CLARIFY = 2` lượt qua `interrupt()`), và `reply` (xã giao/hội thoại).
+  - `Generator` chuẩn hóa viết tắt (`HK`, `KHDL`), viết lại câu hỏi nối tiếp bảo toàn chi tiết (`standalone_query`), phân loại 5 chủ đề (`course_plan`, `career`, `graduation`, `market`, `general`), chọn đoạn trong ngân sách 12.000 ký tự và lọc thẻ `<think>...</think>` khi stream token.
+- **Kiểm chứng tự động ([`rag/verification/`](rag/verification/), [`rag/generation/verify.py`](rag/generation/verify.py), [`rag/generation/course_check.py`](rag/generation/course_check.py))**:
+  - Sau mỗi câu trả lời RAG, hệ thống đối chiếu mệnh đề có `[n]` với nguồn trích dẫn (`check_citations`), kiểm tra số liệu/ngày/tiền/vai trò số liệu (`verify_facts`), kiểm tra mã môn/tên môn/học kỳ theo niên giám (`CourseCatalog` & `plan.py`), và hỗ trợ thẩm định lộ trình nhiều học kỳ (`roadmap.py`).
+- **API, xác thực & giao diện ([`api/`](api/), [`frontend/`](frontend/))**:
+  - FastAPI cung cấp SSE streaming cho `/chat`, đăng ký/đăng nhập JWT HS256 và lưu lịch sử hội thoại trên SQLite (`data/app.db`), thu thập phản hồi người dùng (`/feedback`), cùng giao diện web tĩnh tại `/`.
 
 ## Yêu cầu môi trường
 
-- Python theo [.python-version](.python-version), hiện là 3.13, và `uv` để đồng bộ phụ thuộc.
-- Docker và Docker Compose để chạy PostgreSQL 17. Các lệnh dưới đây cũng dùng Docker cho Qdrant và Ollama.
-- Cấu hình phụ thuộc hiện tại lấy PyTorch và TorchVision từ kho wheel CUDA khai báo trong [pyproject.toml](pyproject.toml). Máy không có wheel tương thích với cấu hình này cần điều chỉnh cấu hình phụ thuộc theo môi trường.
+- Python theo [`.python-version`](.python-version) (hiện là **3.13**) và [`uv`](https://docs.astral.sh/uv/) để đồng bộ phụ thuộc.
+- Docker và Docker Compose để chạy PostgreSQL 17, Qdrant và Ollama.
+- [`pyproject.toml`](pyproject.toml) khai báo PyTorch và TorchVision từ chỉ mục wheel CUDA (`pytorch-cu132`). Nếu chạy trên môi trường không tương thích chỉ mục này, cần điều chỉnh cấu hình nguồn gói tương ứng.
 
-## Chạy cục bộ trên Windows
+## Hướng dẫn chạy cục bộ trên Windows (PowerShell)
 
-Hướng dẫn này dùng PowerShell tại thư mục gốc của repo và collection `QQ` đã được lập chỉ mục. Mở Docker Desktop và đợi Docker Engine sẵn sàng trước khi chạy lệnh.
+Thực hiện tất cả các lệnh từ thư mục gốc của repository. Đảm bảo **Docker Desktop** đã khởi động trước khi chạy.
 
 ### 1. Đồng bộ thư viện và khởi động dịch vụ
 
@@ -41,23 +85,24 @@ docker compose up -d --wait
 docker start ds-advisor-qdrant ds-advisor-ollama
 ```
 
-Docker Compose khởi động PostgreSQL. API hỏi đáp đọc dữ liệu đã lập chỉ mục từ Qdrant. PostgreSQL phục vụ bước nạp dữ liệu và có thể bỏ qua khi chỉ chạy chat với collection có sẵn.
-
-Nếu Docker báo thiếu container Qdrant hoặc Ollama, chạy lệnh tạo tương ứng. Nếu volume cũ vẫn còn, các lệnh dùng lại dữ liệu trong volume đó.
+Nếu chưa có container Qdrant hoặc Ollama, tạo mới bằng các lệnh sau (giữ lại volume cũ nếu đã tồn tại):
 
 ```powershell
 docker run -d --name ds-advisor-qdrant -p 127.0.0.1:6333:6333 -v ds-advisor-qdrant:/qdrant/storage qdrant/qdrant:latest
 docker run -d --name ds-advisor-ollama -p 127.0.0.1:11434:11434 -v ds-advisor-ollama:/root/.ollama ollama/ollama
 ```
 
-Kiểm tra mô hình bằng `docker exec ds-advisor-ollama ollama list`. Chạy lệnh tương ứng nếu thiếu mô hình.
+Kiểm tra và tải hai mô hình Ollama mà hệ thống sử dụng (`qwen3-embedding:4b` và `qwen3.5:4b`):
 
 ```powershell
+docker exec ds-advisor-ollama ollama list
 docker exec ds-advisor-ollama ollama pull qwen3-embedding:4b
 docker exec ds-advisor-ollama ollama pull qwen3.5:4b
 ```
 
-### 2. Kiểm tra dữ liệu trong Qdrant
+### 2. Kiểm tra hoặc lập chỉ mục dữ liệu
+
+Kiểm tra số điểm hiện có trong collection `QQ` trên Qdrant:
 
 ```powershell
 (Invoke-RestMethod -Method Post `
@@ -66,9 +111,9 @@ docker exec ds-advisor-ollama ollama pull qwen3.5:4b
     -Body '{"exact":true}').result.count
 ```
 
-Collection đã kiểm chứng trước đây có **740 điểm**. Nếu đang dùng collection đó và lệnh trả về `740`, tiếp tục bước 3. Khi dùng một bộ dữ liệu khác, đối chiếu số điểm với lần lập chỉ mục tương ứng.
+Với bộ dữ liệu hiện tại trong repo (`chunk_size=1500, chunk_overlap=200`, `checked_only=True`), collection `QQ` và bảng `chunks` trong PostgreSQL khớp **51 tài liệu / 693 điểm**. Nếu collection `QQ` đã sẵn sàng, chuyển thẳng sang bước 3.
 
-Khi dựng collection mới từ Markdown, cấu hình PostgreSQL trong `.env` theo `.env.example` và chạy các lệnh sau từ thư mục gốc. Pipeline chỉ nạp tài liệu đạt kiểm tra, bỏ qua bản trùng và các tài liệu đang chờ đối chiếu.
+Nếu cần lập chỉ mục lại từ đầu, tạo file `.env` theo [`.env.example`](.env.example) (khớp thông tin Postgres trong [`docker-compose.yaml`](docker-compose.yaml)) rồi chạy:
 
 ```powershell
 uv run --locked python pipline.py --review-only
@@ -76,13 +121,11 @@ uv run --locked alembic upgrade head
 uv run --locked python pipline.py --collection_name QQ
 ```
 
-Lệnh cuối ghi vào PostgreSQL và upsert từng lô vào collection đã chọn. Khi lập lại chỉ mục sau khi thay đổi nội dung hoặc cách chia đoạn, dùng collection mới để tránh giữ các điểm cũ. API hiện đọc collection `QQ`.
+> Lưu ý: `pipline.py` chỉ nạp các tài liệu đạt `passed_checks` (bỏ qua `pending_review` và bản `duplicate`). Khi thay đổi cách chia đoạn hoặc nội dung, nên nạp sang một collection mới để tránh tồn đọng point cũ.
 
-### 3. Chạy FastAPI và mở giao diện
+### 3. Chạy FastAPI và mở giao diện web
 
 ```powershell
-$env:RETRIEVER = 'qdrant'
-$env:LLM = 'ollama'
 $env:HOST = 'http://127.0.0.1:6333'
 $env:OLLAMA_HOST = 'http://127.0.0.1:11434'
 $env:AUTH_REQUIRED = '0'
@@ -91,19 +134,49 @@ $env:RERANK = '0'
 uv run --locked uvicorn api.main:app --host 127.0.0.1 --port 8000
 ```
 
-Khi Uvicorn báo đã chạy, giữ terminal mở và truy cập [giao diện chat](http://127.0.0.1:8000). Dùng [`/health`](http://127.0.0.1:8000/health) để xác nhận API đã bật `retriever=qdrant` và `llm=ollama`.
+Truy cập giao diện tại `http://127.0.0.1:8000` và kiểm tra trạng thái tại `http://127.0.0.1:8000/health`.
 
-Câu hỏi thử:
+Câu hỏi mẫu để kiểm thử:
 
 > Theo quy chế đào tạo tín chỉ ban hành năm 2025, sinh viên bị buộc thôi học trong những trường hợp nào?
 
-`AUTH_REQUIRED=0` cho phép chat khi chưa đăng nhập. Đặt `AUTH_REQUIRED=1` trước khi khởi động API nếu muốn yêu cầu đăng nhập và lưu lịch sử theo tài khoản. Sau khi khởi động lại máy, mở Docker Desktop, khởi động các container rồi chạy lại bước 3. Chạy lại `uv sync --locked` khi pull về thay đổi phụ thuộc.
+Đặt `$env:AUTH_REQUIRED = '1'` (mặc định) nếu muốn yêu cầu đăng ký/đăng nhập và lưu lịch sử hội thoại theo tài khoản.
 
-Xem thêm biến môi trường và cách chạy đánh giá trong [tài liệu API](api/README.md).
+## Biến môi trường
+
+Các biến môi trường được mã nguồn đọc (qua `config/config.py`, `.env` hoặc `os.getenv`):
+
+| Biến | Mặc định | Mô tả |
+| :--- | :--- | :--- |
+| `DATABASE_URL` | *(bắt buộc khi chạy DB/Alembic)* | Chuỗi kết nối PostgreSQL dạng `postgresql+asyncpg://user:pass@host:5432/db` |
+| `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | *(bắt buộc khi chạy DB/Alembic)* | Thông tin cơ sở dữ liệu PostgreSQL |
+| `HOST` | `localhost` | Địa chỉ hoặc URL máy chủ Qdrant (vd. `http://127.0.0.1:6333`) |
+| `OLLAMA_HOST` | `http://127.0.0.1:11434` | Địa chỉ máy chủ Ollama |
+| `LLM_MODEL` | `qwen3.5:4b` | Tên model chat Ollama |
+| `EMBED_CPU` | `1` | `1`: chạy embedding câu hỏi trên CPU (`num_gpu=0, num_ctx=512`) để giữ VRAM cho model chat; `0`: theo cấu hình mặc định |
+| `TOP_K` | `8` | Số chunk tối đa đưa vào ngữ cảnh sinh câu trả lời |
+| `NUM_CTX` | `8192` | Cửa sổ ngữ cảnh gửi cho Ollama |
+| `RERANK` | `0` | `1`: bật xếp hạng lại bằng cross-encoder `BAAI/bge-reranker-v2-m3` |
+| `AUTH_REQUIRED` | `1` | `1`: bắt buộc đăng nhập JWT cho `/chat`; `0`: cho phép chat không cần đăng nhập |
+| `APP_DB` | `data/app.db` | Đường dẫn file SQLite lưu tài khoản và lịch sử hội thoại |
+| `AUTH_SECRET` | *(tự sinh trong SQLite)* | Khóa bí mật ký JWT HS256 |
+| `TOKEN_DAYS` | `7` | Số ngày hiệu lực của token đăng nhập |
+| `FEEDBACK_FILE` | `eval/out/feedback.jsonl` | File JSONL ghi phản hồi người dùng từ `/feedback` |
+
+## Endpoints API chính
+
+| Method & Path | Mô tả |
+| :--- | :--- |
+| `GET /` | Giao diện web tĩnh (`frontend/`) |
+| `GET /health` | Trả về chế độ hiện tại (`retriever`, `llm`, `rerank`, `auth`) |
+| `POST /chat` | Gửi câu hỏi (kèm `filters`, `goal`, `history`, `conversation_id`, `thread_id`), trả luồng SSE (`conversation`, `route`, `query`, `sources`, token, `clarify`, `done`, `error`) |
+| `POST /auth/register` · `POST /auth/login` · `GET /auth/me` | Đăng ký, đăng nhập (JWT) và lấy thông tin tài khoản hiện tại |
+| `GET /conversations` · `GET /conversations/{cid}` · `DELETE /conversations/{cid}` | Quản lý lịch sử hội thoại theo người dùng |
+| `POST /feedback` | Lưu đánh giá 👍/👎 và nhận xét vào `FEEDBACK_FILE` |
 
 ## Ví dụ truy xuất có bộ lọc
 
-Lưu ví dụ vào một tệp Python ở thư mục gốc và chạy bằng `uv run --locked python <tên-tệp>.py`. Ví dụ lọc nhóm `regulation` và in tiêu đề, mục cùng URL của các đoạn được tìm thấy.
+Lưu đoạn mã sau thành tệp Python ở thư mục gốc và chạy bằng `uv run --locked python <tên-tệp>.py`:
 
 ```python
 import asyncio
@@ -139,7 +212,7 @@ async def main():
             format=True,
         )
         for point in results:
-            print(point.title, " / ".join(point.section_path), point.url)
+            print(point.title, "|", " / ".join(point.section_path), "|", point.url)
     finally:
         await client.close()
 
@@ -148,26 +221,63 @@ if __name__ == "__main__":
     asyncio.run(main())
 ```
 
-Để giới hạn truy vấn vào một tài liệu cụ thể, dùng `FieldCondition` với `key="doc_id"` và giá trị lấy từ bảng `docs` hoặc payload. Cả `search()` và `hybrid_search()` mặc định trả response Qdrant. Với `format=True`, chúng trả `list[QueryPoint]`. Khi truy vấn thành công nhưng bộ lọc không khớp, danh sách điểm rỗng. Lỗi truy vấn được truyền về bên gọi.
+Cả `search()` và `hybrid_search()` mặc định trả về `QueryResponse` của Qdrant; đặt `format=True` để nhận `list[QueryPoint]`. Ở tầng API, có thể dùng [`MetadataFilter`](rag/retrieval/metadata.py) để tạo bộ lọc theo `category`, `exclude_category`, `doc_id`, `publisher`, `authority`, `language`, `region`, `section`, `published_from`, `published_to` và `valid_at`.
 
-## Kiểm chứng và đánh giá
+## Kiểm thử và đánh giá
 
-Kiểm thử tích hợp trên collection `QQ` đã chạy truy vấn dense-only, sparse-only và hybrid. Với câu “Quy định về buộc thôi học”, bộ lọc theo `doc_id` của Quy chế đào tạo tín chỉ ban hành năm 2025 trả về 5 đoạn, tất cả thuộc đúng tài liệu. Các ca lọc xung đột, bộ lọc không khớp, thiếu vector và lỗi Qdrant `404` cũng đã được kiểm tra.
+### Kiểm thử tự động (`tests/` và `check_chunking.py`)
 
-Để đánh giá chất lượng truy xuất, dùng cùng một tập câu hỏi có nhãn nguồn hoặc đoạn đúng cho cả ba chế độ. Báo cáo **Hit@5** cho tỷ lệ câu có ít nhất một kết quả đúng trong top 5, **MRR@5** cho thứ hạng của kết quả đúng đầu tiên và **p50/p95** cho độ trễ. Khi đánh giá bộ lọc, kiểm tra riêng tỷ lệ kết quả thỏa tất cả điều kiện bắt buộc. Repo chưa công bố kết quả benchmark trên tập câu hỏi có nhãn.
+```powershell
+# Kiểm tra chia đoạn (51 tài liệu -> 870 chunk với chunk_size=1024)
+uv run --locked python check_chunking.py
+
+# Chạy nhanh toàn bộ unit test (không cần Qdrant/Ollama đang chạy)
+uv run --locked pytest --ignore=tests/test_api.py --ignore=tests/test_auth.py -q
+
+# Chạy toàn bộ 171 test cases (bao gồm tích hợp API/Auth với Qdrant và Ollama thật)
+uv run --locked pytest -q
+```
+
+### Đánh giá chất lượng hệ thống (`eval/`)
+
+Thư mục [`eval/`](eval/) chứa bộ dữ liệu đánh giá (`qa.jsonl` — 148 câu, `qa_followup.jsonl` — 12 hội thoại nối tiếp, `qa_roadmap.jsonl` — 24 bài toán lộ trình, `query_cases.jsonl` — 171 ca phân loại & viết lại truy vấn) cùng các script đo đạc và báo cáo tại [`eval/README.md`](eval/README.md) và [`eval/results.md`](eval/results.md):
+
+```powershell
+# Phân loại chủ đề truy vấn (dev/test)
+uv run --locked python -m eval.run_queries --split dev
+uv run --locked python -m eval.run_queries --split test
+
+# So sánh truy xuất dense / sparse / hybrid trên Qdrant (thêm --rerank để đo cùng cross-encoder)
+uv run --locked python -m eval.run_retrieval --mode qdrant --strategies dense,sparse,hybrid
+
+# Đánh giá câu trả lời đầu-cuối (dùng --limit N hoặc --only id1,id2 để thử nhanh)
+uv run --locked python -m eval.run_answers --limit 5
+
+# Đánh giá lập lộ trình học theo kế hoạch đào tạo JSON
+uv run --locked python -m eval.run_roadmap --limit 3
+```
 
 ## Cấu trúc mã nguồn
 
 | Đường dẫn | Vai trò |
-| --- | --- |
-| [`pipline.py`](pipline.py) | Điểm chạy pipeline lập chỉ mục |
-| [`data/`](data/) | Nguồn thô và tài liệu Markdown đã chuẩn hóa |
-| [`rag/ingestion/`](rag/ingestion/) | Đọc, chia đoạn và lập chỉ mục |
-| [`rag/embeddings/`](rag/embeddings/) | Tạo vector dense và sparse |
-| [`rag/retrieval/`](rag/retrieval/) | Truy xuất Qdrant, hợp nhất và lọc kết quả |
-| [`rag/rerank/`](rag/rerank/) | Mô-đun cross-encoder |
-| [`db/`](db/) và [`alembic/`](alembic/) | Kết nối, mô hình lưu trữ, payload index và migration |
-| [`agent/`](agent/) và [`config/`](config/) | Cấu hình, trình nạp mô hình và prompt |
+| :--- | :--- |
+| [`pipline.py`](pipline.py) | Pipeline kiểm duyệt, chia đoạn, lưu PostgreSQL và nạp vector vào Qdrant |
+| [`check_chunking.py`](check_chunking.py) | Script kiểm tra nhanh số lượng tài liệu, chunk và đầu sách giáo trình |
+| [`agent/`](agent/) | LangGraph Agent (`agent.py`), trình nạp mô hình (`models/loaders.py`) và prompt (`prompt/prompt.py`) |
+| [`api/`](api/) | FastAPI SSE (`main.py`), dịch vụ truy xuất Qdrant (`rag_service.py`), xác thực/SQLite (`auth.py`), phản hồi (`feedback.py`) |
+| [`frontend/`](frontend/) | Giao diện web chat tĩnh (HTML/CSS/JS, Markdown + trích dẫn tương tác) |
+| [`rag/ingestion/`](rag/ingestion/) | Đọc Markdown, kiểm duyệt/lọc trùng, chia đoạn (`loaders.py`), tạo point (`indexer.py`), contextual injection (`injection.py`) |
+| [`rag/embeddings/`](rag/embeddings/) | Dense embedding qua Ollama (`embedding.py`) và Sparse BM25 tiếng Việt (`helper.py`) |
+| [`rag/retrieval/`](rag/retrieval/) | Truy xuất `dense`/`sparse`/`hybrid` RRF (`filtering.py`) và bộ lọc metadata (`metadata.py`) |
+| [`rag/rerank/`](rag/rerank/) | Cross-encoder `BAAI/bge-reranker-v2-m3` (`cross_encoder.py`, `reranker.py`) |
+| [`rag/generation/`](rag/generation/) | Viết lại truy vấn, phát hiện chủ đề, dựng prompt, stream SSE, kiểm tra môn học và số liệu |
+| [`rag/verification/`](rag/verification/) | Kiểm chứng trích dẫn mệnh đề, số liệu, kế hoạch đào tạo JSON (`2023`/`2026`) và lộ trình học |
+| [`db/`](db/) & [`alembic/`](alembic/) | Client/schema Qdrant, ORM PostgreSQL bất đồng bộ và migration Alembic |
+| [`config/`](config/) | Cấu hình tập trung bằng `pydantic-settings` |
+| [`common/`](common/) & [`utils/`](utils/) | Tiện ích UUID, logging, wrapper bất đồng bộ và hàm lưu DB |
+| [`data/`](data/) | Dữ liệu thô (`raw/`), Markdown chuẩn hóa (`normalized/`), kế hoạch đào tạo JSON (`structured/`) |
+| [`eval/`](eval/) | Bộ câu hỏi có nhãn, script đo đạc và kết quả đánh giá |
+| [`tests/`](tests/) | Bộ kiểm thử tự động `pytest` (171 test cases) |
 
 ## Giấy phép
 
