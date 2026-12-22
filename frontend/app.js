@@ -240,9 +240,8 @@ function openRecommendationDialog() {
 $('recommendOpen').onclick = openRecommendationDialog;
 
 // ---------- gợi ý môn học từ API recommendation ----------
-function recommendationMessage(text, data) {
+function recommendationMessage(data) {
   $('welcome').hidden = true;
-  thread.append(userEl(text));
   const el = document.createElement('div');
   el.className = 'msg bot';
   const courses = data.recommendations || [];
@@ -297,7 +296,7 @@ $('recommendForm').onsubmit = async (e) => {
     const response = await api('/api/v1/recommendations/study-plan', { method: 'POST', body: JSON.stringify(request) });
     if (!response.ok) throw new Error(await errorText(response));
     const data = await response.json();
-    loading.remove(); recommendationMessage(question, data);
+    loading.remove(); recommendationMessage(data);
   } catch (err) {
     loading.remove();
     const message = err.message === 'unauthorized' ? 'Phiên đăng nhập hết hạn. Hãy đăng nhập lại rồi thử tiếp.' : err.message || 'Không kết nối được API gợi ý.';
@@ -496,13 +495,14 @@ function fillBot(el, msg, streaming) {
       ${msg.stopped ? '<span class="timing">Đã dừng</span>' : ''}`;
   }
 }
+const msgIndex = (el) => (el?.dataset.msgIdx === undefined ? -1 : Number(el.dataset.msgIdx));
 thread.onclick = (e) => {
   const cite = e.target.closest('.cite');
   if (cite) {
     const box = cite.closest('.body').querySelector(`.src[data-n="${cite.dataset.n}"]`);
     if (box) {
       // tô sáng câu của nguồn [n] khớp với mệnh đề chứa nút vừa bấm (verification.claims[].evidence)
-      const idx = [...thread.querySelectorAll('.msg')].indexOf(cite.closest('.msg'));
+      const idx = msgIndex(cite.closest('.msg'));
       const claim = claimOfCite(cite, verificationOf(currentChat()?.messages[idx] || {}));
       const ev = box.querySelector('.ev');
       if (ev && claim) { ev.innerHTML = `<mark>${esc(plain(claim.evidence[cite.dataset.n]))}</mark>`; ev.hidden = false; }
@@ -513,10 +513,11 @@ thread.onclick = (e) => {
     return;
   }
   const act = e.target.closest('[data-act]'); if (!act) return;
-  const idx = [...thread.querySelectorAll('.msg')].indexOf(act.closest('.msg'));
+  const msgEl = act.closest('.msg');
+  const idx = msgIndex(msgEl);
   const chat = currentChat(); const m = chat?.messages[idx]; if (!m) return;
-  if (act.dataset.act === 'up') sendFeedback(m, chat.messages[idx - 1]?.content, 1, null, act.closest('.msg'));
-  if (act.dataset.act === 'down') askReason(m, chat.messages[idx - 1]?.content, act.closest('.msg'));
+  if (act.dataset.act === 'up') sendFeedback(m, chat.messages[idx - 1]?.content, 1, null, msgEl);
+  if (act.dataset.act === 'down') askReason(m, chat.messages[idx - 1]?.content, msgEl);
   if (act.dataset.act === 'copy') navigator.clipboard?.writeText(m.content).then(() => toast('Đã sao chép câu trả lời'));
   if (act.dataset.act === 'retry' && !controller) {  // hỏi lại = gửi lại câu hỏi đó thành một lượt mới
     const q = chat.messages[idx - 1]?.content; if (q) send(q);
@@ -561,10 +562,10 @@ function renderThread() {
   $('heroKicker').textContent = me ? `Xin chào ${me.display_name}!` : 'Xin chào tân sinh viên!';
   thread.querySelectorAll('.msg').forEach((n) => n.remove());
   $('welcome').hidden = !!chat?.messages.length;
-  for (const m of chat?.messages || []) {
+  (chat?.messages || []).forEach((m, i) => {
     if (m.role === 'user') thread.append(userEl(m.content));
-    else { const el = botEl(); thread.append(el); fillBot(el, m, false); }
-  }
+    else { const el = botEl(); el.dataset.msgIdx = i; thread.append(el); fillBot(el, m, false); }
+  });
   renderRecent();
   if (chat?.messages.length) toBottom(true); else scroll.scrollTop = 0;
 }
@@ -585,10 +586,10 @@ async function send(text) {
   const history = token ? [] : chat.messages.filter((m) => m.content && !m.error).map(({ role, content }) => ({ role, content }));
   chat.messages.push({ role: 'user', content: text });
   const msg = { role: 'assistant', content: '', sources: [] };
-  chat.messages.push(msg);
+  const msgIdx = chat.messages.push(msg) - 1;
   $('welcome').hidden = true;
   thread.append(userEl(text));
-  const el = botEl(); thread.append(el); toBottom(true);
+  const el = botEl(); el.dataset.msgIdx = msgIdx; thread.append(el); toBottom(true);
   input.value = ''; autosize();
 
   controller = new AbortController(); composer.classList.add('busy');
