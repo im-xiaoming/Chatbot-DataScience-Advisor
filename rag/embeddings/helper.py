@@ -4,7 +4,6 @@ import zlib
 import logging
 from rag.types import ChunkRecord
 from collections import Counter
-from common import logs
 from qdrant_client.models import SparseVector
 from underthesea import word_tokenize
 

@@ -74,7 +74,7 @@ def test_chat_requires_login(client):
 def test_chat_saves_conversation_and_uses_server_history(client):
     h = signup(client)
     evs = list(events(client.post("/chat", json={"question": "buộc thôi học", "goal": "Data Analyst"}, headers=h).text))
-    assert evs[0][0] == "conversation" and evs[-1][0] == "done"
+    assert evs[0][0] == "conversation" and [e for e, _ in evs[-3:]] == ["done", "verification", "usage"]
     cid = evs[0][1]["id"]
 
     evs2 = list(events(client.post("/chat", json={"question": "Còn học phí thì sao?", "conversation_id": cid},
@@ -83,6 +83,7 @@ def test_chat_saves_conversation_and_uses_server_history(client):
 
     conv = client.get(f"/conversations/{cid}", headers=h).json()
     assert [m["role"] for m in conv["messages"]] == ["user", "assistant", "user", "assistant"]
+    assert "verification" in conv["messages"][1]  # saved with the answer, so reopening the chat shows it
     bot = conv["messages"][1]
     assert bot["content"] and bot["sources"] and "timing" in bot and "cited" in bot
     assert [c["id"] for c in client.get("/conversations", headers=h).json()] == [cid]
@@ -110,27 +111,23 @@ def test_profile_is_saved_and_remembered_across_conversations(client):
     h = signup(client)
     assert client.get("/profile").status_code == 401
     assert client.get("/profile", headers=h).json() == {"goal": None, "cohort": None, "notes": None}
-    assert client.put("/profile", json={"cohort": "2019"}, headers=h).status_code == 422
-    p = client.put("/profile", json={"cohort": "2026", "notes": "đã học Python"}, headers=h).json()
-    assert p == {"goal": None, "cohort": "2026", "notes": "đã học Python"}
 
     # mục tiêu gửi kèm câu hỏi được nhớ; cuộc trò chuyện sau không gửi mục tiêu vẫn dùng lại
     next(events(client.post("/chat", json={"question": "học phí", "goal": "Data Analyst"}, headers=h).text))
     cid = next(events(client.post("/chat", json={"question": "học bổng"}, headers=h).text))[1]["id"]
     assert client.get(f"/conversations/{cid}", headers=h).json()["goal"] == "Data Analyst"
-    assert client.get("/profile", headers=h).json() == {"goal": "Data Analyst", "cohort": "2026", "notes": "đã học Python"}
+    assert client.get("/profile", headers=h).json() == {"goal": "Data Analyst", "cohort": None, "notes": None}
 
-    assert client.put("/profile", json={"notes": ""}, headers=h).json()["notes"] is None  # rỗng = xoá
     other = signup(client, "sv_khac")
     assert client.get("/profile", headers=other).json()["goal"] is None
 
 
 def test_chat_saves_facts_the_student_tells_about_themselves(client, monkeypatch):
-    from api import main
+    from agent.memory import profile
 
-    async def fake_remember(message, profile):
+    async def fake_extract(llm, message, current):
         return {"notes": "Tên Lan"} if "Lan" in message else {}
-    monkeypatch.setattr(main.generator, "remember", fake_remember)
+    monkeypatch.setattr(profile, "extract_updates", fake_extract)
     h = signup(client)
     list(events(client.post("/chat", json={"question": "Chào, mình tên Lan"}, headers=h).text))
     assert client.get("/profile", headers=h).json()["notes"] == "Tên Lan"

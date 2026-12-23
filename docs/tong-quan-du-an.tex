@@ -1,0 +1,386 @@
+% Biên dịch: lualatex tong-quan-du-an.tex  (chạy 2 lần để cập nhật số hình)
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}                 % mặc định Latin Modern, giống bài báo arXiv
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{xcolor,booktabs,tabularx,float}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds,calc}
+\usepackage[hidelinks]{hyperref}
+
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\contentsname}{Mục lục}
+
+\definecolor{cUI}{HTML}{3B82F6}\definecolor{cAPI}{HTML}{10B981}
+\definecolor{cAG}{HTML}{8B5CF6}\definecolor{cML}{HTML}{EF4444}
+\definecolor{cDB}{HTML}{F59E0B}\definecolor{gr}{HTML}{4B5563}
+
+\newcommand{\nt}[2]{\textbf{#1}\\[-0.3mm]{\scriptsize\color{gr}#2}}
+\tikzset{
+  every picture/.style={font=\sffamily\small},
+  box/.style={draw=#1!70!black,fill=#1!7,line width=0.6pt,rounded corners=2.5pt,align=center,
+              minimum height=12mm,minimum width=30mm,inner sep=2pt},
+  box/.default=gr,
+  term/.style={draw=gr,fill=gr!10,rounded corners=6pt,minimum width=16mm,minimum height=6mm,font=\sffamily\scriptsize\bfseries},
+  arr/.style={-{Latex[length=2.2mm]},line width=0.6pt,draw=gr!90!black},
+  lbl/.style={font=\sffamily\scriptsize,text=gr,inner sep=1.5pt},
+  band/.style={fill=gr!4,draw=gr!30,rounded corners=4pt},
+  bandlbl/.style={font=\sffamily\scriptsize\bfseries,text=gr,anchor=north west},
+}
+\emergencystretch=3em
+
+\title{\textbf{Chatbot Tư vấn Khoa học Dữ liệu (IUH):\\Tổng quan chức năng và kiến trúc Agent}}
+\author{Tài liệu kỹ thuật dự án}
+\date{Tháng 12/2026}
+
+\begin{document}
+\maketitle
+
+
+\section{Giới thiệu}
+Sinh viên thường cần tra cứu chương trình đào tạo, quy chế, điều kiện tốt nghiệp, học bổng, lộ trình
+môn học và định hướng nghề nghiệp. Các thông tin này nằm rải rác trong nhiều văn bản. Chatbot trả lời
+bằng kỹ thuật \emph{Retrieval-Augmented Generation}: tìm các đoạn văn bản liên quan rồi để mô hình
+ngôn ngữ trả lời, gắn trích dẫn \texttt{[n]} tới từng nguồn. Với thông tin ngoài tài liệu của trường
+(tin tuyển dụng, công ty, sự kiện mới), chatbot tìm trên Google qua một máy chủ MCP.
+
+\section{Các chức năng chính}
+\begin{itemize}
+  \item \textbf{Hỏi đáp có trích dẫn}: trả lời dựa trên tài liệu, mỗi ý gắn nguồn \texttt{[n]};
+        giao diện hiển thị danh sách nguồn kèm đoạn trích.
+  \item \textbf{Supervisor và sub-agent}: một LLM có công cụ (tool calling) giao mỗi câu hỏi cho
+        \emph{tra tài liệu} (rag\_agent), \emph{tìm Google} (web\_agent), \emph{hỏi lại} khi câu hỏi thiếu
+        thông tin, hoặc \emph{trò chuyện} (chat\_agent).
+  \item \textbf{Tìm trên Google qua MCP}: công cụ \texttt{search\_web} gọi máy chủ \texttt{google-search}
+        khai báo trong \texttt{mcp.json}; kết quả được trích dẫn và kiểm tra như tài liệu. Không có
+        \texttt{mcp.json} thì tính năng tự tắt.
+  \item \textbf{Tìm kiếm lai (hybrid)}: vector dày (dense) và vector thưa (sparse) trong Qdrant,
+        gộp bằng RRF; tuỳ chọn rerank bằng cross-encoder (\texttt{RERANK=1}); câu hỏi tốt nghiệp chỉ tìm
+        trong quy chế, thông báo học vụ và CTĐT.
+  \item \textbf{Viết lại câu hỏi}: chuẩn hoá tiếng Việt, ghép ngữ cảnh hội thoại thành câu hỏi độc lập,
+        nhận diện chủ đề (tốt nghiệp, nghề nghiệp, kế hoạch học tập\ldots).
+  \item \textbf{Kiểm chứng câu trả lời}: kiểm tra luật (trích dẫn hợp lệ, mã môn so với danh mục), sau đó
+        LLM chấm từng câu có trích dẫn: đúng, đúng một phần hay không có trong nguồn.
+  \item \textbf{Trả lời dạng stream}: token được đẩy về trình duyệt qua SSE; có thể dừng giữa chừng.
+  \item \textbf{Tài khoản và lịch sử}: đăng ký/đăng nhập (JWT), lưu, xem lại và xoá cuộc trò chuyện.
+  \item \textbf{Trí nhớ xuyên phiên}: hồ sơ sinh viên (mục tiêu nghề nghiệp, khoá, ghi chú) được lưu
+        tự động từ những gì sinh viên kể và dùng lại ở mọi cuộc trò chuyện sau.
+  \item \textbf{Đổi mô hình khi đang chạy}: nút trên giao diện (hoặc sửa \texttt{.advisor/settings.json})
+        đổi LLM và cửa sổ ngữ cảnh \texttt{num\_ctx}; câu hỏi kế tiếp dùng ngay.
+  \item \textbf{Đếm token}: giao diện hiện ngữ cảnh đã dùng và tổng token của cuộc trò chuyện;
+        tổng được lưu cùng hội thoại và xem được ở trang quản trị.
+  \item \textbf{Trang quản trị} \texttt{/admin} (sqladmin): xem, sửa, xoá người dùng, hội thoại, tin nhắn,
+        hồ sơ; chỉ tài khoản trong \texttt{ADMIN\_USERS} được vào.
+  \item \textbf{Gợi ý lộ trình học}: API \texttt{/recommendations/study-plan}.
+  \item \textbf{Phản hồi}: sinh viên đánh giá câu trả lời qua \texttt{/feedback}.
+  \item \textbf{Đánh giá (eval)}: bộ câu hỏi và kịch bản đo recall@$k$, độ đúng dữ kiện, định tuyến.
+\end{itemize}
+
+\section{Công nghệ sử dụng}
+\begin{table}[H]
+\centering
+\caption{Thành phần và công nghệ.}
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+\textbf{Thành phần} & \textbf{Công nghệ} \\ \midrule
+Giao diện & HTML/CSS/JavaScript thuần, nhận SSE \\
+API & FastAPI (Python 3.13), môi trường quản lý bằng \texttt{uv} \\
+Agent & LangGraph (\texttt{StateGraph}, sub-graph, \texttt{interrupt}, \texttt{InMemorySaver}) \\
+LLM & \texttt{qwen3.5:4b} qua Ollama (mặc định, đổi được khi chạy) \\
+Embedding & \texttt{qwen3-embedding:4b} (dense) và vector thưa (sparse) \\
+Vector DB & Qdrant (collection \texttt{QQ}, khoảng 740 chunk) \\
+Tìm web & Máy chủ MCP \texttt{google-search} (Node.js, trình duyệt Chromium) \\
+Kho tài liệu & PostgreSQL + Alembic \\
+Người dùng & PostgreSQL (SQLAlchemy): users, conversations, messages, profiles; SQLite khi test \\
+Quản trị & sqladmin tại \texttt{/admin} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Kiến trúc tổng thể}
+Hình~\ref{fig:arch} chia hệ thống thành hai luồng. Luồng \emph{trực tuyến} xử lý từng câu hỏi:
+trình duyệt gửi \texttt{POST /chat}; API đọc lịch sử và hồ sơ sinh viên từ PostgreSQL, gọi agent,
+rồi stream các sự kiện \texttt{route}, \texttt{query}, \texttt{sources}, \texttt{token}, \texttt{done},
+\texttt{verification} và \texttt{usage} (số token) về trình duyệt. Sau khi trả lời, nếu sinh viên có kể
+về bản thân, API gọi LLM thêm một lần để trích dữ kiện và cập nhật hồ sơ. Luồng \emph{ngoại tuyến} nạp
+tài liệu: cắt chunk, lưu vào PostgreSQL và lập chỉ mục trong Qdrant (\texttt{./run.sh --index}).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+  % lớp nền
+  \fill[band] (-1.75,3.45) rectangle (14.05,-3.25);
+  \node[bandlbl] at (-1.7,3.4) {TRỰC TUYẾN (mỗi câu hỏi)};
+  \fill[band] (-1.75,-3.45) rectangle (14.05,-6.5);
+  \node[bandlbl] at (-1.7,-3.5) {NGOẠI TUYẾN (nạp tài liệu)};
+
+  \node[box=cUI]  (ui)     at (-0.1,0)      {\nt{Trình duyệt}{index.html, app.js}};
+  \node[box=cAPI] (api)    at (4.15,0)    {\nt{FastAPI}{/chat, /auth, /admin}};
+  \node[box=cAG]  (agent)  at (8.3,0)    {\nt{Agent LangGraph}{xem Hình~\ref{fig:agent}}};
+  \node[box=cML]  (ollama) at (12.35,2.0) {\nt{Ollama}{LLM + embedding}};
+  \node[box=gr]   (google) at (12.35,0.2) {\nt{Google (MCP)}{google-search}};
+  \node[box=cDB]  (qdrant) at (12.35,-1.6){\nt{Qdrant}{hybrid search}};
+  \node[box=cDB]  (appdb)  at (4.15,-2.2) {\nt{PostgreSQL}{tài khoản, hội thoại, hồ sơ}};
+
+  \node[box=gr]   (src)    at (-0.1,-5.5)   {\nt{Tài liệu nguồn}{quy chế, CTĐT}};
+  \node[box=gr]   (ing)    at (4.15,-5.5) {\nt{Ingestion}{tải, cắt chunk, nhúng}};
+  \node[box=cDB]  (pg)     at (8.3,-5.5) {\nt{PostgreSQL}{tài liệu, chunk}};
+
+  \draw[arr,{Latex[length=2.2mm]}-{Latex[length=2.2mm]}] (ui) -- node[lbl,above]{SSE} (api);
+  \draw[arr] (api) -- node[lbl,above]{run()} (agent);
+  \draw[arr,{Latex[length=2.2mm]}-{Latex[length=2.2mm]}] (api) -- (appdb);
+  \draw[arr] (agent.east) -- ++(0.75,0) |- (ollama.west);
+  \draw[arr] (agent.east) -- ++(0.75,0) |- (google.west);
+  \draw[arr] (agent.east) -- ++(0.75,0) |- (qdrant.west);
+  \draw[arr,dashed] (api.north) -- ++(0,2.3) -| node[lbl,above,pos=.25]{remember(): cập nhật hồ sơ} (ollama.north);
+
+  \draw[arr] (src) -- (ing);
+  \draw[arr] (ing) -- node[lbl,above]{lưu} (pg);
+  \draw[arr] (ing.north) -- ++(0,0.5) -| node[lbl,above,pos=.3]{lập chỉ mục (dense + sparse)} (qdrant.south);
+\end{tikzpicture}
+\caption{Kiến trúc tổng thể. Mũi tên nét đứt: lời gọi LLM phụ để ghi nhớ hồ sơ sinh viên.}
+\label{fig:arch}
+\end{figure}
+
+\section{Kiến trúc Agent}
+Agent là một \texttt{StateGraph} của LangGraph theo mô hình supervisor (Hình~\ref{fig:agent}).
+\texttt{input\_guard} chuẩn bị câu hỏi; \texttt{supervisor} là LLM được gắn các công cụ
+\texttt{search\_documents}, \texttt{search\_web}, \texttt{ask\_user} và \texttt{reply}, và công cụ mà LLM gọi
+quyết định sub-agent nào làm tiếp. Mỗi sub-agent là một sub-graph riêng; \texttt{output\_guard} kiểm tra câu
+trả lời trước khi kết thúc. Nhánh hỏi lại dùng \texttt{interrupt()} để tạm dừng graph và tiếp tục ở lượt nhắn
+sau của sinh viên.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[box/.append style={minimum width=34mm}]
+  \node[term] (start) at (0,2.9) {START};
+  \node[box=cAPI,minimum width=48mm] (guard) at (0,1.5)
+       {\nt{input\_guard}{ghép ngữ cảnh, đánh dấu câu ngoài phạm vi}};
+  \node[box=cAG,minimum width=48mm] (sup) at (0,-0.6)
+       {\nt{supervisor}{LLM + 4 công cụ, kèm hồ sơ sinh viên}};
+  \node[box=cAPI] (chat)  at (-5.6,-3.3) {\nt{chat\_agent}{respond: trả lời thẳng}};
+  \node[box=cUI]  (rag)   at (-1.85,-3.3) {\nt{rag\_agent}{search $\to$ generate}};
+  \node[box=cUI]  (web)   at (1.85,-3.3)  {\nt{web\_agent}{Google $\to$ generate}};
+  \node[box=cDB]  (clar)  at (5.6,-3.3)  {\nt{clarify}{interrupt(): chờ trả lời}};
+  \node[box=cAPI,minimum width=48mm] (og) at (0,-5.8)
+       {\nt{output\_guard}{kiểm trích dẫn, mã môn; LLM kiểm chứng}};
+  \node[term] (end) at (0,-7.4) {END};
+
+  \draw[arr] (start) -- (guard);
+  \draw[arr] (guard) -- (sup);
+  \draw[arr] (sup.south) -- node[lbl,fill=white,pos=.55]{reply} (chat.north);
+  \draw[arr] (sup.south) -- node[lbl,fill=white,pos=.6]{search\_documents} (rag.north);
+  \draw[arr] (sup.south) -- node[lbl,fill=white,pos=.6]{search\_web} (web.north);
+  \draw[arr] (sup.south) -- node[lbl,fill=white,pos=.55]{ask\_user} (clar.north);
+  \draw[arr] (clar.east) -- ++(0.4,0) |- node[lbl,left,pos=.25]{resume} (guard.east);
+  \draw[arr] (chat.south) |- (og.west);
+  \draw[arr] (rag.south) -- (og.north -| rag.south);
+  \draw[arr] (web.south) -- (og.north -| web.south);
+  \draw[arr] (og) -- (end);
+
+  \node[lbl,anchor=north,align=center] at (5.6,-4.0) {tối đa\\MAX\_CLARIFY lần};
+  \node[lbl,anchor=west,align=left] at (1.95,-4.6) {chỉ khi \texttt{mcp.json}\\có google-search};
+\end{tikzpicture}
+\caption{Đồ thị agent (LangGraph). Mọi câu hỏi đều qua supervisor; câu ngoài phạm vi tư vấn mà supervisor
+trả lời thẳng được chat\_agent viết thành câu trả lời đầy đủ.}
+\label{fig:agent}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Vai trò từng node.}
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+\textbf{Node} & \textbf{Nhiệm vụ} \\ \midrule
+\texttt{input\_guard} & Câu hỏi ngoài phạm vi tư vấn được viết lại theo ngữ cảnh hội thoại; nếu vẫn ngoài phạm vi thì
+  đánh dấu là trò chuyện chung. Không chặn câu hỏi nào: mọi câu đều đi tiếp tới supervisor. \\
+\texttt{supervisor} & Câu hỏi quá ngắn, thiếu chủ thể (vd.\ ``điều kiện là gì?'') được hỏi lại ngay bằng luật.
+  Còn lại, LLM gọi một công cụ để chọn sub-agent; nếu LLM lỗi hoặc câu hỏi có thuật ngữ học vụ mà không gọi
+  công cụ nào thì mặc định vào RAG. \\
+\texttt{chat\_agent} & Gửi câu trả lời của công cụ \texttt{reply}, hoặc stream câu trả lời trò chuyện chung có dùng hồ sơ
+  sinh viên. Prompt liệt kê các công cụ hệ thống có, để bot trả lời đúng khi được hỏi ``bạn làm được gì'',
+  nhưng cấm nói đã tìm kiếm khi lượt đó không chạy công cụ nào. \\
+\texttt{rag\_agent} & \texttt{search\_documents}: ghép lịch sử thành câu hỏi độc lập, nhận diện chủ đề, thêm mục tiêu
+  nghề nghiệp vào truy vấn (chỉ với câu hỏi nghề nghiệp/kế hoạch học), lọc danh mục với câu hỏi tốt nghiệp,
+  tìm top-$k$ (+ rerank), chọn chunk vừa ngữ cảnh. \texttt{generate}: tạo prompt (tài liệu, lịch sử, mục tiêu,
+  hồ sơ) và stream câu trả lời có \texttt{[n]}. \\
+\texttt{web\_agent} & Cùng sub-graph với rag\_agent nhưng nguồn là 5 kết quả Google (tiêu đề, link, đoạn trích) qua MCP;
+  lỗi tìm kiếm cho danh sách rỗng và câu trả lời ``không có thông tin''. \\
+\texttt{clarify} & Dừng graph bằng \texttt{interrupt()}, lưu trạng thái trong \texttt{InMemorySaver} theo
+  \texttt{thread\_id} của cuộc trò chuyện; lượt nhắn sau dùng để \texttt{resume} và quay lại input\_guard.
+  Sau \texttt{MAX\_CLARIFY} lần hỏi lại, supervisor không còn công cụ \texttt{ask\_user}. \\
+\texttt{output\_guard} & Với câu trả lời RAG và web: gửi kết quả kiểm tra trích dẫn và mã môn trong sự kiện \texttt{done},
+  rồi LLM kiểm chứng từng câu so với nguồn và gửi sự kiện \texttt{verification} (sau \texttt{done} để sinh viên
+  thấy câu trả lời trước). \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Pipeline tài liệu}
+Hình~\ref{fig:pipe} tóm tắt hai pha: lập chỉ mục tài liệu (ngoại tuyến, chỉ chạy khi gọi
+\texttt{./run.sh --index}) và xử lý mỗi câu hỏi (trực tuyến). Hai pha gặp nhau ở Qdrant.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[box/.append style={minimum width=26mm}]
+  \foreach \n/\t/\s [count=\i from 0] in {a/Tài liệu/{PDF, HTML}, b/Loader/trích metadata,
+      c/Cắt chunk/{1500 / 200 ký tự}, d/Embedding/dense + sparse}
+    \node[box] (\n) at (3.1*\i,0) {\nt{\t}{\s}};
+  \node[box=cDB] (e) at (12.4,0) {\nt{Qdrant}{collection QQ}};
+  \foreach \n/\t/\s [count=\i from 0] in {q/Câu hỏi/của sinh viên, w/Viết lại/câu hỏi độc lập,
+      h/Tìm kiếm lai/RRF, r/Rerank/tuỳ chọn}
+    \node[box=cUI] (\n) at (3.1*\i,-2.6) {\nt{\t}{\s}};
+  \node[box=cML] (l) at (12.4,-2.6) {\nt{LLM trả lời}{có trích dẫn}};
+  \foreach \x/\y in {a/b,b/c,c/d,d/e,q/w,w/h,h/r,r/l} \draw[arr] (\x) -- (\y);
+  \draw[arr] (e.south) -- ++(0,-0.55) -| (h.north);
+  \node[lbl,anchor=east] at (-1.45,0) {\rotatebox{90}{lập chỉ mục}};
+  \node[lbl,anchor=east] at (-1.45,-2.6) {\rotatebox{90}{truy vấn}};
+\end{tikzpicture}
+\caption{Hàng trên: lập chỉ mục tài liệu (ngoại tuyến). Hàng dưới: xử lý một câu hỏi của rag\_agent.}
+\label{fig:pipe}
+\end{figure}
+
+\section{Trí nhớ xuyên phiên}
+Mô-đun \texttt{agent/memory/} gom mọi thứ chatbot ghi nhớ: \texttt{store.py} (bảng SQLAlchemy),
+\texttt{conversation.py} (tin nhắn của cuộc trò chuyện hiện tại) và \texttt{profile.py} (hồ sơ lâu dài).
+\begin{itemize}
+  \item Bảng \texttt{profiles}: \texttt{goal} (mục tiêu nghề nghiệp), \texttt{cohort} (2023 hoặc 2026),
+        \texttt{notes} (ghi chú, tối đa 500 ký tự).
+  \item Cập nhật tự động: khi tin nhắn có đại từ ngôi thứ nhất (mình, tôi, em\ldots), \texttt{remember()}
+        gọi LLM trích JSON \{goal, cohort, notes\}, kiểm tra hợp lệ rồi chỉ lưu trường thay đổi.
+        Sinh viên xem hồ sơ qua \texttt{GET /profile}; quản trị viên sửa hoặc xoá ở \texttt{/admin}.
+  \item Hồ sơ được đưa vào prompt của supervisor, trả lời RAG và trò chuyện chung;
+        khoá học trong hồ sơ còn được dùng khi kiểm chứng dữ kiện.
+  \item Bảng \texttt{conversations} có cột \texttt{tokens}: tổng token LLM đã dùng trong cuộc trò chuyện.
+\end{itemize}
+
+\section{Vận hành}
+\begin{itemize}
+  \item \texttt{./run.sh}: cài gói, bật PostgreSQL (docker compose), Qdrant, Ollama (dùng Ollama cài sẵn trên máy
+        nếu có, không thì chạy container), tải mô hình còn thiếu rồi chạy API. \texttt{./run.sh --index} nạp lại
+        tài liệu vào Qdrant; \texttt{./stop.sh} dừng các container.
+  \item \texttt{.advisor/settings.json} chứa \texttt{model} và \texttt{num\_ctx} (2\,048--262\,144). API đọc lại tệp
+        khi tệp thay đổi; nút \emph{model} trên giao diện ghi vào tệp này và chỉ nhận mô hình đã cài trong Ollama.
+  \item Mỗi lượt, LLM được giới hạn \texttt{CHAT\_MAX\_OUTPUT\_TOKENS} (mặc định 1024) token đầu ra.
+\end{itemize}
+
+\section{Kiểm thử và đánh giá}
+Dự án được kiểm tra ở hai mức: kiểm thử tự động cho từng thành phần (không cần Ollama hay Qdrant),
+và đánh giá đầu-cuối trên bộ câu hỏi có đáp án, chạy với Qdrant và LLM thật.
+
+\subsection{Kiểm thử tự động}
+Bộ \texttt{pytest} gồm 203 test. Các test dùng LLM giả (\texttt{FakeLLM}), bộ tìm kiếm giả, SQLite trong bộ nhớ
+và tắt tìm web, nên không phụ thuộc GPU hay mạng. Lệnh chạy: \texttt{uv run --locked python -m pytest -q}.
+
+\begin{table}[H]
+\centering
+\caption{Phân bố test theo thành phần.}
+\label{tab:tests}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{5.3cm}>{\raggedright\arraybackslash}Xr@{}}
+\toprule
+\textbf{Thành phần được kiểm tra} & \textbf{Tệp} & \textbf{Số test} \\ \midrule
+Sinh câu trả lời, prompt, ghi nhớ hồ sơ & \texttt{test\_generation}, \texttt{test\_reranker\_and\_prompt} & 47 \\
+Qdrant, PostgreSQL, bộ lọc metadata & \texttt{test\_qdrant\_*}, \texttt{test\_database\_queries}, \texttt{test\_metadata\_filter} & 26 \\
+API \texttt{/chat}, SSE, dịch vụ RAG & \texttt{test\_api}, \texttt{test\_rag\_service} & 25 \\
+Tiện ích lõi và script đánh giá & \texttt{test\_core}, \texttt{test\_eval\_*}, \texttt{test\_query\_cases}, \texttt{test\_build\_qa} & 25 \\
+Agent: supervisor, định tuyến, hỏi lại & \texttt{test\_agent} & 17 \\
+Tài khoản, hội thoại, hồ sơ, quản trị & \texttt{test\_auth}, \texttt{test\_admin} & 17 \\
+Cắt chunk, schema, nạp tài liệu & \texttt{test\_chunking\_and\_schemas}, \texttt{test\_loader\_records} & 16 \\
+Embedding và rerank & \texttt{test\_embeddings}, \texttt{test\_rerank} & 14 \\
+Kiểm chứng câu trả lời, tên môn, học kỳ & \texttt{test\_verification}, \texttt{test\_course\_check} & 12 \\
+Đổi mô hình, đếm token & \texttt{test\_runtime} & 4 \\ \midrule
+\textbf{Tổng} & & \textbf{203} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Lần chạy gần nhất (Qdrant tắt, bỏ qua \texttt{test\_qdrant\_operations}): 195 đạt, 2 lỗi trong \texttt{test\_api}
+đã có từ trước. \texttt{test\_qdrant\_operations} cần Qdrant đang chạy.
+
+\subsection{Bộ dữ liệu đánh giá}
+\begin{table}[H]
+\centering
+\caption{Các bộ dữ liệu trong \texttt{eval/datasets/}.}
+\begin{tabularx}{\linewidth}{@{}lr>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Tệp} & \textbf{Số mẫu} & \textbf{Nội dung} \\ \midrule
+\texttt{qa.jsonl} & 148 & Câu hỏi đơn kèm ý bắt buộc, tài liệu đúng; gồm câu ngoài phạm vi để đo khả năng từ chối \\
+\texttt{qa\_generated.jsonl} & 67 & LLM sinh câu hỏi từ \texttt{data/normalized/}, ý bắt buộc chép nguyên văn từ nguồn \\
+\texttt{qa\_followup.jsonl} & 12 & Hội thoại nhiều lượt, kiểm tra viết lại câu hỏi nối tiếp \\
+\texttt{query\_cases.jsonl} & 171 & Nhãn \texttt{route} (rag/clarify/small\_talk) và chủ đề cho agent \\
+\texttt{qa\_roadmap.jsonl} & 24 & Câu hỏi lộ trình học, đối chiếu kế hoạch theo khoá \\
+\texttt{recommendation\_api.jsonl} & 18 & Ca kiểm thử cho API gợi ý lộ trình \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Chất lượng truy hồi}
+Đo trên 138 câu trong phạm vi của \texttt{qa.jsonl}, Qdrant thật, $k=5$.
+Hit@$k$: tỉ lệ câu có ít nhất một tài liệu đúng trong top-$k$; MRR: trung bình nghịch đảo hạng của tài liệu đúng đầu tiên.
+
+\begin{table}[H]
+\centering
+\caption{So sánh ba cách tìm kiếm (\texttt{eval/results.md}).}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Cách tìm} & \textbf{Hit@1} & \textbf{Hit@3} & \textbf{Hit@5} & \textbf{Recall@5} & \textbf{MRR} \\ \midrule
+Dense & \textbf{78\%} & \textbf{97\%} & \textbf{99\%} & \textbf{98\%} & \textbf{0,87} \\
+Sparse & 51\% & 79\% & 84\% & 82\% & 0,65 \\
+Hybrid (RRF) & 72\% & 96\% & \textbf{99\%} & \textbf{98\%} & 0,84 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Dense và hybrid gần như ngang nhau ở top-5 (chỉ trượt 1 câu); hệ thống dùng hybrid vì vector thưa giúp
+các truy vấn chứa mã môn, mã ngành hoặc tên riêng mà vector dày dễ bỏ qua.
+
+\subsection{Chất lượng câu trả lời và lựa chọn mô hình}
+Chạy toàn bộ 148 câu qua pipeline thật (Qdrant hybrid, $k=8$), chấm tự động bằng các chỉ số sau:
+\begin{itemize}
+  \item \textbf{Bao phủ ý}: tỉ lệ ý bắt buộc xuất hiện trong câu trả lời.
+  \item \textbf{Có trích dẫn}: tỉ lệ câu trả lời có ít nhất một nguồn \texttt{[n]} hợp lệ.
+  \item \textbf{Sai học kỳ}: số câu ghi một môn vào sai học kỳ so với niên giám.
+  \item \textbf{Bám ngữ cảnh}, \textbf{Độ đúng}: điểm 1--5 do giám khảo LLM chấm so với ngữ cảnh và đáp án.
+  \item \textbf{Trả lời / Từ chối}: tỉ lệ trả lời câu trong phạm vi và từ chối câu ngoài phạm vi.
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\caption{So sánh ba LLM chạy cục bộ trên 148 câu (\texttt{eval/out/model\_*}).}
+\label{tab:models}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Chỉ số} & \textbf{qwen2.5:3b} & \textbf{qwen3.5:2b} & \textbf{qwen3.5:4b} \\ \midrule
+Bao phủ ý & 76,2\% & 81,9\% & \textbf{91,2\%} \\
+Có trích dẫn & 25,4\% & 95,7\% & \textbf{99,3\%} \\
+Sai học kỳ (câu) & \textbf{0} & 21 & 1 \\
+Mã môn bịa (câu) & 0 & 0 & 0 \\
+Bám ngữ cảnh (1--5) & 2,86 & 4,49 & \textbf{4,70} \\
+Độ đúng (1--5) & 2,03 & 2,69 & \textbf{4,30} \\
+Trả lời câu trong phạm vi & 96,4\% & 98,6\% & \textbf{99,3\%} \\
+Từ chối câu ngoài phạm vi & \textbf{100\%} & 90\% & 80\% \\
+Token đầu tiên (ms) & 2\,334 & \textbf{2\,091} & 4\,525 \\
+Tổng thời gian (ms) & \textbf{10\,610} & 17\,420 & 34\,289 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\texttt{qwen3.5:4b} được chọn làm mặc định vì vượt trội về độ đúng (4,30 so với 2,69) và gần như luôn trích dẫn,
+đổi lại chậm hơn khoảng 2--3 lần. Tài liệu đúng nằm trong ngữ cảnh ở 99,3\% số câu, nên phần lớn lỗi còn lại
+đến từ khâu sinh câu trả lời chứ không phải khâu tìm kiếm. Với 12 hội thoại nhiều lượt, mô hình đạt bao phủ ý
+100\% và viết lại đúng 83\% câu hỏi nối tiếp. Các số liệu trên đo trước khi có supervisor và tìm web.
+
+\subsection{Hạn chế đã biết}
+\begin{itemize}
+  \item \textbf{Độ trễ}: trung bình khoảng 4,5 giây tới token đầu và 34 giây cho cả câu trả lời trên GPU cá nhân;
+        mỗi câu hỏi thêm một lời gọi LLM cho supervisor.
+  \item \textbf{Từ chối câu ngoài phạm vi} chưa ổn định (80\%): mô hình đôi khi trả lời câu về trường khác bằng thông tin của IUH.
+  \item \textbf{Định tuyến}: mô hình 4B đôi khi chọn sai sub-agent, ví dụ trả lời thẳng câu cần tìm web.
+  \item \textbf{Tìm web}: mỗi lần gọi khởi động lại máy chủ MCP và Chromium (thêm khoảng 2 giây); Google có thể đòi
+        CAPTCHA, khi đó lời gọi hết thời gian chờ và câu trả lời báo không có thông tin.
+  \item \textbf{Hỏi lại} lưu trong bộ nhớ (\texttt{InMemorySaver}), mất khi khởi động lại API.
+  \item \textbf{Giám khảo LLM} (cùng mô hình 4B) dao động giữa các lượt chấm; chênh lệch dưới khoảng 0,2 điểm coi như không đổi.
+  \item \textbf{Thiếu ý do tìm kiếm}: 10/148 câu không lấy được đoạn chứa ý bắt buộc, chủ yếu ở nhóm câu hỏi vị trí công việc.
+\end{itemize}
+
+\end{document}

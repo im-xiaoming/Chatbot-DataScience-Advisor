@@ -1,5 +1,5 @@
 from eval.common import is_refusal, key_fact_hits, load_qa
-from eval.run_answers import parse_judge, summarize
+from eval.answers.run import parse_judge, summarize
 
 
 def test_key_fact_hits_accepts_alternatives_and_case():
@@ -36,7 +36,7 @@ def test_summarize_splits_in_and_out_of_scope():
 
 
 def test_followup_file_is_well_formed():
-    rows = load_qa("eval/qa_followup.jsonl")
+    rows = load_qa("eval/datasets/qa_followup.jsonl")
     assert len(rows) >= 5
     for r in rows:
         assert r["history"] and r["expected_query"] and r["gold_urls"] and r["key_facts"]
@@ -45,7 +45,7 @@ def test_followup_file_is_well_formed():
 
 async def test_answer_one_diagnoses_retrieval_vs_generation():
     from types import SimpleNamespace
-    from eval.run_answers import answer_one
+    from eval.answers.run import answer_one
     from rag.generation import Generator
 
     class LLM:
@@ -76,7 +76,7 @@ async def test_answer_one_without_catalog(monkeypatch, capsys):
     from types import SimpleNamespace
 
     import rag.generation
-    from eval import run_answers
+    from eval.answers import run as run_answers
     from rag.generation import Generator
 
     class LLM:

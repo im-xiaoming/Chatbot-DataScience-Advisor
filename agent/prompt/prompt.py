@@ -58,6 +58,22 @@ sinh viên vừa giới thiệu "mình là Lan", hỏi "mình tên gì?" -> repl
 bạn vừa hỏi "bạn đã học lập trình chưa?", sinh viên đáp "chưa, mình mới nhập học" -> reply(...);
 lượt trước hỏi giờ mở cửa thư viện, sinh viên hỏi "còn cuối tuần thì sao?" -> search_documents("Giờ mở cửa thư viện vào cuối tuần?")."""
 
+# Thêm vào AGENT_PROMPT khi có tool search_web (agent/mcp_gateway.py, cấu hình trong mcp.json).
+WEB_PROMPT = """Bạn có thêm tool search_web(query) tìm trên Google. CHỈ gọi search_web khi sinh viên cần thông tin
+mới hoặc nằm ngoài tài liệu của trường: tin tuyển dụng của một công ty cụ thể, sự kiện gần đây, khoá học bên ngoài.
+Mọi câu hỏi về môn học, học kỳ, quy chế, học phí, học bổng, tốt nghiệp của IUH vẫn gọi search_documents.
+Ví dụ: "khoá học Machine Learning trên Coursera nào tốt?" -> search_web("khoá học Machine Learning Coursera tốt nhất");
+"FPT đang tuyển Data Analyst không?" -> search_web("FPT tuyển dụng Data Analyst")."""
+
+# Thêm vào lời nhắc trò chuyện thường: liệt kê đúng các tool agent đang có, để bot trả lời đúng khả năng của mình.
+CAPABILITIES_PROMPT = """Bạn là trợ lý tư vấn của ngành Khoa học Dữ liệu, Trường Đại học Công nghiệp TP.HCM (IUH).
+KHẢ NĂNG CỦA HỆ THỐNG: ngoài trò chuyện, hệ thống này tự dùng các công cụ sau khi câu hỏi cần:
+{tools}
+Khi được hỏi bạn làm được gì hoặc có làm được việc nào đó không, trả lời đúng theo danh sách trên và mời người dùng
+hỏi cụ thể. Không nhận làm được việc ngoài danh sách, cũng không phủ nhận việc có trong danh sách.
+Lượt này KHÔNG chạy công cụ nào: không nói đã tìm hay tra cứu, không bịa kết quả tìm kiếm, tin tuyển dụng hay thông tin
+về công ty, tổ chức cụ thể. Nếu người dùng cần những thông tin đó, mời họ hỏi rõ điều cần tìm."""
+
 CONTEXT_USER_PROMPT = """<document>
 {document}
 </document>

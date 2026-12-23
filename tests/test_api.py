@@ -21,25 +21,15 @@ def test_chat_streams_sources_then_tokens_then_done(app_client):
     assert evs[0] == ("route", {"route": "rag"})  # agent gọi tool search_documents
     assert names.index("sources") < names.index("token")
     assert 1 <= len(dict(evs)["sources"]["sources"]) <= 8
-    assert evs[-1][0] == "done" and "first_token_ms" in evs[-1][1]
+    assert names[-3:] == ["done", "verification", "usage"] and "first_token_ms" in evs[-3][1]
     assert sum(1 for e, _ in evs if e == "token") > 5
-
-
-def test_category_filter_is_applied(app_client):
-    r = app_client.post("/chat", json={"question": "học phí", "filters": {"category": "scholarship_tuition"}})
-    data = next(d for e, d in events(r.text) if e == "sources")
-    assert {s["category"] for s in data["sources"]} == {"scholarship_tuition"}
-
-
-def test_unknown_filter_field_is_rejected(app_client):
-    r = app_client.post("/chat", json={"question": "học phí", "filters": {"catgory": "regulation"}})  # gõ sai tên
-    assert r.status_code == 422
 
 
 def test_health_reports_modes(app_client):
     import api.main as m
     assert app_client.get("/health").json() == {
-        "retriever": m.RETRIEVER, "llm": m.LLM, "rerank": m.RERANK, "auth": False
+        "rerank": m.RERANK, "auth": False, "chat_mode": "agent" if m.AGENT_ENABLED else "direct_rag",
+        "web": m.AGENT_ENABLED and m.agent.web,
     }
 
 
@@ -52,7 +42,7 @@ def test_done_event_reports_citations(app_client):
 def test_small_talk_answers_without_search(app_client):
     evs = list(events(app_client.post("/chat", json={"question": "xin chào"}).text))
     assert evs[0] == ("route", {"route": "small_talk"})  # agent không gọi tool
-    assert [e for e, _ in evs[1:]] == ["token", "done"] and evs[-1][1]["cited"] == []
+    assert [e for e, _ in evs[1:]] == ["token", "done", "usage"] and evs[-2][1]["cited"] == []
 
 
 def test_identity_question_answers_without_search(app_client, monkeypatch):
@@ -66,18 +56,16 @@ def test_identity_question_answers_without_search(app_client, monkeypatch):
     assert evs[0] == ("route", {"route": "small_talk"})
     assert all(e != "sources" for e, _ in evs)
     assert "không biết danh tính thật" in "".join(d["token"] for e, d in evs if e == "token")
-    assert evs[-1][0] == "done"
+    assert [e for e, _ in evs[-2:]] == ["done", "usage"]
 
 
 def test_chat_with_reranker(app_client, monkeypatch):
     import api.main as m
-    if m.DEMO_MODE:
-        pytest.skip("reranker is not loaded in demo mode")
     from rag.rerank import Reranker
-    monkeypatch.setattr(m.agent, "reranker", Reranker(scorer=lambda pairs: [len(d) for _, d in pairs]))
+    monkeypatch.setattr(m.agent.rag_agent, "reranker", Reranker(scorer=lambda pairs: [len(d) for _, d in pairs]))
     evs = list(events(app_client.post("/chat", json={"question": "học bổng khuyến khích"}).text))
     assert len(dict(evs)["sources"]["sources"]) <= m.TOP_K
-    assert evs[-1][0] == "done"
+    assert [e for e, _ in evs[-3:]] == ["done", "verification", "usage"]
 
 
 def test_thread_id_from_clarify_never_causes_422(app_client):
@@ -90,9 +78,9 @@ def test_thread_id_from_clarify_never_causes_422(app_client):
 def test_clarification_resumes_with_ranked_curriculum_sources(app_client):
     from eval.common import load_qa
 
-    case = next(r for r in load_qa("eval/qa_followup.jsonl") if r["id"] == "f02")
+    case = next(r for r in load_qa("eval/datasets/qa_followup.jsonl") if r["id"] == "f02")
     first = dict(events(app_client.post("/chat", json={
-        "question": case["question"], "filters": {"category": "curriculum"},
+        "question": case["question"],
     }).text))
     assert first["route"]["route"] == "clarify"
     second = dict(events(app_client.post("/chat", json={
@@ -105,4 +93,4 @@ def test_clarification_resumes_with_ranked_curriculum_sources(app_client):
     urls = list(dict.fromkeys(s["url"] for s in sources))
     assert set(case["gold_urls"]).intersection(urls[:5])
     assert second["done"]["cited"] and not second["done"]["invalid_citations"]
-    assert {"claims", "facts"} <= second["done"]["verification"].keys()
+    assert "verification" in second

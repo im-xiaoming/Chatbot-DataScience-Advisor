@@ -31,6 +31,9 @@ flowchart LR
 
 ## Chạy cục bộ trên Windows
 
+Quick start: `./run.sh` (Git Bash) runs every step below in one go and skips what is already done; indexing runs only with `./run.sh --index`. `./stop.sh` stops the containers.
+Change the chat model or context window while the app runs: edit `.advisor/settings.json` (`model`, `num_ctx`); the next question uses it.
+
 Hướng dẫn này dùng PowerShell tại thư mục gốc của repo và collection `QQ` đã được lập chỉ mục. Mở Docker Desktop và đợi Docker Engine sẵn sàng trước khi chạy lệnh.
 
 ### 1. Đồng bộ thư viện và khởi động dịch vụ
@@ -68,10 +71,9 @@ docker exec ds-advisor-ollama ollama pull qwen3.5:4b
 
 Collection đã kiểm chứng trước đây có **740 điểm**. Nếu đang dùng collection đó và lệnh trả về `740`, tiếp tục bước 3. Khi dùng một bộ dữ liệu khác, đối chiếu số điểm với lần lập chỉ mục tương ứng.
 
-Khi dựng collection mới từ Markdown, cấu hình PostgreSQL trong `.env` theo `.env.example` và chạy các lệnh sau từ thư mục gốc. Pipeline chỉ nạp tài liệu đạt kiểm tra, bỏ qua bản trùng và các tài liệu đang chờ đối chiếu.
+Khi dựng collection mới từ Markdown, cấu hình PostgreSQL trong `.env` theo `.env.example` và chạy các lệnh sau từ thư mục gốc. Pipeline bỏ qua các bản trùng.
 
 ```powershell
-uv run --locked python pipline.py --review-only
 uv run --locked alembic upgrade head
 uv run --locked python pipline.py --collection_name QQ
 ```
@@ -81,8 +83,6 @@ Lệnh cuối ghi vào PostgreSQL và upsert từng lô vào collection đã ch�
 ### 3. Chạy FastAPI và mở giao diện
 
 ```powershell
-$env:RETRIEVER = 'qdrant'
-$env:LLM = 'ollama'
 $env:HOST = 'http://127.0.0.1:6333'
 $env:OLLAMA_HOST = 'http://127.0.0.1:11434'
 $env:AUTH_REQUIRED = '0'
@@ -91,7 +91,7 @@ $env:RERANK = '0'
 uv run --locked uvicorn api.main:app --host 127.0.0.1 --port 8000
 ```
 
-Khi Uvicorn báo đã chạy, giữ terminal mở và truy cập [giao diện chat](http://127.0.0.1:8000). Dùng [`/health`](http://127.0.0.1:8000/health) để xác nhận API đã bật `retriever=qdrant` và `llm=ollama`.
+Khi Uvicorn báo đã chạy, giữ terminal mở và truy cập [giao diện chat](http://127.0.0.1:8000). Dùng [`/health`](http://127.0.0.1:8000/health) để xác nhận API đã chạy.
 
 Câu hỏi thử:
 

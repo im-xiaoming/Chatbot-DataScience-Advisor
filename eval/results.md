@@ -1,6 +1,6 @@
 # Kết quả đánh giá chatbot tư vấn lộ trình KHDL
 
-Cập nhật: 24/11/2026 21:03. Bộ câu hỏi: `eval/qa.jsonl`.
+Cập nhật: 24/11/2026 21:03. Bộ câu hỏi: `eval/datasets/qa.jsonl`.
 
 ### Tìm kiếm — fake
 
@@ -40,7 +40,7 @@ Theo chức năng (cách tìm dense):
 
 Câu trượt top 5: k08
 
-### Câu trả lời — tìm kiếm qdrant, LLM ollama, bộ eval/qa_followup.jsonl
+### Câu trả lời — tìm kiếm qdrant, LLM ollama, bộ eval/datasets/qa_followup.jsonl
 
 | Chỉ số | Toàn bộ | Chọn môn theo học kỳ | Hỏi đáp ngành học | Vị trí công việc | Yêu cầu đầu ra |
 |---|---|---|---|---|---|
@@ -89,7 +89,7 @@ Câu trượt top 5: k08
   câu có/không, không thay nguồn được hỏi, và sửa prompt viết lại câu hỏi nối tiếp. Cùng Qdrant hybrid, k=8, NUM_CTX=8192, EMBED_CPU=1.
 - Hai dòng từ chối ghi "bộ dò cũ → bộ dò mới". Bộ dò cũ (`is_refusal` trước patch 4) tìm cụm từ chối trong toàn bộ câu trả lời nên
   đếm nhầm các ghi chú phụ "chưa có thông tin về ..." ở cuối câu trả lời đúng; bộ dò mới chỉ xét phần mở đầu (300 ký tự, hoặc cả câu nếu < 400 ký tự).
-  Số mới tính bằng `uv run python -m eval.rescore`, không chạy lại LLM. Các dòng khác không phụ thuộc bộ dò.
+  Số mới tính bằng `uv run python -m eval.answers.rescore`, không chạy lại LLM. Các dòng khác không phụ thuộc bộ dò.
 - Giám khảo LLM (qwen3.5:4b, ngữ cảnh cắt 3000 ký tự) dao động nhiều giữa hai lượt cho cùng câu trả lời (ví dụ n03 trả lời đúng mã 7460108 nhưng bị chấm 1),
   nên chênh lệch faithfulness/correctness dưới ~0,2 coi như không đổi.
 

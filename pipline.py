@@ -16,17 +16,12 @@ DOCUMENTS_GLOB_PATH = "./data/normalized/"
 async def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--collection_name", default="QQ")
-    parser.add_argument("--review-only", action="store_true")
     args = parser.parse_args()
 
     splitter = Splitter(recursive_config=RecursiveCharacterTextSplitterConfig())
-    documents, chunks = splitter.split_documents(
-        DOCUMENTS_GLOB_PATH, review_only=args.review_only, checked_only=True
-    )
-    if args.review_only:
-        return
+    documents, chunks = splitter.split_documents(DOCUMENTS_GLOB_PATH)
     if not chunks:
-        raise ValueError("No checked documents to index.")
+        raise ValueError("No documents to index.")
 
     docs = [DocRecord(**{**d.metadata, "page_content": d.page_content}) for d in documents]
     records = [ChunkRecord(**{**c.metadata, "page_content": c.page_content}) for c in chunks]

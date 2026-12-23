@@ -8,7 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="vendor/marked.min.js"></script>
 <script src="vendor/purify.min.js"></script>
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <div class="stripe"></div>
@@ -47,38 +47,6 @@
 
 <div class="layout">
   <aside class="sidebar" id="sidebar">
-    <section>
-      <h3>Mục tiêu nghề nghiệp</h3>
-      <div class="goals" id="goals"></div>
-    </section>
-    <section class="profile" id="profileBox" hidden>
-      <h3>Hồ sơ của bạn</h3>
-      <form id="profileForm">
-        <label for="profileCohort">Khoá</label>
-        <select id="profileCohort" name="cohort">
-          <option value="">Chưa chọn</option>
-          <option value="2023">2023 (K19)</option>
-          <option value="2026">2026 (K22)</option>
-        </select>
-        <label for="profileNotes">Điều bot nên nhớ về bạn</label>
-        <textarea id="profileNotes" name="notes" rows="3" maxlength="500" placeholder="Ví dụ: đã học xong Python, đang học kỳ 5, muốn đi thực tập sớm"></textarea>
-        <button class="btn-ghost" type="submit">Lưu hồ sơ</button>
-      </form>
-    </section>
-    <section>
-      <h3>Phạm vi tìm kiếm</h3>
-      <select id="category">
-        <option value="">Tất cả tài liệu</option>
-        <option value="career_role">Vị trí công việc</option>
-        <option value="market_trend">Thị trường tuyển dụng</option>
-        <option value="curriculum">Chương trình đào tạo</option>
-        <option value="regulation">Quy chế, quy định</option>
-        <option value="scholarship_tuition">Học phí, học bổng</option>
-        <option value="academic_notice">Thông báo học vụ</option>
-        <option value="student_support">Hỗ trợ sinh viên</option>
-        <option value="admission">Tuyển sinh</option>
-      </select>
-    </section>
     <section class="grow">
       <h3>Gần đây</h3>
       <ul class="recent" id="recent"></ul>
@@ -94,7 +62,7 @@
           <div class="hero">
             <div class="hero-kicker" id="heroKicker">Xin chào tân sinh viên!</div>
             <h1>Hiểu rõ nghề dữ liệu và lên lộ trình học phù hợp với bạn</h1>
-            <p>Chọn mục tiêu nghề nghiệp ở cột trái, rồi bắt đầu từ một chủ đề dưới đây hoặc tự đặt câu hỏi.</p>
+            <p>Bắt đầu từ một chủ đề dưới đây hoặc tự đặt câu hỏi.</p>
           </div>
           <div class="features" id="features"></div>
         </section>
@@ -102,7 +70,6 @@
     </div>
 
     <form class="composer" id="composer">
-      <div class="goal-pill" id="goalPill"></div>
       <div class="input-row">
         <textarea id="input" rows="1" placeholder="Hỏi về nghề nghiệp, môn học, học phí, quy chế…" autocomplete="off"></textarea>
         <button type="submit" class="send" id="sendBtn" aria-label="Gửi">
@@ -110,7 +77,10 @@
           <svg class="i-stop" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>
         </button>
       </div>
-      <div class="hint">Enter để gửi · Shift + Enter để xuống dòng</div>
+      <div class="hint">
+        <span>Enter để gửi · Shift + Enter để xuống dòng</span>
+        <span class="status"><button type="button" id="modelBtn" title="Đổi model và cửa sổ ngữ cảnh" hidden></button><span id="usage"></span></span>
+      </div>
     </form>
   </main>
 </div>
@@ -153,6 +123,22 @@
     </label>
     <div class="recommend-actions"><button type="button" class="recommend-secondary" id="recommendCancel2">Huỷ</button><button type="submit" class="recommend-primary" id="recommendSubmit">Tạo gợi ý</button></div>
     <small class="recommend-note">AI xếp hạng các môn tự chọn theo mục tiêu và ưu tiên của bạn. Mã môn, học kỳ, tín chỉ và điều kiện vẫn được kiểm tra bằng niên giám.</small>
+  </form>
+</dialog>
+<dialog class="recommend-dialog" id="modelDialog" aria-labelledby="modelTitle">
+  <form id="modelForm" class="recommend-form">
+    <div class="recommend-head">
+      <div><h2 id="modelTitle">Model và cửa sổ ngữ cảnh</h2><p>Áp dụng cho mọi người dùng, từ câu hỏi tiếp theo.</p></div>
+      <button type="button" class="recommend-close" id="modelCancel" aria-label="Đóng">×</button>
+    </div>
+    <label class="field">Model (đã cài trong Ollama)
+      <select id="modelName" required></select>
+    </label>
+    <label class="field">Cửa sổ ngữ cảnh (token)
+      <input id="modelCtx" type="number" step="1024" required>
+    </label>
+    <small class="recommend-note">Cửa sổ lớn hơn nhớ được hội thoại dài hơn nhưng tốn RAM/VRAM hơn; quá lớn có thể làm Ollama hết bộ nhớ.</small>
+    <div class="recommend-actions"><button type="button" class="recommend-secondary" id="modelCancel2">Huỷ</button><button type="submit" class="recommend-primary">Lưu</button></div>
   </form>
 </dialog>
 <div class="auth" id="auth" hidden>
@@ -203,6 +189,6 @@
   </div>
 </div>
 <div class="toast" id="toast" role="status"></div>
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>

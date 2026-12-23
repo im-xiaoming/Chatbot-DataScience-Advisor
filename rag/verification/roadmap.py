@@ -1,38 +1,13 @@
-"""Kiểm tra lộ trình học theo kế hoạch đào tạo JSON của đúng khoá (data/structured/, xem plan.py).
+"""Validate a study roadmap against the cohort's curriculum plan (plan.py).
 
-Định dạng lộ trình (dùng chung cho các nhóm hạng mục 4/5/6, mô tả trong eval/README.md):
+Roadmap format:
 
     {"cohort": "2026", "goal": "Data Engineer",
      "semesters": [{"semester": 5, "courses": ["2101566", "2101419"]}, {"semester": 6, "courses": [...]}]}
 
-validate_roadmap(roadmap) trả các vi phạm, mỗi vi phạm có mã lỗi, mức (error / warning) và giải thích tiếng Việt:
-  INVALID_FORMAT      thiếu cohort/semesters, khoá không có kế hoạch, học kỳ không phải số nguyên dương   (error)
-  INVALID_SEMESTER    học kỳ ngoài kế hoạch (kế hoạch có 9 học kỳ)                                          (error)
-  UNKNOWN_COURSE      mã môn không có trong kế hoạch của khoá nào                                          (error)
-  OTHER_COHORT_COURSE mã môn chỉ có trong kế hoạch của khoá khác                                           (error)
-  DUPLICATE_COURSE    một môn xếp hai lần                                                                   (error)
-  WRONG_SEMESTER      môn xếp khác học kỳ trong kế hoạch (môn tự chọn: khác học kỳ của nhóm tự chọn)       (warning)
-  PRIOR_COURSE_ORDER  môn "học trước" (a) không đứng ở học kỳ trước                                        (error)
-  PREREQUISITE_ORDER  môn "tiên quyết" (b) không đứng ở học kỳ trước                                       (error)
-  COREQUISITE_ORDER   môn "song hành" (c) đứng sau môn cần nó                                               (error)
-  CREDITS_OVER        học kỳ chính > 30 tín chỉ                                                             (error)
-  CREDITS_UNDER       học kỳ chính < 12 tín chỉ (trừ học kỳ cuối của kế hoạch)                              (warning)
-  ELECTIVE_TOO_MANY   chọn nhiều hơn courses_to_select môn / credits_to_complete tín chỉ của nhóm tự chọn   (error)
-  ELECTIVE_TOO_FEW    học kỳ có trong lộ trình nhưng chọn chưa đủ môn của nhóm tự chọn                      (warning)
-  EMPTY_ROADMAP       lộ trình không có môn nào (ví dụ không trích được từ câu trả lời)                    (error)
-Lộ trình "hợp lệ" (valid) khi không có vi phạm mức error.
-
-Quy ước:
-  * Ngưỡng tín chỉ 12-30 theo Quy chế đào tạo tín chỉ, Điều 6 khoản 1 điểm b
-    (data/normalized/regulation/iuh-camnang-quy-che-dao-tao-tin-chi.md): "Khối lượng học tập mà mỗi sinh viên phải
-    đăng ký trong mỗi học kỳ chính (trừ học kỳ cuối) tối thiểu là 12 tín chỉ và tối đa là 30 tín chỉ."
-    Học kỳ cuối = học kỳ cuối của kế hoạch (học kỳ 9). Tín chỉ tính cả GDTC, GDQP như kế hoạch.
-  * Quan hệ môn chỉ lấy từ trường dependencies của JSON (2023: 15 quan hệ, 2026: 16), không suy thêm.
-    Môn cần học trước không có trong lộ trình được coi là đã học nếu theo kế hoạch nó thuộc học kỳ trước học kỳ
-    đầu tiên của lộ trình; ngược lại là vi phạm (lộ trình bỏ sót hoặc xếp sau).
-  * Tự chọn: chỉ xét nhóm của các học kỳ có trong lộ trình hoặc có môn được chọn.
-
-extract_roadmap(answer, cohort, goal) đọc lộ trình từ câu trả lời dạng chữ / bảng Markdown của chatbot.
+A roadmap is valid when it has no error-level violation (ERROR_CODES); the rest are warnings.
+The 12-30 credit range per main semester (except the last) comes from the credit regulation, Article 6.1.b.
+A missing dependency counts as taken if the plan puts it before the roadmap's first semester.
 
 CLI: uv run python -m rag.verification.roadmap --file lo_trinh.json
      uv run python -m rag.verification.roadmap --answer cau_tra_loi.md --cohort 2026 --goal "Data Engineer"
@@ -48,7 +23,14 @@ from collections import Counter
 from typing import Any, TypedDict
 
 from .plan import COHORTS, Plan, load_plan, other_cohort
-from .text import strip_md
+
+
+def strip_md(s: str) -> str:
+    """Strip simple Markdown and extra whitespace."""
+    s = re.sub(r"\*\*|__|`|<br\s*/?>", " ", s)
+    s = re.sub(r"(?<!\w)[*_](?=\S)|(?<=\S)[*_](?!\w)", "", s)
+    return re.sub(r"\s+", " ", s).strip()
+
 
 MIN_CREDITS, MAX_CREDITS = 12, 30
 REGULATION_SOURCE = ("Quy chế đào tạo theo hệ thống tín chỉ, Điều 6.1.b "
@@ -62,20 +44,20 @@ ERROR_CODES = {"INVALID_FORMAT", "INVALID_SEMESTER", "UNKNOWN_COURSE", "OTHER_CO
 
 
 class Violation(TypedDict):
-    code: str               # mã lỗi (xem docstring đầu module)
+    code: str
     severity: str           # error | warning
     semester: int | None
     course: str | None
-    message: str            # giải thích tiếng Việt
+    message: str            # Vietnamese
 
 
 class RoadmapStats(TypedDict):
-    n_courses: int          # số lượt môn trong lộ trình
-    valid_courses: int      # mã có trong kế hoạch đúng khoá
-    semester_ok: int        # môn hợp lệ xếp đúng học kỳ kế hoạch
-    prereq_violations: int  # vi phạm học trước / tiên quyết / song hành
-    credit_violations: int  # vi phạm 12-30 tín chỉ
-    credits: dict[str, int]  # học kỳ -> tổng tín chỉ (môn hợp lệ)
+    n_courses: int
+    valid_courses: int      # codes in this cohort's plan
+    semester_ok: int        # valid courses in their planned semester
+    prereq_violations: int
+    credit_violations: int
+    credits: dict[str, int]  # semester -> credits of valid courses
 
 
 class RoadmapResult(TypedDict):
@@ -96,7 +78,7 @@ def _name(plan: Plan, code: str) -> str:
 
 
 def validate_roadmap(roadmap: dict[str, Any]) -> RoadmapResult:
-    """Kiểm tra một lộ trình theo kế hoạch JSON của khoá roadmap["cohort"] (xem docstring đầu module)."""
+    """Check a roadmap against the plan of roadmap["cohort"]."""
     cohort = str(roadmap.get("cohort", ""))
     empty: RoadmapStats = {"n_courses": 0, "valid_courses": 0, "semester_ok": 0, "prereq_violations": 0,
                            "credit_violations": 0, "credits": {}}
@@ -132,7 +114,7 @@ def validate_roadmap(roadmap: dict[str, Any]) -> RoadmapResult:
         if code in where:
             if counts[code] > 1 and where[code] != -1:
                 out.append(_v("DUPLICATE_COURSE", f"{_name(plan, code)} được xếp {counts[code]} lần", sem, code))
-                where[code] = -1  # chỉ báo một lần
+                where[code] = -1  # report once
             continue
         where[code] = sem
         c = plan.courses[code]
@@ -142,7 +124,7 @@ def validate_roadmap(roadmap: dict[str, Any]) -> RoadmapResult:
             out.append(_v("WRONG_SEMESTER", f"{_name(plan, code)} là {what} theo kế hoạch, lộ trình xếp ở học kỳ "
                                             f"{sem}", sem, code))
     first = {code: sem for code, sem in where.items() if sem != -1}
-    # với môn trùng (where = -1) lấy học kỳ xếp sớm nhất để vẫn kiểm tra được thứ tự
+    # duplicates use their earliest semester for order checks
     for sem, code in placed:
         if code in plan.courses and where.get(code) == -1:
             first[code] = min(first.get(code, sem), sem)
@@ -156,7 +138,7 @@ def validate_roadmap(roadmap: dict[str, Any]) -> RoadmapResult:
             if dsem is None:
                 dplan = plan.courses.get(dep)
                 if dplan is None or dplan.semester < start:
-                    continue  # coi như đã học trước khi bắt đầu lộ trình (hoặc mã ngoài kế hoạch: không suy đoán)
+                    continue  # taken before the roadmap starts, or not in the plan
                 msg = (f"{_name(plan, code)} cần môn {label} {_name(plan, dep)} (kế hoạch học kỳ {dplan.semester}) "
                        f"nhưng lộ trình không có môn này")
             elif (dsem >= sem if kind != "corequisite" else dsem > sem):
@@ -208,7 +190,7 @@ def validate_roadmap(roadmap: dict[str, Any]) -> RoadmapResult:
             "stats": stats}
 
 
-# ---------- trích lộ trình từ câu trả lời ----------
+# ---------- extract a roadmap from an answer ----------
 ROMAN = {"i": 1, "ii": 2, "iii": 3, "iv": 4, "v": 5, "vi": 6, "vii": 7, "viii": 8, "ix": 9, "x": 10}
 SEM_RE = re.compile(r"(?:học\s*kỳ|học\s*kì|\bhk|\bkỳ|\bkì|semester)\s*(\d{1,2}(?!\d)|(?:ix|iv|v?i{1,3}|x|v)\b)", re.I)
 RANGE_RE = re.compile(r"(?:học\s*kỳ|học\s*kì|\bhk)\s*\d{1,2}\s*(?:[-–—]|đến|tới)\s*(?:hk\s*|học\s*kỳ\s*)?\d{1,2}", re.I)
@@ -227,11 +209,9 @@ def _norm(s: str) -> str:
 
 
 def _codes_in(text: str, names: list[tuple[str, str]], *, leading_only: bool = False) -> list[str]:
-    """Mã môn trong một đoạn: mã 7 chữ số (bỏ mã ngành 74xxxxx và mã đứng sau "học trước/tiên quyết"...);
-    đoạn không có mã thì tìm theo tên môn trong kế hoạch (tên dài trước).
+    """7-digit codes in text, skipping program codes (74...) and dependency mentions; else match plan names.
 
-    leading_only: chỉ nhận tên môn đứng đầu đoạn ("- **Máy học**: ..."), dùng cho dòng văn bản thường, vì câu
-    giải thích hay nhắc tên môn khác ("để học Máy học cần hoàn thành Trí tuệ nhân tạo...").
+    leading_only matches only a name at the start, since explanations often name other courses.
     """
     found: list[str] = []
     for m in CODE_RE.finditer(text):
@@ -257,7 +237,7 @@ def _codes_in(text: str, names: list[tuple[str, str]], *, leading_only: bool = F
 
 
 def _line_semester(line: str) -> tuple[int | None, bool]:
-    """(học kỳ duy nhất / đầu tiên nhắc trong dòng, dòng có nhắc nhiều học kỳ hoặc khoảng học kỳ)."""
+    """(first semester named on the line, whether it names several or a range)."""
     if RANGE_RE.search(line):
         return None, True
     sems = [v for v in (_sem_value(m.group(1)) for m in SEM_RE.finditer(line)) if v]
@@ -265,18 +245,10 @@ def _line_semester(line: str) -> tuple[int | None, bool]:
 
 
 def extract_roadmap(answer: str, cohort: str = "2023", goal: str | None = None) -> dict[str, Any]:
-    """Đọc lộ trình (học kỳ + mã môn) từ câu trả lời dạng chữ hoặc bảng Markdown.
+    """Read a roadmap from an answer's Markdown tables or text.
 
-    * Bảng có cột "Học kỳ": học kỳ lấy theo từng dòng (ô trống thì dùng dòng trên); mã lấy ở cột "Mã" (không có
-      thì cột tên). Các cột "tiên quyết / học trước / ghi chú" bị bỏ qua để không tính nhầm môn điều kiện.
-    * Văn bản: dòng tiêu đề / dòng đậm nhắc đúng một học kỳ đặt "học kỳ hiện tại"; mã môn trên dòng có học kỳ
-      riêng thì theo học kỳ đó (lấy học kỳ nhắc đầu tiên), không thì theo học kỳ hiện tại.
-    * Mã đứng sau "học trước / tiên quyết / song hành / sau khi..." không tính. Dòng không có mã thì tìm theo tên môn.
-    * Một mã chỉ nhận lần gán đầu tiên, trừ khi dòng sau ghi rõ học kỳ khác (khi đó giữ cả hai để bộ kiểm tra
-      báo DUPLICATE_COURSE).
-
-    Returns:
-        {"cohort", "goal", "semesters": [{"semester", "courses"}]} theo thứ tự học kỳ.
+    Headings set the current semester; a line naming its own semester overrides it. A code is kept once
+    unless a later line names another semester explicitly (then validate reports DUPLICATE_COURSE).
     """
     plan = load_plan(cohort if cohort in COHORTS else "2023")
     names = sorted(((_norm(c.name), c.code) for c in plan.courses.values() if len(c.name.split()) >= 2),
@@ -327,20 +299,19 @@ def extract_roadmap(answer: str, cohort: str = "2023", goal: str | None = None) 
         codes = _codes_in(line, names, leading_only=True) if line else []
         if codes:
             if sem:
-                put(sem, codes, True)       # dòng tự ghi học kỳ (lấy học kỳ nhắc đầu tiên)
+                put(sem, codes, True)
             else:
-                put(current, codes, False)  # theo tiêu đề gần nhất
-        elif line.startswith("#"):  # tiêu đề Markdown: mở học kỳ mới, hoặc kết thúc phần lộ trình ("### Lưu ý")
+                put(current, codes, False)
+        elif line.startswith("#"):  # a heading without a semester ("### Lưu ý") ends the roadmap part
             current = None if multi else sem
         elif re.match(r"^(\*\*[^*]+\*\*:?$|.{0,60}:$)", line) or (sem and len(line) <= 60):
-            current = None if multi else (sem or current)  # "Học kỳ 5–8:" không đặt học kỳ cụ thể
+            current = None if multi else (sem or current)  # "Học kỳ 5–8:" sets no semester
         i += 1
     return {"cohort": cohort, "goal": goal,
             "semesters": [{"semester": s, "courses": by_sem[s]} for s in sorted(by_sem)]}
 
 
 def format_result(res: RoadmapResult) -> str:
-    """Bản in dễ đọc của kết quả kiểm tra."""
     st = res["stats"]
     lines = [f"Khoá {res['cohort']}: {'HỢP LỆ' if res['valid'] else 'KHÔNG HỢP LỆ'} — {st['n_courses']} môn, "
              f"{st['valid_courses']} mã đúng khoá, {st['semester_ok']} đúng học kỳ; tín chỉ theo học kỳ: {st['credits']}"]
@@ -351,7 +322,7 @@ def format_result(res: RoadmapResult) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Kiểm tra lộ trình học theo kế hoạch đào tạo JSON.")
-    ap.add_argument("--file", help="file JSON lộ trình (định dạng ở docstring module)")
+    ap.add_argument("--file", help="roadmap JSON file (format in the module docstring)")
     ap.add_argument("--answer", help="file văn bản câu trả lời của chatbot: trích lộ trình rồi kiểm tra")
     ap.add_argument("--cohort", default="2023")
     ap.add_argument("--goal", default=None)

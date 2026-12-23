@@ -5,14 +5,14 @@ from rag.ingestion.loaders import Splitter
 
 
 splitter = Splitter(recursive_config=RecursiveCharacterTextSplitterConfig())
-documents, chunks = splitter.split_documents("data/normalized", checked_only=True)
+documents, chunks = splitter.split_documents("data/normalized")
 
 document_ids = {chunk.metadata["doc_id"] for chunk in chunks}
 chunk_ids = {chunk.metadata["chunk_id"] for chunk in chunks}
 
-assert len(document_ids) == 51, f"Mong đợi 51 tài liệu, nhận {len(document_ids)}"
-assert len(documents) == 51, f"Mong đợi 51 tài liệu đã gộp, nhận {len(documents)}"
-assert len(chunks) == 693, f"Mong đợi 693 chunk, nhận {len(chunks)}"
+assert len(document_ids) == 59, f"Mong đợi 59 tài liệu, nhận {len(document_ids)}"
+assert len(documents) == 59, f"Mong đợi 59 tài liệu đã gộp, nhận {len(documents)}"
+assert len(chunks) == 758, f"Mong đợi 758 chunk, nhận {len(chunks)}"
 assert len(chunk_ids) == len(chunks), "Phát hiện chunk_id trùng"
 
 catalog = Path("data/normalized/curriculum/iuh-khdl-danh-muc-giao-trinh-tham-khao.md")

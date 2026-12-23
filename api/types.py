@@ -7,9 +7,7 @@ from __future__ import annotations
 from typing import NotRequired, TypedDict
 
 from rag.generation.types import CourseCheckDict, Source
-
-
-DoctorRow = tuple[str, str, str, str]  # api/doctor.py: (trạng thái ✓/!/✗, tên mục, chi tiết, gợi ý sửa)
+from rag.verification.types import VerificationReport
 
 
 class User(TypedDict):
@@ -35,6 +33,7 @@ class Conversation(TypedDict):
     id: int
     title: str              # 80 ký tự đầu của câu hỏi đầu tiên
     goal: str | None        # mục tiêu nghề nghiệp lúc tạo
+    tokens: int             # LLM tokens used by the whole conversation
     updated_at: float       # giây Unix, để sắp xếp mới nhất trước
 
 
@@ -54,14 +53,16 @@ class MessageMeta(TypedDict, total=False):
     Tên khoá theo camelCase ở courseCheck vì frontend/app.js đọc thẳng các khoá này.
     """
 
-    route: str                  # "rag" (gọi search_documents), "clarify" (hỏi lại người dùng) hoặc "small_talk" (agent/agent.py)
+    route: str                  # "rag" (gọi search_documents), "web" (search_web), "clarify" (hỏi lại người dùng) hoặc "small_talk" (agent/agent.py)
     query: str                  # câu hỏi sau bước viết lại, nếu khác câu gốc
     sources: list[Source]
     cited: list[int]
     courseCheck: CourseCheckDict | None
     timing: DoneEvent
+    verification: VerificationReport | None  # sự kiện "verification"; None nếu LLM kiểm chứng lỗi
     error: str                  # câu trả lời lỗi: bị loại khỏi lịch sử gửi LLM
     stopped: bool               # người dùng bấm dừng giữa chừng
+    tokens: int                 # LLM tokens used by this turn
 
 
 class StoredMessage(MessageMeta):

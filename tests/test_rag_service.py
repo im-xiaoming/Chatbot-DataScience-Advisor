@@ -1,4 +1,4 @@
-"""Kiểm tra api/rag_service.py (RETRIEVER=qdrant) với Qdrant trong bộ nhớ và embedding giả, không cần Ollama."""
+"""Kiểm tra api/rag_service.py với Qdrant trong bộ nhớ và embedding giả, không cần Ollama."""
 import importlib
 import sys
 from datetime import datetime, timezone
@@ -10,7 +10,7 @@ from qdrant_client import AsyncQdrantClient, models
 import db.qdrant
 from rag.ingestion.indexer import QdrantIndexer
 from rag.retrieval import MetadataFilter
-from rag.sparse import sparse_query
+from rag.embeddings.helper import _TF as sparse_query
 
 
 def d(y, m, day):

@@ -31,7 +31,6 @@ class Feedback(BaseModel):
     reason: str | None = None                   # lý do chọn nhanh: sai thông tin, thiếu ý, khó hiểu, ...
     comment: str | None = Field(default=None, max_length=1000)
     goal: str | None = None
-    category: str | None = None
     tester: str | None = Field(default=None, max_length=50)   # mã người thử, không ghi họ tên
     sources: list[str] = Field(default_factory=list)
     timing: dict | None = None

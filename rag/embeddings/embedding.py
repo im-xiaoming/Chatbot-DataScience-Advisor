@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import torch
 import logging
 import asyncio
 
@@ -10,16 +9,13 @@ from typing import Optional, Callable, Literal
 from qdrant_client import models
 
 import config
-from common import run_async
 from rag.rerank import CrossEncoder
 from agent.models import load_embedding_model
 
 from langchain_core.embeddings import Embeddings
-from dataclasses import dataclass
 
 from .import helper
 from rag.types import ChunkRecord
-from common import logs
 
 
 logger = logging.getLogger(__name__)

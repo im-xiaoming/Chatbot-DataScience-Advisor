@@ -1,5 +1,5 @@
 // Giao diện chat: đăng nhập/đăng ký, gọi POST /chat và đọc luồng SSE từng token
-// (event: conversation | query | sources | token | done | error). Lịch sử hội thoại lưu ở máy chủ theo tài khoản.
+// (event: conversation | query | sources | token | done | verification | error). Lịch sử hội thoại lưu ở máy chủ theo tài khoản.
 /*
  * Sự kiện SSE của POST /chat (api/main.py), theo thứ tự:
  *   conversation {id, title}          chỉ khi đã đăng nhập: id cuộc trò chuyện (mới tạo hoặc đang tiếp tục)
@@ -7,13 +7,10 @@
  *   sources      {intent, sources[]}  các nguồn [1..n]: title, url, category, section_path, score, snippet
  *   (mặc định)   {token}              từng mẩu câu trả lời (không có dòng "event:")
  *   clarify      {question, thread_id} câu hỏi chưa rõ, agent hỏi lại: gửi thread_id ở tin nhắn sau để agent chạy tiếp
- *   done         {cited, invalid_citations, course_check, verification, first_token_ms, total_ms}
- *                verification (rag/verification): claims[] {text, citations, status, reason, evidence{n: câu nguồn}}
- *                (status meta = câu từ chối / hướng dẫn liên hệ: không gạch chân, không cảnh báo),
- *                numbers_not_in_context[], courses {unknown, name_mismatch_extra, ...},
- *                facts[] {text, kind, sentence, cited, found_in, status: supported|supported_nearby|role_mismatch|
- *                derived|wrong_citation|unsupported, formula?, role?}, counts
- *                (rag/generation/verify.py: số liệu có trong đoạn được trích không); null ở câu trả lời thẳng
+ *   done         {cited, invalid_citations, course_check, first_token_ms, total_ms}
+ *   verification claims[] {text, citations, status, reason, evidence{n: câu nguồn}, wrong[]}, citations, ok
+ *                LLM kiểm chứng (rag/verification/verify.py), đến sau done; null nếu LLM lỗi. status meta = câu từ chối /
+ *                hướng dẫn liên hệ: không gạch chân. wrong = số, ngày, mã môn, tên trong câu mà nguồn không có.
  *   error        {message}            lỗi phía máy chủ; luồng kết thúc
  *
  * Đăng nhập: POST /auth/register hoặc /auth/login trả {token, user}; token (JWT) lưu ở localStorage
@@ -27,11 +24,6 @@ const $ = (id) => document.getElementById(id);
 const thread = $('thread'), scroll = $('scroll'), input = $('input'), composer = $('composer');
 
 const ICON = {
-  chart: '<svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
-  brain: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/></svg>',
-  gear: '<svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/></svg>',
-  db: '<svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>',
-  compass: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>',
   brief: '<svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg>',
   chat: '<svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>',
   calendar: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h3M8 17h6"/></svg>',
@@ -46,32 +38,24 @@ const ICON = {
   retry: '<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15.5-6.3L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.3L3 16M3 21v-5h5"/></svg>',
 };
 
-const GOALS = [
-  { id: 'Data Analyst', icon: 'chart', desc: 'Phân tích, trực quan hoá, báo cáo' },
-  { id: 'Data Scientist', icon: 'brain', desc: 'Thống kê và mô hình học máy' },
-  { id: 'ML Engineer', icon: 'gear', desc: 'Đưa mô hình vào sản phẩm thật' },
-  { id: 'Data Engineer', icon: 'db', desc: 'Xây pipeline và kho dữ liệu' },
-  { id: '', icon: 'compass', desc: 'Chưa chọn, mình muốn tìm hiểu' },
-];
-
 // 5 chức năng chính trong đề bài
 const FEATURES = [
   { icon: 'brief', title: 'Tìm hiểu vị trí công việc', desc: 'Mô tả, kỹ năng, công cụ, lộ trình thăng tiến, mức lương tham khảo.',
-    q: (g) => `Giải thích chi tiết vị trí ${g || 'Data Scientist'}: mô tả công việc, kỹ năng cần có, công cụ phổ biến, lộ trình thăng tiến và mức lương tham khảo.`, cat: 'career_role' },
+    q: (g) => `Giải thích chi tiết vị trí ${g || 'Data Scientist'}: mô tả công việc, kỹ năng cần có, công cụ phổ biến, lộ trình thăng tiến và mức lương tham khảo.` },
   { icon: 'chat', title: 'Hỏi đáp ngành học', desc: 'Ngành KHDL học gì, khác gì các ngành CNTT khác, ra trường làm gì.',
-    q: () => 'Ngành Khoa học Dữ liệu học những gì và ra trường có thể làm những công việc nào?', cat: '' },
+    q: () => 'Ngành Khoa học Dữ liệu học những gì và ra trường có thể làm những công việc nào?' },
   { icon: 'calendar', title: 'Chọn môn theo học kỳ', desc: 'Gợi ý môn từng học kỳ theo niên giám, đúng tiên quyết, đủ tín chỉ.',
-    q: (g) => `Gợi ý chọn môn cho từng học kỳ để theo hướng ${g || 'ngành dữ liệu'}, đảm bảo đúng môn tiên quyết và đủ tín chỉ.`, cat: 'curriculum' },
+    q: (g) => `Gợi ý chọn môn cho từng học kỳ để theo hướng ${g || 'ngành dữ liệu'}, đảm bảo đúng môn tiên quyết và đủ tín chỉ.` },
   { icon: 'award', title: 'Yêu cầu đầu ra', desc: 'Chứng chỉ, ngoại ngữ, dự án cá nhân, thực tập trước khi tốt nghiệp.',
-    q: (g) => `Trước khi tốt nghiệp mình cần đạt chứng chỉ, chuẩn ngoại ngữ, dự án cá nhân và thực tập gì${g ? ` để làm ${g}` : ''}?`, cat: '' },
+    q: (g) => `Trước khi tốt nghiệp mình cần đạt chứng chỉ, chuẩn ngoại ngữ, dự án cá nhân và thực tập gì${g ? ` để làm ${g}` : ''}?` },
   { icon: 'trend', title: 'Thị trường tuyển dụng', desc: 'Xu hướng tuyển dụng, kỹ năng và công nghệ đang được săn đón.',
-    q: (g) => `Xu hướng tuyển dụng hiện nay cho ${g || 'ngành dữ liệu'} thế nào, kỹ năng và công nghệ nào đang được săn đón?`, cat: 'market_trend' },
+    q: (g) => `Xu hướng tuyển dụng hiện nay cho ${g || 'ngành dữ liệu'} thế nào, kỹ năng và công nghệ nào đang được săn đón?` },
 ];
 
 const CAT_LABEL = {
   career_role: 'Vị trí công việc', market_trend: 'Thị trường', curriculum: 'Chương trình đào tạo',
   regulation: 'Quy chế', scholarship_tuition: 'Học phí, học bổng', academic_notice: 'Thông báo',
-  student_support: 'Hỗ trợ SV', admission: 'Tuyển sinh',
+  student_support: 'Hỗ trợ SV', admission: 'Tuyển sinh', web: 'Google',
 };
 
 // ---------- lưu trữ (localStorage có thể bị chặn, nên bọc try/catch) ----------
@@ -79,9 +63,8 @@ const store = {
   get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
 };
-let state = { goal: store.get('khdl-goal', 'Data Scientist') };
+let state = { goal: null };  // filled from the server profile (bot memory)
 let controller = null;
-const save = () => store.set('khdl-goal', state.goal);
 
 // ---------- tài khoản và gọi API ----------
 let token = store.get('khdl-token', null);
@@ -133,7 +116,7 @@ async function openConv(id) {
       const r = await api(`/conversations/${id}`);
       if (!r.ok) { toast('Không mở được cuộc trò chuyện'); return; }
       const c = await r.json();
-      chats[id] = { id: c.id, title: c.title, messages: c.messages };
+      chats[id] = { id: c.id, title: c.title, messages: c.messages, tokens: c.tokens };
     } catch { return; }
   }
   current = id; draft = null; store.set('khdl-current', id); renderThread();
@@ -156,36 +139,14 @@ function toast(msg) {
 const nearBottom = () => scroll.scrollHeight - scroll.scrollTop - scroll.clientHeight < 120;
 const toBottom = (force) => { if (force || nearBottom()) scroll.scrollTop = scroll.scrollHeight; };
 
-// ---------- sidebar ----------
-function renderGoals() {
-  $('goals').innerHTML = GOALS.map((g) => `
-    <button class="goal" type="button" data-goal="${g.id}" aria-pressed="${state.goal === g.id}">
-      <span class="gi">${ICON[g.icon]}</span>
-      <span><b>${g.id || 'Chưa xác định'}</b><small>${g.desc}</small></span>
-    </button>`).join('');
-  $('goalPill').innerHTML = state.goal ? `Đang tư vấn theo mục tiêu <b>${esc(state.goal)}</b>` : 'Chưa chọn mục tiêu nghề nghiệp';
-}
-$('goals').onclick = (e) => {
-  const b = e.target.closest('.goal'); if (!b) return;
-  state.goal = b.dataset.goal; save(); renderGoals(); closeMenu();
-  if (me) api('/profile', { method: 'PUT', body: JSON.stringify({ goal: state.goal }) }).catch(() => {});
-};
-// ---------- hồ sơ: lưu ở máy chủ, bot nhớ qua mọi cuộc trò chuyện ----------
+// The bot remembers the student's goal on the server; load it for the topic buttons and requests.
 async function loadProfile() {
   try {
     const r = await api('/profile'); if (!r.ok) return;
     const p = await r.json();
-    if (p.goal) { state.goal = p.goal; save(); renderGoals(); }
-    $('profileCohort').value = p.cohort || ''; $('profileNotes').value = p.notes || '';
+    if (p.goal) state.goal = p.goal;
   } catch {}
 }
-$('profileForm').onsubmit = async (e) => {
-  e.preventDefault();
-  try {
-    const r = await api('/profile', { method: 'PUT', body: JSON.stringify({ cohort: $('profileCohort').value, notes: $('profileNotes').value.trim() }) });
-    toast(r.ok ? 'Đã lưu hồ sơ' : await errorText(r));
-  } catch {}
-};
 function renderRecent() {
   if (!token) { $('recent').innerHTML = '<li class="empty">Đăng nhập để lưu lịch sử trò chuyện</li>'; return; }
   $('recent').innerHTML = convs.length
@@ -225,7 +186,6 @@ function renderWelcome() {
 $('features').onclick = (e) => {
   const b = e.target.closest('.feature'); if (!b) return;
   const f = FEATURES[b.dataset.i];
-  if (f.cat !== undefined) $('category').value = f.cat;
   if (f.title === 'Chọn môn theo học kỳ') {
     openRecommendationDialog();
     return;
@@ -351,16 +311,6 @@ function claimOfCite(cite, v) {
   const text = vkey(c.textContent), n = String(cite.dataset.n);
   return v.claims.find((cl) => cl.evidence?.[n] && text.includes(vkey(cl.text).slice(0, 40))) || null;
 }
-/** Dòng cảnh báo số liệu (verification.facts): số không có trong tài liệu / có nhưng ở nguồn khác [n]. */
-function factWarning(v) {
-  const facts = v?.facts || [];
-  const uniq = (st) => [...new Set(facts.filter((f) => f.status === st).map((f) => f.text))];
-  const unsup = uniq('unsupported'), wrong = uniq('wrong_citation');
-  const parts = [];
-  if (unsup.length) parts.push(`không có trong tài liệu được trích: <b>${unsup.map(esc).join(', ')}</b>`);
-  if (wrong.length) parts.push(`có trong tài liệu nhưng không ở nguồn [n] đã ghi: <b>${wrong.map(esc).join(', ')}</b>`);
-  return parts.length ? `<div class="warn-box">⚠ Số liệu cần kiểm tra lại — ${parts.join('; ')}.</div>` : '';
-}
 /**
  * Các nút chữ (text node) của khối theo thứ tự, bỏ chữ trong nút trích dẫn [n], kèm vị trí bắt đầu của từng nút trong
  * chuỗi ghép; dùng TreeWalker để bọc đúng đoạn chữ mà không phá thẻ con (strong, a, td...).
@@ -417,13 +367,9 @@ function wrapNumber(block, fact, cls, title) {
   hits.reverse().forEach(([a, b]) => wrapRange(nodes, a, b, cls, title)); // từ cuối lên để vị trí phía trước không lệch
   return hits.length;
 }
-const ROLE_LABEL = { ban_hanh: 'ban hành', bat_dau: 'bắt đầu', han: 'hạn / kết thúc', ho_so: 'nộp hồ sơ / đăng ký',
-  hoc_phi: 'học phí', luong: 'lương', diem: 'điểm', tin_chi: 'tín chỉ' };
-const roleText = (rs) => (rs || []).map((r) => ROLE_LABEL[r] || r).join(', ');
 /**
  * Gạch chân đúng câu nguồn không đỡ (unsupported) bằng span, kèm chú thích khi rê chuột (không thấy câu thì gạch cả
- * khối); tô các số cần kiểm tra lại (unsupported / wrong_citation) và tô nhạt màu khác số sai vai trò (role_mismatch);
- * supported_nearby, derived không tô. Thêm cảnh báo số liệu / mã môn.
+ * khối); tô các số, ngày, mã môn, tên mà nguồn không có (claims[].wrong). Thêm cảnh báo.
  */
 function applyVerification(md, v) {
   if (!v) return;
@@ -435,31 +381,14 @@ function applyVerification(md, v) {
     b.classList.add('unsupported');
     b.title = (b.title ? b.title + '\n' : '') + tip;
   });
-  // câu meta (từ chối / hướng dẫn liên hệ, rag/verification/text.py is_meta_claim): không gạch chân, không cảnh báo số
-  const metaKeys = (v.claims || []).filter((c) => c.status === 'meta').map((c) => vkey(c.text).slice(0, 40)).filter((k) => k.length >= 8);
-  const isMeta = (sentence) => { const k = vkey(sentence || ''); return metaKeys.some((m) => k.includes(m)); };
-  const facts = (v.facts || []).filter((f) => !isMeta(f.sentence));
-  facts.forEach((f) => {
-    let cls, tip;
-    if (f.status === 'unsupported') { cls = 'v-num bad'; tip = 'Không có trong tài liệu được trích'; }
-    else if (f.status === 'wrong_citation') { cls = 'v-num bad'; tip = `Có trong tài liệu [${(f.found_in || []).join('], [')}], không ở nguồn đã ghi`; }
-    else if (f.status === 'role_mismatch' && f.role) {
-      cls = 'v-num role';
-      tip = `Số có trong nguồn nhưng có thể khác vai trò — câu trả lời: “${f.role.answer}” (${roleText(f.role.answer_roles)}); `
-        + `nguồn: “${(f.role.source || [])[0] || ''}” (${roleText(f.role.source_roles)})`;
-    } else return;
-    const block = claimBlock(md, { text: f.sentence }) || md;
-    if (!wrapNumber(block, f, cls, tip) && block !== md) wrapNumber(md, f, cls, tip);
-  });
-  const parts = [];
-  if (bad.length) parts.push(`${bad.length} câu (gạch chân) chưa tìm thấy trong nguồn được trích`);
-  const roles = [...new Set(facts.filter((f) => f.status === 'role_mismatch').map((f) => f.text))];
-  if (roles.length) parts.push(`số có trong nguồn nhưng có thể sai vai trò (tô nhạt): <b>${roles.map(esc).join(', ')}</b>`);
-  // số liệu: dùng facts (theo từng nguồn [n]) nếu có; bản cũ chỉ còn numbers_not_in_context (so với cả ngữ cảnh)
-  if (!v.facts && v.numbers_not_in_context?.length) parts.push(`số liệu không có trong tài liệu: <b>${v.numbers_not_in_context.map(esc).join(', ')}</b>`);
-  (v.courses?.name_mismatch_extra || []).forEach((m) => parts.push(`mã ${esc(m.code)} là môn ${esc(m.actual_name)}, không phải ${esc(m.said_name)}`));
-  md.insertAdjacentHTML('beforeend', factWarning({ ...v, facts }));
-  if (parts.length) md.insertAdjacentHTML('beforeend', `<div class="verify-note">Kiểm chứng tự động: ${parts.join('; ')}.</div>`);
+  const wrong = [];
+  (v.claims || []).filter((c) => c.status !== 'meta').forEach((c) => (c.wrong || []).forEach((w) => {
+    const block = claimBlock(md, c) || md, tip = c.reason || 'Không có trong tài liệu được trích';
+    if (!wrapNumber(block, { text: w }, 'v-num bad', tip) && block !== md) wrapNumber(md, { text: w }, 'v-num bad', tip);
+    if (!wrong.includes(w)) wrong.push(w);
+  }));
+  if (wrong.length) md.insertAdjacentHTML('beforeend', `<div class="warn-box">⚠ Cần kiểm tra lại — không có trong tài liệu được trích: <b>${wrong.map(esc).join(', ')}</b>.</div>`);
+  if (bad.length) md.insertAdjacentHTML('beforeend', `<div class="verify-note">Kiểm chứng tự động: ${bad.length} câu (gạch chân) chưa tìm thấy trong nguồn được trích.</div>`);
 }
 /**
  * Vẽ (lại) một câu trả lời: nội dung Markdown hoặc hộp lỗi, thẻ nguồn, cảnh báo môn học, thời gian, nút phản hồi.
@@ -475,10 +404,9 @@ function fillBot(el, msg, streaming) {
   else if (msg.content) { md.innerHTML = renderMd(msg.content); md.classList.toggle('cursor', !!streaming); }
   el.querySelector('.src-slot').innerHTML = sourcesHtml(msg.sources, streaming ? null : msg.cited);
   const cc = msg.courseCheck;
-  const unknownV2 = (verificationOf(msg)?.courses?.unknown || []).filter((c) => !cc?.unknown.includes(c));
-  if (!streaming && cc && (cc.unknown.length || cc.semester_mismatch.length || cc.name_mismatch?.length || unknownV2.length)) {
+  if (!streaming && cc && (cc.unknown.length || cc.semester_mismatch.length || cc.name_mismatch?.length)) {
     const parts = [];
-    if (cc.unknown.length || unknownV2.length) parts.push(`mã môn không có trong niên giám: <b>${[...cc.unknown, ...unknownV2].map(esc).join(', ')}</b>`);
+    if (cc.unknown.length) parts.push(`mã môn không có trong niên giám: <b>${cc.unknown.map(esc).join(', ')}</b>`);
     cc.semester_mismatch.forEach((m) => parts.push(`${esc(m.name)} (${m.code}) ghi học kỳ ${m.said}, niên giám là học kỳ ${m.actual}`));
     (cc.name_mismatch || []).forEach((m) => parts.push(`mã ${m.code} là môn ${esc(m.actual_name)}, không phải ${esc(m.said_name)}`));
     md.insertAdjacentHTML('beforeend', `<div class="warn-box">⚠ Cần kiểm tra lại: ${parts.join('; ')}.</div>`);
@@ -535,7 +463,7 @@ async function sendFeedback(m, question, rating, extra, el) {
   try {
     await api('/feedback', { method: 'POST', body: JSON.stringify({
       rating, question: question || '', answer: m.content, reason: extra?.reason || null, comment: extra?.comment || null,
-      goal: state.goal || null, category: $('category').value || null, tester: testerId,
+      goal: state.goal || null, tester: testerId,
       sources: (m.sources || []).map((s) => s.url), timing: m.timing || null }) });
     toast(rating > 0 ? 'Cảm ơn bạn đã đánh giá!' : 'Đã ghi nhận góp ý');
   } catch { toast('Không gửi được đánh giá'); }
@@ -556,8 +484,45 @@ function askReason(m, question, el) {
   };
 }
 
+// ---------- model, cửa sổ ngữ cảnh và token đã dùng (như thanh trạng thái của Claude) ----------
+let llmInfo = null;  // {model, num_ctx, models, num_ctx_range} từ GET /settings/llm
+const fmt = (n) => n.toLocaleString('vi-VN');
+function renderUsage(chat = currentChat()) {
+  const btn = $('modelBtn');
+  btn.hidden = !llmInfo;
+  if (llmInfo) btn.textContent = `⚙ ${llmInfo.model} · ${fmt(llmInfo.num_ctx)} ctx`;
+  const parts = [];
+  if (chat?.context && llmInfo) parts.push(`Ngữ cảnh ${fmt(chat.context)}/${fmt(llmInfo.num_ctx)} (${Math.round(100 * chat.context / llmInfo.num_ctx)}%)`);
+  parts.push(`Phiên này: ${fmt(chat?.tokens || 0)} token`);
+  $('usage').textContent = parts.join(' · ');
+}
+async function loadLlm() {
+  try {
+    const r = await api('/settings/llm');
+    llmInfo = r.ok ? await r.json() : null;
+  } catch { llmInfo = null; }
+  renderUsage();
+}
+$('modelBtn').onclick = () => {
+  if (!llmInfo) return;
+  $('modelName').innerHTML = llmInfo.models.map((m) => `<option ${m === llmInfo.model ? 'selected' : ''}>${esc(m)}</option>`).join('');
+  const ctx = $('modelCtx'); [ctx.min, ctx.max] = llmInfo.num_ctx_range; ctx.value = llmInfo.num_ctx;
+  $('modelDialog').showModal();
+};
+$('modelCancel').onclick = $('modelCancel2').onclick = () => $('modelDialog').close();
+$('modelForm').onsubmit = async (e) => {
+  e.preventDefault();
+  try {
+    const r = await api('/settings/llm', { method: 'PUT',
+      body: JSON.stringify({ model: $('modelName').value, num_ctx: Number($('modelCtx').value) }) });
+    if (!r.ok) { toast(await errorText(r)); return; }
+    Object.assign(llmInfo, await r.json());
+    $('modelDialog').close(); renderUsage(); toast(`Đã chuyển sang ${llmInfo.model}`);
+  } catch {}
+};
 function renderThread() {
   const chat = currentChat();
+  renderUsage(chat);
   $('heroKicker').textContent = me ? `Xin chào ${me.display_name}!` : 'Xin chào tân sinh viên!';
   thread.querySelectorAll('.msg').forEach((n) => n.remove());
   $('welcome').hidden = !!chat?.messages.length;
@@ -598,7 +563,7 @@ async function send(text) {
   try {
     const res = await api('/chat', {
       method: 'POST', signal: controller.signal,
-      body: JSON.stringify({ question: text, filters: $('category').value ? { category: $('category').value } : null, goal: state.goal || null,
+      body: JSON.stringify({ question: text, goal: state.goal || null,
                              history, conversation_id: chat.id, thread_id: threadId || null }),
     });
     if (!res.ok) { msg.error = await errorText(res); return; }
@@ -619,7 +584,7 @@ async function send(text) {
           renderRecent();
         } else if (event === 'route') {
           const status = el.querySelector('.status');
-          if (status) status.textContent = data.route === 'small_talk' ? 'Đang trả lời trực tiếp…' : 'Đang tìm tài liệu trong kho…';
+          if (status) status.textContent = data.route === 'small_talk' ? 'Đang trả lời trực tiếp…' : data.route === 'web' ? 'Đang tìm trên Google…' : 'Đang tìm tài liệu trong kho…';
         } else if (event === 'query') {
           msg.query = data.query;
           el.querySelector('.status').textContent = `Đang tìm: “${data.query}”`;
@@ -628,20 +593,27 @@ async function send(text) {
           el.querySelector('.status').textContent = `Đã tìm thấy ${data.sources.length} tài liệu, đang soạn câu trả lời…`;
           el.querySelector('.src-slot').innerHTML = sourcesHtml(msg.sources);
         } else if (event === 'clarify') { chat.threadId = data.thread_id; // agent đang chờ câu trả lời cho câu hỏi lại
-        } else if (event === 'done') { msg.timing = data; msg.cited = data.cited; msg.courseCheck = data.course_check; msg.verification = data.verification; }
-        else if (event === 'error') msg.error = `Có lỗi ở máy chủ: ${data.message}`;
+        } else if (event === 'done') { // vẽ bản cuối ngay, không chờ kiểm chứng
+          msg.timing = data; msg.cited = data.cited; msg.courseCheck = data.course_check;
+          cancelAnimationFrame(raf); raf = 0; fillBot(el, msg, false);
+        } else if (event === 'verification') { msg.verification = data; fillBot(el, msg, false); }
+        else if (event === 'usage') {  // anonymous chats have no server total: add up in the page
+          chat.tokens = data.session ?? (chat.tokens || 0) + data.turn; chat.context = data.context;
+          if (llmInfo) Object.assign(llmInfo, { model: data.model, num_ctx: data.num_ctx });  // người khác có thể vừa đổi
+          renderUsage(chat);
+        } else if (event === 'error') msg.error = `Có lỗi ở máy chủ: ${data.message}`;
         else if (data.token) { msg.content += data.token; if (!raf) raf = requestAnimationFrame(paint); }
       }
     }
   } catch (err) {
-    if (err.name === 'AbortError') msg.stopped = true;
+    if (err.name === 'AbortError') msg.stopped = !msg.timing; // dừng lúc đang kiểm chứng: câu trả lời đã đủ
     else if (err.message === 'unauthorized') msg.error = 'Bạn cần đăng nhập lại.';
     else msg.error = 'Không kết nối được máy chủ. Kiểm tra uvicorn và Ollama đã chạy chưa.';
   } finally {
     cancelAnimationFrame(raf);
     if (!msg.content && !msg.error) msg.error = msg.stopped ? 'Đã dừng trước khi có câu trả lời.' : 'Không nhận được câu trả lời.';
     controller = null; composer.classList.remove('busy');
-    if (me) loadProfile();  // hiện điều bot vừa nhớ (mục tiêu, khoá, ghi chú)
+    if (me) loadProfile();  // pick up a goal the bot just learned
     fillBot(el, msg, false); toBottom();
   }
 }
@@ -705,7 +677,7 @@ authForm.onsubmit = async (e) => {
     const data = await res.json();
     token = data.token; me = data.user; store.set('khdl-token', token);
     authForm.reset(); authBox.hidden = true;
-    renderUser(); await loadConvs(); await loadProfile(); renderThread();
+    renderUser(); loadLlm(); await loadConvs(); await loadProfile(); renderThread();
     toast(authTab === 'login' ? `Chào mừng ${me.display_name} quay lại!` : 'Tạo tài khoản thành công!');
     input.focus();
   } catch { err.textContent = 'Không kết nối được máy chủ.'; err.hidden = false; }
@@ -713,8 +685,7 @@ authForm.onsubmit = async (e) => {
 };
 function renderUser() {
   $('userMenu').hidden = !me && !(!authRequired);
-  $('profileBox').hidden = !me;
-  if (!me) $('profileForm').reset();
+  if (!me) state.goal = null;
   if (me) {
     $('userName').textContent = me.display_name; $('userInitial').textContent = me.display_name.trim()[0]?.toUpperCase() || '?';
     $('popName').textContent = me.display_name; $('popUser').textContent = '@' + me.username;
@@ -749,12 +720,12 @@ function logout(message) {
  * rồi tải danh sách hội thoại và mở lại cuộc trò chuyện cuối; chưa đăng nhập thì hiện form đăng nhập.
  */
 async function boot() {
-  renderGoals(); renderWelcome();
+  renderWelcome();
   try {
     const h = await (await fetch('/health')).json();
     authRequired = h.auth !== false;
     const m = $('mode');
-    m.textContent = `Tìm kiếm: ${h.retriever === 'qdrant' ? 'Qdrant' : 'dữ liệu mẫu'} · LLM: ${h.llm === 'ollama' ? 'Ollama' : 'giả lập'}${h.rerank ? ' · Rerank' : ''}`;
+    m.textContent = `Tìm kiếm: Qdrant${h.web ? ' + Google (MCP)' : ''} · LLM: Ollama${h.rerank ? ' · Rerank' : ''}`;
     m.classList.add('ok');
   } catch { $('mode').textContent = 'Mất kết nối máy chủ'; $('mode').classList.add('down'); }
   if (token) {
@@ -763,7 +734,7 @@ async function boot() {
       if (r.ok) me = await r.json();
     } catch {}
   }
-  renderUser();
+  renderUser(); loadLlm();
   if (me) {
     await loadConvs(); await loadProfile();
     const last = store.get('khdl-current', null);

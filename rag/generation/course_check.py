@@ -3,7 +3,7 @@
 Đọc bảng các học kỳ trong kế hoạch đào tạo (data/normalized/curriculum/...-ke-hoach-dao-tao-2023.md),
 rồi đối chiếu mã môn 7 chữ số và học kỳ mà câu trả lời ghi trên cùng một dòng.
 Chạy sau khi sinh xong câu trả lời: api/main.py gửi kết quả trong sự kiện "done" để giao diện cảnh báo,
-eval/run_answers.py đếm thành chỉ số invented_codes / semester_mismatch / name_mismatch.
+eval/answers/run.py đếm thành chỉ số invented_codes / semester_mismatch / name_mismatch.
 """
 from __future__ import annotations
 

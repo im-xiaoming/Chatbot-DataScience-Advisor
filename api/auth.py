@@ -1,21 +1,22 @@
 """Đăng ký / đăng nhập và lưu lịch sử trò chuyện theo từng người dùng.
 
-Chỉ dùng thư viện chuẩn của Python, không cần cài thêm gói:
+Mật khẩu và token chỉ dùng thư viện chuẩn của Python:
   - Mật khẩu băm bằng scrypt (hashlib), mỗi người một salt ngẫu nhiên; không lưu mật khẩu gốc.
   - Token đăng nhập là JWT HS256 tự ký bằng hmac (hạn mặc định 7 ngày), gửi qua header
     "Authorization: Bearer <token>".
-  - Dữ liệu ở SQLite, file data/app.db (đổi bằng biến APP_DB). File này không đưa lên git.
+  - Dữ liệu ở Postgres (DATABASE_URL), bảng khai báo bằng SQLAlchemy và tự tạo khi khởi động.
 
 Biến môi trường:
-  APP_DB=data/app.db        nơi lưu người dùng và hội thoại
-  AUTH_SECRET=...            khoá ký token; bỏ trống thì tự sinh một lần và lưu trong APP_DB
+  DATABASE_URL=postgresql+asyncpg://...  nơi lưu người dùng và hội thoại (dùng lại URL trong .env, đổi sang psycopg)
+  APP_DB=...                 ghi đè DATABASE_URL; đường dẫn file hoặc ":memory:" = SQLite (test, demo nhanh)
+  AUTH_SECRET=...            khoá ký token; bỏ trống thì tự sinh một lần và lưu trong bảng meta
   AUTH_REQUIRED=1            0 = cho phép chat không cần đăng nhập (dùng khi chạy eval, demo nhanh)
   TOKEN_DAYS=7
 
 Endpoint: POST /auth/register · POST /auth/login · GET /auth/me
           GET /conversations · GET /conversations/{id} · DELETE /conversations/{id}
-          GET /profile · PUT /profile (mục tiêu, khoá, ghi chú: nhớ giữa các cuộc trò chuyện)
-api/main.py dùng chat_user (bảo vệ /chat) và Store (lấy lịch sử, lưu câu hỏi/câu trả lời).
+          GET /profile (mục tiêu, khoá, ghi chú bot đã nhớ giữa các cuộc trò chuyện)
+api/main.py dùng chat_user (bảo vệ /chat) và Store; bảng hội thoại, tin nhắn, hồ sơ ở agent/memory/store.py.
 """
 from __future__ import annotations
 
@@ -26,58 +27,40 @@ import json
 import os
 import re
 import secrets
-import sqlite3
 import time
-from collections.abc import Iterator
-from contextlib import contextmanager
-from pathlib import Path
-from threading import Lock
-from typing import TYPE_CHECKING, Any, Literal
+from typing import TYPE_CHECKING, Any
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
+from sqlalchemy import Float, Index, String, Text, func, select
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Mapped, mapped_column
+
+from agent.memory.store import Base, MemoryStore
+from config import AppDatabaseConfig
 
 if TYPE_CHECKING:
-    from api.types import Claims, Conversation, MessageMeta, StoredMessage, User
+    from api.types import Claims, User
 
 router = APIRouter()
 
-SCHEMA = """
-CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
-CREATE TABLE IF NOT EXISTS users (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    username TEXT NOT NULL UNIQUE COLLATE NOCASE,
-    display_name TEXT NOT NULL,
-    password_hash TEXT NOT NULL,
-    created_at REAL NOT NULL
-);
-CREATE TABLE IF NOT EXISTS conversations (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    title TEXT NOT NULL,
-    goal TEXT,
-    created_at REAL NOT NULL,
-    updated_at REAL NOT NULL
-);
-CREATE INDEX IF NOT EXISTS ix_conv_user ON conversations(user_id, updated_at DESC);
-CREATE TABLE IF NOT EXISTS messages (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    conversation_id INTEGER NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,
-    role TEXT NOT NULL CHECK (role IN ('user', 'assistant')),
-    content TEXT NOT NULL,
-    meta TEXT,
-    created_at REAL NOT NULL
-);
-CREATE INDEX IF NOT EXISTS ix_msg_conv ON messages(conversation_id, id);
-CREATE TABLE IF NOT EXISTS profiles (
-    user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
-    goal TEXT,
-    cohort TEXT,
-    notes TEXT,
-    updated_at REAL NOT NULL
-);
-"""
-PROFILE_FIELDS = ("goal", "cohort", "notes")
+class UserRow(Base):
+    __tablename__ = "users"
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    username: Mapped[str] = mapped_column(String(32))
+    display_name: Mapped[str] = mapped_column(String(60))
+    password_hash: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[float] = mapped_column(Float)
+
+
+Index("ux_users_username", func.lower(UserRow.username), unique=True)  # tên đăng nhập không phân biệt hoa thường
+
+
+class MetaRow(Base):
+    """Cặp khoá/giá trị của ứng dụng (hiện chỉ có auth_secret)."""
+    __tablename__ = "meta"
+    key: Mapped[str] = mapped_column(String(64), primary_key=True)
+    value: Mapped[str] = mapped_column(Text)
 
 
 def auth_required() -> bool:
@@ -86,42 +69,12 @@ def auth_required() -> bool:
 
 
 # ---------------------------------------------------------------- lưu trữ
-class Store:
-    """Lớp mỏng trên SQLite: người dùng, cuộc trò chuyện, tin nhắn.
-
-    Mỗi thao tác mở một kết nối riêng (SQLite chịu được, và an toàn khi FastAPI chạy nhiều luồng);
-    riêng ":memory:" giữ một kết nối dùng chung vì mỗi kết nối mới sẽ là một CSDL rỗng khác.
-    Mọi hàm đọc/ghi hội thoại đều lọc theo user_id để người này không xem được hội thoại của người khác.
+class Store(MemoryStore):
+    """Người dùng và khoá ký token, cộng với bộ nhớ trò chuyện của MemoryStore (cùng một CSDL).
 
     Args:
-        path: đường dẫn file SQLite (tự tạo thư mục) hoặc ":memory:" (test).
+        url: DATABASE_URL (Postgres), đường dẫn file SQLite hoặc ":memory:" (test).
     """
-
-    def __init__(self, path: str | Path) -> None:
-        self.path = Path(path)
-        if str(path) != ":memory:":
-            self.path.parent.mkdir(parents=True, exist_ok=True)
-        self._mem = sqlite3.connect(":memory:", check_same_thread=False) if str(path) == ":memory:" else None
-        self._lock = Lock()
-        with self.conn() as c:
-            c.executescript(SCHEMA)
-
-    @contextmanager
-    def conn(self) -> Iterator[sqlite3.Connection]:
-        """Kết nối có bật khoá ngoại; tự commit khi khối with kết thúc không lỗi.
-
-        Khoá _lock tuần tự hoá các thao tác trong cùng tiến trình, tránh lỗi "database is locked".
-        """
-        c = self._mem or sqlite3.connect(self.path, timeout=10)
-        c.row_factory = sqlite3.Row
-        c.execute("PRAGMA foreign_keys = ON")
-        try:
-            with self._lock:
-                yield c
-                c.commit()
-        finally:
-            if not self._mem:
-                c.close()
 
     # -- khoá ký token
     def secret(self) -> bytes:
@@ -132,12 +85,12 @@ class Store:
         if os.getenv("AUTH_SECRET"):
             return os.environ["AUTH_SECRET"].encode()
         if not getattr(self, "_secret", None):
-            with self.conn() as c:
-                row = c.execute("SELECT value FROM meta WHERE key='auth_secret'").fetchone()
+            with self.session.begin() as s:
+                row = s.get(MetaRow, "auth_secret")
                 if not row:
-                    c.execute("INSERT INTO meta(key, value) VALUES ('auth_secret', ?)", (secrets.token_hex(32),))
-                    row = c.execute("SELECT value FROM meta WHERE key='auth_secret'").fetchone()
-                self._secret = row["value"].encode()
+                    row = MetaRow(key="auth_secret", value=secrets.token_hex(32))
+                    s.add(row)
+                self._secret = row.value.encode()
         return self._secret
 
     # -- người dùng
@@ -148,113 +101,44 @@ class Store:
             HTTPException: 409 nếu tên đăng nhập đã có (không phân biệt hoa thường).
         """
         try:
-            with self.conn() as c:
-                cur = c.execute("INSERT INTO users(username, display_name, password_hash, created_at) VALUES (?,?,?,?)",
-                                (username, display_name, hash_password(password), time.time()))
-                return {"id": cur.lastrowid, "username": username, "display_name": display_name}  # type: ignore[typeddict-item]  # lastrowid luôn có sau INSERT
-        except sqlite3.IntegrityError:
+            with self.session.begin() as s:
+                row = UserRow(username=username, display_name=display_name,
+                              password_hash=hash_password(password), created_at=time.time())
+                s.add(row)
+                s.flush()
+                return _user(row)
+        except IntegrityError:
             raise HTTPException(409, "Tên đăng nhập đã có người dùng")
 
     def check_login(self, username: str, password: str) -> User | None:
         """Kiểm tra tên/mật khẩu; None nếu sai. Tên không tồn tại vẫn băm thử một lần để thời gian phản hồi như nhau."""
-        with self.conn() as c:
-            row = c.execute("SELECT * FROM users WHERE username = ?", (username,)).fetchone()
-        if row and verify_password(password, row["password_hash"]):
-            return {"id": row["id"], "username": row["username"], "display_name": row["display_name"]}
+        with self.session() as s:
+            row = s.scalar(select(UserRow).where(func.lower(UserRow.username) == username.lower()))
+        if row and verify_password(password, row.password_hash):
+            return _user(row)
         if not row:
             verify_password(password, _DUMMY_HASH)  # tốn thời gian như nhau, không lộ tên nào đã tồn tại
         return None
 
     def get_user(self, uid: int) -> User | None:
-        with self.conn() as c:
-            row = c.execute("SELECT id, username, display_name FROM users WHERE id = ?", (uid,)).fetchone()
-        return dict(row) if row else None  # type: ignore[return-value]  # dict từ sqlite3.Row đúng các cột của User
+        with self.session() as s:
+            row = s.get(UserRow, uid)
+        return _user(row) if row else None
 
-    # -- hồ sơ (bộ nhớ giữa các cuộc trò chuyện)
-    def get_profile(self, uid: int) -> dict[str, str | None]:
-        """Hồ sơ của uid: goal, cohort, notes; chưa có thì mọi trường là None."""
-        with self.conn() as c:
-            row = c.execute("SELECT goal, cohort, notes FROM profiles WHERE user_id = ?", (uid,)).fetchone()
-        return dict(row) if row else dict.fromkeys(PROFILE_FIELDS)
 
-    def update_profile(self, uid: int, **fields: str | None) -> dict[str, str | None]:
-        """Ghi đè các trường được truyền (chuỗi rỗng = xoá), giữ nguyên các trường khác."""
-        profile = {**self.get_profile(uid), **{k: (v or None) for k, v in fields.items() if k in PROFILE_FIELDS}}
-        with self.conn() as c:
-            c.execute("INSERT INTO profiles(user_id, goal, cohort, notes, updated_at) VALUES (?,?,?,?,?) "
-                      "ON CONFLICT(user_id) DO UPDATE SET goal=excluded.goal, cohort=excluded.cohort, "
-                      "notes=excluded.notes, updated_at=excluded.updated_at",
-                      (uid, profile["goal"], profile["cohort"], profile["notes"], time.time()))
-        return profile
-
-    # -- hội thoại
-    def create_conversation(self, uid: int, title: str, goal: str | None) -> Conversation:
-        """Tạo cuộc trò chuyện mới; tiêu đề lấy từ câu hỏi đầu, gộp khoảng trắng, tối đa 80 ký tự."""
-        now = time.time()
-        title = re.sub(r"\s+", " ", title).strip()[:80] or "Cuộc trò chuyện"
-        with self.conn() as c:
-            cur = c.execute("INSERT INTO conversations(user_id, title, goal, created_at, updated_at) VALUES (?,?,?,?,?)",
-                            (uid, title, goal, now, now))
-        return {"id": cur.lastrowid, "title": title, "goal": goal, "updated_at": now}  # type: ignore[typeddict-item]  # lastrowid luôn có sau INSERT
-
-    def get_conversation(self, uid: int, cid: int) -> Conversation | None:
-        """Cuộc trò chuyện cid nếu thuộc về người dùng uid, ngược lại None."""
-        with self.conn() as c:
-            row = c.execute("SELECT id, title, goal, updated_at FROM conversations WHERE id = ? AND user_id = ?",
-                            (cid, uid)).fetchone()
-        return dict(row) if row else None  # type: ignore[return-value]  # dict từ sqlite3.Row đúng các cột của Conversation
-
-    def list_conversations(self, uid: int, limit: int = 50) -> list[Conversation]:
-        """Các cuộc trò chuyện của uid, mới cập nhật trước."""
-        with self.conn() as c:
-            rows = c.execute("SELECT id, title, goal, updated_at FROM conversations WHERE user_id = ? "
-                             "ORDER BY updated_at DESC LIMIT ?", (uid, limit)).fetchall()
-        return [dict(r) for r in rows]  # type: ignore[misc]  # dict từ sqlite3.Row đúng các cột của Conversation
-
-    def delete_conversation(self, uid: int, cid: int) -> bool:
-        """Xoá cuộc trò chuyện (tin nhắn xoá theo nhờ ON DELETE CASCADE); False nếu không có hoặc không thuộc uid."""
-        with self.conn() as c:
-            return c.execute("DELETE FROM conversations WHERE id = ? AND user_id = ?", (cid, uid)).rowcount > 0
-
-    def add_message(self, cid: int, role: str, content: str, meta: MessageMeta | None = None) -> int:
-        """Lưu một tin nhắn và đẩy cuộc trò chuyện lên đầu danh sách.
-
-        Args:
-            cid: id cuộc trò chuyện (người gọi đã kiểm tra quyền sở hữu).
-            role: "user" | "assistant".
-            content: nội dung; câu trả lời bị dừng giữa chừng vẫn lưu phần đã có.
-            meta: thông tin kèm câu trả lời (nguồn, thời gian, lỗi...), lưu dạng JSON.
-
-        Returns:
-            id của tin nhắn.
-        """
-        now = time.time()
-        with self.conn() as c:
-            cur = c.execute("INSERT INTO messages(conversation_id, role, content, meta, created_at) VALUES (?,?,?,?,?)",
-                            (cid, role, content, json.dumps(meta, ensure_ascii=False) if meta else None, now))
-            c.execute("UPDATE conversations SET updated_at = ? WHERE id = ?", (now, cid))
-            return cur.lastrowid  # type: ignore[return-value]  # lastrowid luôn có sau INSERT
-
-    def messages(self, cid: int) -> list[StoredMessage]:
-        """Mọi tin nhắn của cuộc trò chuyện theo thứ tự gửi, đã trải các khoá của meta ra ngoài."""
-        with self.conn() as c:
-            rows = c.execute("SELECT id, role, content, meta, created_at FROM messages WHERE conversation_id = ? "
-                             "ORDER BY id", (cid,)).fetchall()
-        return [{"id": r["id"], "role": r["role"], "content": r["content"], "created_at": r["created_at"],
-                 **(json.loads(r["meta"]) if r["meta"] else {})} for r in rows]  # type: ignore[typeddict-item]  # meta là JSON do add_message ghi (MessageMeta)
-
-    def history(self, cid: int, max_turns: int = 10) -> list[tuple[str, str]]:
-        """Lịch sử dạng (human|ai, nội dung) cho bước viết lại câu hỏi nối tiếp; bỏ câu trả lời lỗi/rỗng."""
-        msgs = [m for m in self.messages(cid) if m["content"] and not m.get("error")]
-        return [("human" if m["role"] == "user" else "ai", m["content"]) for m in msgs[-max_turns:]]
+def _user(row: UserRow) -> User:
+    return {"id": row.id, "username": row.username, "display_name": row.display_name}
 
 
 _stores: dict[str, Store] = {}
 
 
 def get_store() -> Store:
-    """Store của APP_DB hiện tại (mỗi đường dẫn một Store; test đổi APP_DB sang file tạm là có CSDL mới)."""
-    path = os.getenv("APP_DB", "data/app.db")
+    """Store của CSDL hiện tại: APP_DB nếu đặt (test dùng ":memory:" hoặc file SQLite tạm), không thì DATABASE_URL.
+
+    Mỗi địa chỉ một Store, nên test đổi APP_DB là có CSDL mới.
+    """
+    path = os.getenv("APP_DB") or AppDatabaseConfig().DATABASE_URL
     if path not in _stores:
         _stores[path] = Store(path)
     return _stores[path]
@@ -441,24 +325,10 @@ async def me(user: dict = Depends(current_user)):
     return user
 
 
-class ProfileIn(BaseModel):
-    """Body của PUT /profile: chỉ các trường được gửi mới bị ghi đè; chuỗi rỗng = xoá."""
-
-    goal: str | None = Field(default=None, max_length=64)
-    cohort: Literal["2023", "2026", ""] | None = None  # khoá theo năm chương trình đào tạo
-    notes: str | None = Field(default=None, max_length=500)
-
-
 @router.get("/profile")
 async def get_profile(user: dict = Depends(current_user)):
     """Hồ sơ dùng chung cho mọi cuộc trò chuyện của người dùng."""
     return get_store().get_profile(user["id"])
-
-
-@router.put("/profile")
-async def put_profile(body: ProfileIn, user: dict = Depends(current_user)):
-    """Cập nhật hồ sơ; trả hồ sơ sau khi lưu."""
-    return get_store().update_profile(user["id"], **body.model_dump(exclude_unset=True))
 
 
 @router.get("/conversations")

@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "google-search": {
+      "command": "node",
+      "args": ["tools/google-search/dist/src/mcp-server.js"],
+      "env": {"LOG_LEVEL": "silent"}
+    }
+  }
+}

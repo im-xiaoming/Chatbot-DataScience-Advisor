@@ -1,4 +1,4 @@
-from eval.metrics import hit_at_k, mrr, recall_at_k
+from eval.retrieval.metrics import hit_at_k, mrr, recall_at_k
 
 
 def test_metrics():

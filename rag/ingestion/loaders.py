@@ -2,9 +2,6 @@ from __future__ import annotations
 
 import re
 import logging
-from collections import Counter
-from datetime import date
-from urllib.parse import urlsplit
 
 from typing import Optional
 from pathlib import Path
@@ -44,61 +41,6 @@ def _to_json(page_content: str) -> dict:
 
 def _content_standardized(page_content: str) -> list[Document]:
     return re.sub(r'<!--\s*(\w+)\s*(\d*)\s*-->', '', page_content).strip()
-
-
-def review_document(
-    metadata: dict[str, str], body: str
-) -> tuple[str, list[str]]:
-    errors: list[str] = []
-
-    for field in ("doc_id", "title", "url", "category", "publisher"):
-        if not metadata.get(field, "").strip():
-            errors.append(f"Thiếu {field}")
-
-    url = metadata.get("url", "").strip()
-    if url:
-        try:
-            source = urlsplit(url)
-            if source.scheme not in ("http", "https") or not source.hostname:
-                errors.append("URL nguồn phải có giao thức HTTP(S) và tên miền")
-        except ValueError:
-            errors.append("URL nguồn sai định dạng")
-
-    if not re.sub(r"<!--.*?-->", "", body, flags=re.DOTALL).strip():
-        errors.append("Nội dung tài liệu rỗng")
-
-    dates: dict[str, date] = {}
-    for field in ("published_date", "valid_until"):
-        value = metadata.get(field, "").strip()
-        if not value:
-            continue
-        try:
-            parsed = date.fromisoformat(value)
-            if parsed.isoformat() != value:
-                raise ValueError
-            dates[field] = parsed
-        except ValueError:
-            errors.append(f"{field} phải là ngày hợp lệ dạng YYYY-MM-DD")
-
-    if (
-        "published_date" in dates
-        and "valid_until" in dates
-        and dates["valid_until"] < dates["published_date"]
-    ):
-        errors.append("Ngày hết hiệu lực sớm hơn ngày ban hành")
-
-    if errors:
-        return "needs_fix", errors
-    if metadata.get("needs_review", "").strip().lower() == "true":
-        return "pending_review", ["Cần đối chiếu với nguồn gốc"]
-    return "passed_checks", []
-
-
-def _review_markdown(text: str) -> tuple[str, list[str]]:
-    frontmatter = re.match(r"\A---\n(.*?)\n---(?:\n|$)", text, re.DOTALL)
-    if frontmatter is None:
-        return "needs_fix", ["Thiếu khối metadata đầu tệp"]
-    return review_document(_to_json(frontmatter[1]), text[frontmatter.end():])
 
 
 def _build_section_path(docs: list[Document]) -> list[Document]:
@@ -200,14 +142,14 @@ class Splitter:
             
     
     def split_documents(
-        self, glob_path: str, *, review_only: bool = False, checked_only: bool = False
+        self, glob_path: str
     ) -> tuple[list[Document], list[Document]]:
         logging.info("Starting to split documents.")
         sources: list[tuple[Path, str, str | None, str | None]] = []
         targets: dict[str, list[str | None]] = {}
         for file in Path(glob_path).rglob('*.md'):
             text = self._load(file)
-            if text is None or (not text and not review_only):
+            if not text:
                 continue
             frontmatter = re.match(r"\A---\n(.*?)\n---(?:\n|$)", text, re.DOTALL)
             metadata = _to_json(frontmatter[1]) if frontmatter else {}
@@ -238,25 +180,6 @@ class Splitter:
                 visited.add(target)
                 target = next_target
 
-        if review_only:
-            counts: Counter[str] = Counter()
-            for file, text, _, _ in sources:
-                if file in skipped:
-                    counts["duplicate"] += 1
-                    print(f"[duplicate] {file} -> {skipped[file]}")
-                    continue
-
-                status, reasons = _review_markdown(text)
-
-                counts[status] += 1
-                detail = f" | {' / '.join(reasons)}" if reasons else ""
-                print(f"[{status}] {file}{detail}")
-
-            print("Tổng hợp")
-            for status, count in sorted(counts.items()):
-                print(f"  {status} = {count}")
-            return [], []
-
         chunks: list[Document] = []
         docs: list[Document] = []
         chunks: list[Document] = []
@@ -268,11 +191,6 @@ class Splitter:
                     skipped[file],
                 )
                 continue
-            if checked_only:
-                status, reasons = _review_markdown(text)
-                if status != "passed_checks":
-                    logger.info("Skipping %s [%s]: %s", file, status, " / ".join(reasons))
-                    continue
             file_docs, file_chunks = self._split_text(text)
             docs.extend(file_docs)
             chunks.extend(file_chunks)

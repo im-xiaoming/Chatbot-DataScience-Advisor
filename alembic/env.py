@@ -25,7 +25,10 @@ if config.config_file_name is not None:
 # from myapp import mymodel
 # target_metadata = mymodel.Base.metadata
 from db.qdrant_db.base import Base
-target_metadata = Base.metadata
+import api.auth  # noqa: E402,F401  # registers the users table on the app Base
+from agent.memory.store import Base as AppBase
+# app tables (users, conversations, messages, profiles) are listed so autogenerate does not drop them
+target_metadata = [Base.metadata, AppBase.metadata]
 
 # other values from the config, defined by the needs of env.py,
 # can be acquired:

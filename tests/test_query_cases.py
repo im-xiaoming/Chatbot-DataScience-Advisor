@@ -1,12 +1,12 @@
 from collections import Counter
 
 from eval.common import load_qa
-from eval.run_queries import scores
+from eval.queries.run import scores
 
 
 def test_query_labels_cover_the_source_questions_and_all_branches():
-    sources = load_qa() + load_qa("eval/qa_followup.jsonl")
-    cases = load_qa("eval/query_cases.jsonl")
+    sources = load_qa() + load_qa("eval/datasets/qa_followup.jsonl")
+    cases = load_qa("eval/datasets/query_cases.jsonl")
     assert Counter(c["id"] for c in cases if "question" not in c) == Counter(r["id"] for r in sources)
     assert len(set(c["id"] for c in cases)) == len(cases)
     for split in ("dev", "test"):

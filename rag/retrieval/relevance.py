@@ -1,8 +1,6 @@
-"""Small helpers for deciding whether dense retrieval found usable evidence."""
+"""Small helpers for deciding whether dense retrieval found usable evidence. Before cross-encoder."""
 from __future__ import annotations
-
-
-DEFAULT_MIN_DENSE_SCORE = 0.70
+from config import DEFAULT_MIN_DENSE_SCORE
 
 
 def passes_dense_relevance(score: float | None, minimum: float = DEFAULT_MIN_DENSE_SCORE) -> bool:

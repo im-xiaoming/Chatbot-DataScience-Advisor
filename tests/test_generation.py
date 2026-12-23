@@ -223,20 +223,21 @@ async def test_stream_removes_thinking():
 
 def test_remember_extracts_validated_profile_updates():
     import asyncio
+    from agent.memory import extract_updates
     empty = {"goal": None, "cohort": None, "notes": None}
     llm = ScriptedLLM(reply='<think>x</think>{"goal": "Data Engineer", "cohort": "2023", "notes": "Tên Lan; đã học Python"}')
-    got = asyncio.run(Generator(llm).remember("Mình tên Lan, khoá 2023, muốn làm Data Engineer", empty))
+    got = asyncio.run(extract_updates(llm, "Mình tên Lan, khoá 2023, muốn làm Data Engineer", empty))
     assert got == {"goal": "Data Engineer", "cohort": "2023", "notes": "Tên Lan; đã học Python"}
     # không nói về bản thân thì không gọi LLM
     quiet = ScriptedLLM(reply='{"goal": "X"}')
-    assert asyncio.run(Generator(quiet).remember("Học phí bao nhiêu?", empty)) == {} and quiet.seen == []
+    assert asyncio.run(extract_updates(quiet, "Học phí bao nhiêu?", empty)) == {} and quiet.seen == []
     # khoá lạ, trả về rác, LLM lỗi, hay giá trị không đổi: không ghi gì
     bad = ScriptedLLM(reply='{"goal": null, "cohort": "2019", "notes": null}')
-    assert asyncio.run(Generator(bad).remember("mình học K15", empty)) == {}
-    assert asyncio.run(Generator(ScriptedLLM(reply="không biết")).remember("tôi là ai", empty)) == {}
-    assert asyncio.run(Generator(ScriptedLLM(fail=True)).remember("tôi là Lan", empty)) == {}
+    assert asyncio.run(extract_updates(bad, "mình học K15", empty)) == {}
+    assert asyncio.run(extract_updates(ScriptedLLM(reply="không biết"), "tôi là ai", empty)) == {}
+    assert asyncio.run(extract_updates(ScriptedLLM(fail=True), "tôi là Lan", empty)) == {}
     same = ScriptedLLM(reply='{"goal": "Data Engineer", "cohort": null, "notes": null}')
-    assert asyncio.run(Generator(same).remember("em vẫn muốn làm Data Engineer", {**empty, "goal": "Data Engineer"})) == {}
+    assert asyncio.run(extract_updates(same, "em vẫn muốn làm Data Engineer", {**empty, "goal": "Data Engineer"})) == {}
 
 
 def test_general_chat_sees_saved_profile():

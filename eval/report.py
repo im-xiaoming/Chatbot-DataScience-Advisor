@@ -1,10 +1,4 @@
-"""Gộp kết quả trong eval/out/ thành bảng Markdown eval/results.md để dán vào báo cáo.
-
-Chạy: uv run python -m eval.report
-Đọc eval/out/retrieval-*.json và eval/out/answers-*.summary.json (chỉ các file ngay trong eval/out/, không đọc
-thư mục con như eval/out/final148/). GHI ĐÈ toàn bộ eval/results.md: phần viết tay (ví dụ mục so sánh
-v148/final148) phải dán lại sau khi chạy.
-"""
+"""Merge eval/out/retrieval-*.json and answers-*.summary.json into eval/results.md (overwrites it)."""
 from __future__ import annotations
 
 import json
@@ -13,7 +7,7 @@ from pathlib import Path
 from typing import Any
 
 OUT = Path("eval/out")
-# Tên tiếng Việt của từng chỉ số; thứ tự ở đây là thứ tự dòng trong bảng.
+# row order of the tables
 LABEL: dict[str, str] = {
     "key_fact_recall": "Ý bắt buộc có trong câu trả lời", "facts_in_context": "Ý bắt buộc có trong ngữ cảnh",
     "source_hit": "Tài liệu đúng có trong ngữ cảnh",
@@ -26,13 +20,12 @@ LABEL: dict[str, str] = {
 }
 
 
-# Chỉ số dạng tỉ lệ 0-1, in thành phần trăm; số đếm và điểm 1-5 in nguyên.
+# printed as percent
 RATIOS: set[str] = {"condense_ok", "facts_in_context", "key_fact_recall", "source_hit", "cited_rate", "answered_in_scope", "refused_out_of_scope",
           "hit@1", "hit@3", "hit@5", "recall@5"}
 
 
 def pct(v: float | int | None, key: str | None = None) -> str:
-    """Định dạng một ô: "–" nếu thiếu, phần trăm nếu là tỉ lệ, còn lại in nguyên."""
     if v is None:
         return "–"
     if key in RATIOS or (key is None and isinstance(v, float) and v <= 1):
@@ -41,7 +34,6 @@ def pct(v: float | int | None, key: str | None = None) -> str:
 
 
 def retrieval_section(path: Path) -> list[str]:
-    """Bảng chỉ số tìm kiếm của một file retrieval-*.json, kèm bảng theo chức năng của cách tìm có MRR cao nhất."""
     data = json.loads(path.read_text(encoding="utf-8"))
     lines = [f"### Tìm kiếm — {path.stem.split('-', 1)[1]}", "",
              "| Cách tìm | Số câu | Hit@1 | Hit@3 | Hit@5 | Recall@5 | MRR |", "|---|---|---|---|---|---|---|"]
@@ -60,10 +52,9 @@ def retrieval_section(path: Path) -> list[str]:
 
 
 def answers_section(path: Path) -> list[str]:
-    """Bảng chỉ số câu trả lời của một file answers-*.summary.json: cột Toàn bộ và một cột cho mỗi chức năng."""
     data: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
     s, cfg = data["summary"], data["config"]
-    qa = "" if cfg.get("qa", "eval/qa.jsonl") == "eval/qa.jsonl" else f", bộ {cfg['qa']}"
+    qa = "" if cfg.get("qa", "eval/datasets/qa.jsonl") == "eval/datasets/qa.jsonl" else f", bộ {cfg['qa']}"
     lines = [f"### Câu trả lời — tìm kiếm {cfg['retriever']}, LLM {cfg['llm']}{qa}" + (", có giám khảo LLM" if cfg.get("judge") else ""), ""]
     keys = [k for k in LABEL if k in s["overall"]]
     lines += ["| Chỉ số | Toàn bộ | " + " | ".join(s["by_function"]) + " |",
@@ -77,9 +68,8 @@ def answers_section(path: Path) -> list[str]:
 
 
 def main() -> None:
-    """Gộp mọi file kết quả thành eval/results.md và in ra màn hình."""
     lines = ["# Kết quả đánh giá chatbot tư vấn lộ trình KHDL", "",
-             f"Cập nhật: {datetime.now():%d/%m/%Y %H:%M}. Bộ câu hỏi: `eval/qa.jsonl`.", ""]
+             f"Cập nhật: {datetime.now():%d/%m/%Y %H:%M}. Bộ câu hỏi: `eval/datasets/qa.jsonl`.", ""]
     for p in sorted(OUT.glob("retrieval-*.json")):
         lines += retrieval_section(p)
     for p in sorted(OUT.glob("answers-*.summary.json")):

@@ -1,6 +1,6 @@
 """Tìm kiếm thật trên Qdrant bằng code của nhóm 3 và 5 (bước "tìm kiếm" trong luồng RAG của api/main.py).
 
-Dùng khi RETRIEVER=qdrant; cần Qdrant đang chạy và collection "QQ" đã nạp bằng pipline.py.
+Cần Qdrant đang chạy và collection "QQ" đã nạp bằng pipline.py.
 strategy: "hybrid" (mặc định, dense + sparse gộp RRF), "dense" hoặc "sparse" — dùng để so sánh trong eval.
 Biến môi trường: EMBED_CPU (mặc định 1, xem chú thích bên dưới).
 """
@@ -12,7 +12,7 @@ import logging
 from config import EmbeddingsConfig
 from db import create_qdrant_client
 from rag.generation.types import Point
-from rag.sparse import sparse_query
+from rag.embeddings.helper import _TF as sparse_query
 from rag.retrieval import MetadataFilter, QdrantSearch
 from rag.retrieval.relevance import passes_dense_relevance
 

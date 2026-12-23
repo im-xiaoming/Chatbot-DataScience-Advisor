@@ -1,3 +1,4 @@
+import os
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -5,6 +6,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # để import được rag, db, config...
+os.environ["MCP_CONFIG"] = "tests/no-mcp.json"  # tests never launch the local MCP tools in mcp.json
 
 from rag.types import ChunkRecord
 
