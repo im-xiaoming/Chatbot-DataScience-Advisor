@@ -35,7 +35,7 @@ xét; môn tự chọn không bị ép thành một đáp án duy nhất.
 
 ## 1. Chạy với Qdrant và Ollama
 
-Xem [hướng dẫn chạy trên Windows](../README.md#chạy-cục-bộ-trên-windows) để khởi động Docker, kiểm tra collection `QQ` và chạy giao diện bằng PowerShell. API dùng `qwen3-embedding:4b` cho truy xuất và `qwen3.5:4b` cho câu trả lời. Khi chỉ chạy API trên collection có sẵn, dịch vụ cần Qdrant và Ollama.
+Xem [hướng dẫn chạy trên Windows](../README.md#chạy-cục-bộ-trên-windows) để khởi động Docker, lập chỉ mục collection `QQ` và chạy giao diện bằng Git Bash. API mặc định dùng `embeddinggemma-2:latest` (768 chiều) cho truy xuất và `qwen3.5:4b` cho câu trả lời. Khi chỉ chạy API trên collection có sẵn, dịch vụ cần Qdrant và Ollama; model embedding phải khớp kích thước vector của collection.
 
 ```bash
 uv run uvicorn api.main:app

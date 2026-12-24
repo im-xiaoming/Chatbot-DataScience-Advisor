@@ -8,6 +8,8 @@ eval/out/feedback.jsonl
 eval/out/logs/
 test.py
 pipeline.py
+.runtime/
+/tools/google-search/
 # Personal reports and presentation files kept locally, not in this project branch
 /Bao cao chi tiet xu ly du lieu RAG IUH.docx
 /Bao cao xu ly du lieu.docx

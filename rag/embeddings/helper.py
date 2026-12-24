@@ -2,10 +2,18 @@ from __future__ import annotations
 
 import zlib
 import logging
+import re
 from rag.types import ChunkRecord
 from collections import Counter
 from qdrant_client.models import SparseVector
-from underthesea import word_tokenize
+try:
+    from underthesea import word_tokenize
+except (ImportError, OSError):
+    # Keep the API usable on machines where the optional native tokenizer DLL
+    # is blocked by Windows policy. Full Vietnamese segmentation is still
+    # preferred when underthesea loads successfully.
+    def word_tokenize(text: str) -> list[str]:
+        return re.findall(r"\w+|[^\w\s]", text, flags=re.UNICODE)
 
 logger = logging.getLogger(__name__)
 
@@ -37,4 +45,3 @@ def _TF(d: ChunkRecord | str, k1: float = 1.25, b: float = 0.75, avgdl: float = 
         indices=tf.keys(),
         values=tf.values()
     )
-    

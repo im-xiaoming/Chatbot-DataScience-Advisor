@@ -87,8 +87,8 @@ Giao diện & HTML/CSS/JavaScript thuần, nhận SSE \\
 API & FastAPI (Python 3.13), môi trường quản lý bằng \texttt{uv} \\
 Agent & LangGraph (\texttt{StateGraph}, sub-graph, \texttt{interrupt}, \texttt{InMemorySaver}) \\
 LLM & \texttt{qwen3.5:4b} qua Ollama (mặc định, đổi được khi chạy) \\
-Embedding & \texttt{qwen3-embedding:4b} (dense) và vector thưa (sparse) \\
-Vector DB & Qdrant (collection \texttt{QQ}, khoảng 740 chunk) \\
+Embedding & \texttt{embeddinggemma-2:latest} (dense, 768 chiều) và vector thưa (sparse) \\
+Vector DB & Qdrant (collection \texttt{QQ}, 809 chunk) \\
 Tìm web & Máy chủ MCP \texttt{google-search} (Node.js, trình duyệt Chromium) \\
 Kho tài liệu & PostgreSQL + Alembic \\
 Người dùng & PostgreSQL (SQLAlchemy): users, conversations, messages, profiles; SQLite khi test \\

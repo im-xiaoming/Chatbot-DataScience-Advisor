@@ -20,84 +20,50 @@ flowchart LR
 
 - **PostgreSQL** lưu tài liệu và đoạn văn bản trong hai bảng `docs` và `chunks`. Alembic quản lý schema.
 - **Qdrant** lưu một point cho mỗi đoạn, cùng hai named vector `dense` và `sparse`. Payload liên kết với PostgreSQL qua `doc_id` và `chunk_id`, đồng thời chứa tiêu đề, nội dung, mục và URL nguồn.
-- **Dense retrieval** dùng `qwen3-embedding:4b` qua Ollama để tìm theo ngữ nghĩa. **Sparse retrieval** dùng trọng số từ khóa tính trong pipeline kết hợp với IDF của Qdrant. Hybrid search hợp nhất hai danh sách theo thứ hạng bằng Reciprocal Rank Fusion (RRF).
+- **Dense retrieval** dùng `embeddinggemma-2:latest` qua Ollama. Model này tạo vector 768 chiều, khớp collection `QQ` và cấu hình indexing mặc định. **Sparse retrieval** dùng trọng số từ khóa tính trong pipeline kết hợp với IDF của Qdrant. Hybrid search hợp nhất hai danh sách theo thứ hạng bằng Reciprocal Rank Fusion (RRF).
 - **Filtering** áp dụng điều kiện bắt buộc cho cả hai nhánh trước khi hợp nhất. Bộ lọc riêng của mỗi nhánh được kết hợp với bộ lọc chung bằng phép AND. Payload hỗ trợ các trường như `doc_id`, `category` và `published_date`.
 
 ## Yêu cầu môi trường
 
-- Python theo [.python-version](.python-version), hiện là 3.13, và `uv` để đồng bộ phụ thuộc.
-- Docker và Docker Compose để chạy PostgreSQL 17. Các lệnh dưới đây cũng dùng Docker cho Qdrant và Ollama.
-- Cấu hình phụ thuộc hiện tại lấy PyTorch và TorchVision từ kho wheel CUDA khai báo trong [pyproject.toml](pyproject.toml). Máy không có wheel tương thích với cấu hình này cần điều chỉnh cấu hình phụ thuộc theo môi trường.
+- Python 3.13 và [`uv`](https://docs.astral.sh/uv/getting-started/installation/) để cài phụ thuộc.
+- Git for Windows (có Git Bash), Node.js LTS/npm để tải và build MCP Google Search.
+- Docker Desktop đã khởi động và Docker Engine sẵn sàng. Docker chạy PostgreSQL 17, Qdrant và Ollama nếu máy chưa có Ollama cục bộ.
+- Kết nối Internet lần chạy đầu để tải Python packages, các model Ollama và Chromium của Playwright. Model chat và embedding chiếm vài GB.
+- PyTorch/TorchVision lấy từ wheel CUDA 13.2 được khai báo trong [pyproject.toml](pyproject.toml). Máy không có wheel tương thích cần điều chỉnh nguồn wheel theo môi trường.
 
 ## Chạy cục bộ trên Windows
 
-Quick start: `./run.sh` (Git Bash) runs every step below in one go and skips what is already done; indexing runs only with `./run.sh --index`. `./stop.sh` stops the containers.
-Change the chat model or context window while the app runs: edit `.advisor/settings.json` (`model`, `num_ctx`); the next question uses it.
+Quick start trên Windows dùng **Git Bash**. Mở Docker Desktop và đợi Docker Engine sẵn sàng. Tại Git Bash:
 
-Hướng dẫn này dùng PowerShell tại thư mục gốc của repo và collection `QQ` đã được lập chỉ mục. Mở Docker Desktop và đợi Docker Engine sẵn sàng trước khi chạy lệnh.
-
-### 1. Đồng bộ thư viện và khởi động dịch vụ
-
-```powershell
-uv sync --locked
-docker compose up -d --wait
-docker start ds-advisor-qdrant ds-advisor-ollama
+```bash
+cd /d/TT/Chatbot-DataScience-Advisor
+./run.sh
 ```
 
-Docker Compose khởi động PostgreSQL. API hỏi đáp đọc dữ liệu đã lập chỉ mục từ Qdrant. PostgreSQL phục vụ bước nạp dữ liệu và có thể bỏ qua khi chỉ chạy chat với collection có sẵn.
+Lệnh đầu tiên đồng bộ Python packages, khởi động PostgreSQL/Qdrant/Ollama, tải `embeddinggemma-2:latest` và `qwen3.5:4b`, build Google Search MCP, rồi tự lập chỉ mục dữ liệu vào collection `QQ` nếu collection chưa có điểm. Giữ terminal mở và truy cập [giao diện chat](http://127.0.0.1:8000).
 
-Nếu Docker báo thiếu container Qdrant hoặc Ollama, chạy lệnh tạo tương ứng. Nếu volume cũ vẫn còn, các lệnh dùng lại dữ liệu trong volume đó.
+Nếu repo được clone vào vị trí khác, thay `/d/TT/Chatbot-DataScience-Advisor` bằng đường dẫn Git Bash tương ứng. Script tạo `.env` từ `.env.example` với thông tin PostgreSQL chỉ dùng cho local. Hãy đổi mật khẩu trước khi mở database ra khỏi máy cá nhân.
 
-```powershell
-docker run -d --name ds-advisor-qdrant -p 127.0.0.1:6333:6333 -v ds-advisor-qdrant:/qdrant/storage qdrant/qdrant:latest
-docker run -d --name ds-advisor-ollama -p 127.0.0.1:11434:11434 -v ds-advisor-ollama:/root/.ollama ollama/ollama
+Khi muốn lập lại chỉ mục sau khi sửa tài liệu, chạy `./run.sh --index`. Các điểm có ID ổn định sẽ được upsert vào `QQ`.
+
+Kiểm tra API ở [`/health`](http://127.0.0.1:8000/health) và số điểm Qdrant bằng:
+
+```bash
+curl -s -X POST http://127.0.0.1:6333/collections/QQ/points/count \
+  -H 'Content-Type: application/json' -d '{"exact":true}'
 ```
 
-Kiểm tra mô hình bằng `docker exec ds-advisor-ollama ollama list`. Chạy lệnh tương ứng nếu thiếu mô hình.
+Đổi model chat hoặc context window khi app đang chạy trong **Model và cửa sổ ngữ cảnh** trên giao diện. Thay đổi áp dụng cho câu hỏi kế tiếp. Khi hỏi thông tin ngoài tài liệu IUH, agent có thể gọi Google Search qua MCP. Ở lần tìm Google đầu tiên, Playwright có thể mở cửa sổ Chrome for Testing để người dùng hoàn tất xác minh Google; trạng thái trình duyệt được lưu để dùng lại.
 
-```powershell
-docker exec ds-advisor-ollama ollama pull qwen3-embedding:4b
-docker exec ds-advisor-ollama ollama pull qwen3.5:4b
-```
+Để dừng app nhấn `Ctrl+C` trong terminal. Có thể dừng các container bằng `docker stop postgres_db ds-advisor-qdrant ds-advisor-ollama`.
 
-### 2. Kiểm tra dữ liệu trong Qdrant
-
-```powershell
-(Invoke-RestMethod -Method Post `
-    -Uri 'http://127.0.0.1:6333/collections/QQ/points/count' `
-    -ContentType 'application/json' `
-    -Body '{"exact":true}').result.count
-```
-
-Collection đã kiểm chứng trước đây có **740 điểm**. Nếu đang dùng collection đó và lệnh trả về `740`, tiếp tục bước 3. Khi dùng một bộ dữ liệu khác, đối chiếu số điểm với lần lập chỉ mục tương ứng.
-
-Khi dựng collection mới từ Markdown, cấu hình PostgreSQL trong `.env` theo `.env.example` và chạy các lệnh sau từ thư mục gốc. Pipeline bỏ qua các bản trùng.
-
-```powershell
-uv run --locked alembic upgrade head
-uv run --locked python pipline.py --collection_name QQ
-```
-
-Lệnh cuối ghi vào PostgreSQL và upsert từng lô vào collection đã chọn. Khi lập lại chỉ mục sau khi thay đổi nội dung hoặc cách chia đoạn, dùng collection mới để tránh giữ các điểm cũ. API hiện đọc collection `QQ`.
-
-### 3. Chạy FastAPI và mở giao diện
-
-```powershell
-$env:HOST = 'http://127.0.0.1:6333'
-$env:OLLAMA_HOST = 'http://127.0.0.1:11434'
-$env:AUTH_REQUIRED = '0'
-$env:RERANK = '0'
-
-uv run --locked uvicorn api.main:app --host 127.0.0.1 --port 8000
-```
-
-Khi Uvicorn báo đã chạy, giữ terminal mở và truy cập [giao diện chat](http://127.0.0.1:8000). Dùng [`/health`](http://127.0.0.1:8000/health) để xác nhận API đã chạy.
+Nếu muốn chỉ chạy chat với collection đã có, vẫn cần Qdrant, Ollama và model embedding đúng với vector của collection. Model `embeddinggemma-2:latest` tạo vector 768 chiều như collection `QQ` được dựng bởi hướng dẫn này.
 
 Câu hỏi thử:
 
 > Theo quy chế đào tạo tín chỉ ban hành năm 2025, sinh viên bị buộc thôi học trong những trường hợp nào?
 
-`AUTH_REQUIRED=0` cho phép chat khi chưa đăng nhập. Đặt `AUTH_REQUIRED=1` trước khi khởi động API nếu muốn yêu cầu đăng nhập và lưu lịch sử theo tài khoản. Sau khi khởi động lại máy, mở Docker Desktop, khởi động các container rồi chạy lại bước 3. Chạy lại `uv sync --locked` khi pull về thay đổi phụ thuộc.
+`AUTH_REQUIRED=0` cho phép chat khi chưa đăng nhập. Đặt `AUTH_REQUIRED=1` trước khi khởi động API nếu muốn yêu cầu đăng nhập và lưu lịch sử theo tài khoản. Sau khi khởi động lại máy, mở Docker Desktop rồi chạy lại `./run.sh`.
 
 Xem thêm biến môi trường và cách chạy đánh giá trong [tài liệu API](api/README.md).
 
